@@ -131,6 +131,10 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
             async for key in redis_client.scan_iter("sess:*"):
                 await redis_client.delete(key)
             await redis_client.delete("wall:updated_at")
+            # Rotate epoch + reset seq so connected clients detect the reset and resync.
+            from app.services import realtime
+
+            await realtime.rotate_epoch()
             logger.info("seed_reset_done", extra={"event": "seed_reset"})
 
         users_by_username: dict[str, User] = {}

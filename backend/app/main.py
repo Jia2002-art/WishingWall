@@ -16,6 +16,8 @@ from app.db import engine
 from app.errors import AppError
 from app.logging_setup import configure_logging
 from app.redis_client import redis_client
+from app.ws import router as ws_router
+from app.ws.hub import hub
 
 configure_logging()
 logger = logging.getLogger("app.request")
@@ -24,10 +26,14 @@ logger = logging.getLogger("app.request")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("app_starting", extra={"event": "startup", "env": settings.app_env})
-    yield
-    await redis_client.aclose()
-    await engine.dispose()
-    logger.info("app_stopped", extra={"event": "shutdown"})
+    await hub.start()
+    try:
+        yield
+    finally:
+        await hub.stop()
+        await redis_client.aclose()
+        await engine.dispose()
+        logger.info("app_stopped", extra={"event": "shutdown"})
 
 
 app = FastAPI(
@@ -112,3 +118,4 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(auth.router, prefix="/api", tags=["auth"])
 app.include_router(cards.router, prefix="/api", tags=["cards"])
+app.include_router(ws_router.router, tags=["realtime"])

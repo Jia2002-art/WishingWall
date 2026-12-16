@@ -1,7 +1,7 @@
 # 实时评论墙 — 执行计划（实施手册）
 
 - 依据：`docs/SPEC.md` v0.3（D1–D9 已确认）
-- 当前阶段：**M2 已完成（2026-12-16）**，下一步 M3 实时同步与多实例
+- 当前阶段：**M3 已完成（2026-12-16）**，下一步 M4 情绪着色、占比条与智能整理
 - 推进方式：每个里程碑都做到"能起、能点、能验"；结束即 `git commit` 并对照验收项（AC）勾选，不在最后一次性联调。
 
 ---
@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | **M1 基础设施与骨架** | 全栈能起、账号能登、种子在库里、健康检查绿 | compose（nginx/api/mysql/redis）、Alembic 初始迁移、User/Card/Like 模型、注册/登录/登出/me、Redis 会话、种子脚本、`/api/health`、Vite 占位页 | `curl` 健康检查 + 注册登录闭环 + 重启数据不丢；AC-01~05 后端部分、AC-25~26 | **已完成（2026-12-16）** |
 | **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | **已完成（2026-12-16）** |
-| **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | 未开始 |
+| **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | **已完成（2026-12-16）** |
 | **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | 未开始 |
 | **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | 未开始 |
 
@@ -153,3 +153,33 @@
   - M2 写路径暂走 REST；M3 接入 `/ws` 后以 WS 为唯一写路径，REST 写接口保留兼容或降级为内部调试（在 `docs/PROTOCOL.md` 写明）。
   - 新建/编辑卡片暂按 `emotion=neutral, emotion_score=0` 存储（种子卡保留人工标签），M4 规则引擎接管后重算并联动底色；占比条与「智能整理」入口在 M4 实现。
   - 在线栏为 M2 占位（仅当前登录用户），真实 presence 在 M3 实现；极端情况下卡片被拖到顶部会与头部计数/时间浮层重叠（自由画布的预期行为，M5 视觉走查再决定是否收窄顶部钳制区）。
+
+### M3 完成记录（2026-12-16）
+
+- **后端（实时层）**：
+  - `app/services/realtime.py`：Redis 共享状态——`wall:seq`（`INCR` 全局序号，与 epoch 同 pipeline 读取）、`wall:epoch`（启动/首连自动初始化，`seed --reset` 轮换）、`wall:events` / `wall:presence` 两个 Pub/Sub 通道、`presence:conn:{connId}`（TTL 30s，按 `userId` 去重）、在线列表计算、`build_snapshot`（**先读 epoch+seq 再查库**，保证快照与事件流对齐）。
+  - `app/ws/hub.py`：每实例一个 `Hub`——本地连接表（每连接有序队列 + 快照前缓冲）、订阅端消费 `wall:events` 扇出所有本地连接、消费 `wall:presence` 重算并广播 `presence.updated`、5s 兜底对账（覆盖实例崩溃后 TTL 过期）。
+  - `app/ws/router.py`：`/ws` 端点——Origin 白名单校验（非法 403/4403）、Cookie 会话识别（游客可连只读）、首帧 `sync.snapshot`、`sync.request` 快照对齐、应用层心跳（15s ping / 60s 无 pong 以 4001 断开）、断连清理 presence。
+  - `app/ws/ops.py`：写路径——会话二次校验（他处登出即失效）、`opId` 幂等（`op:{userId}:{opId}`，`SET NX EX 600`，重放同 ack/error）、复用 `card_service` 事务/权限/校验/限流、成功后分配 seq 并 `PUBLISH wall:events`、向发起连接回 `op.ack` / `op.error`。
+  - REST 写接口保留为兼容/调试路径，与 WS 共用 `card_service` 并同样广播事件（`opId: null`）；`docs/PROTOCOL.md` 记录完整协议。
+- **前端（实时客户端）**：
+  - `lib/realtime.ts`：`WallSocket`（断线指数退避 0.5→1→2→4→5s + ≤20% 抖动、心跳应答、45s 静默看门狗、op 请求/ack/error 关联、`requestSnapshot`）、`checkSeq`（seq/epoch 连续性判定）、`newOpId`、presence 映射。
+  - `stores/wall.ts` 改为 WS 快照 + 广播驱动：乐观点赞/回滚、`opId` 本地标记（本端「已保存」/远端「已更新」）、`card.created/updated/moved/like` 幂等合并（按 `updatedAt` 较新覆盖）、跳号/epoch 变化时暂停事件并 `sync.request` 重放队列、在线列表；登录/注册/登出触发重连换新快照。
+  - `TopInfo` 显示连接状态（「连接已断开，正在重连…」/「连接中…」，游客也显示）；`SidebarNav` 接真实 presence；新卡片入场动画覆盖远端广播。
+  - 单元测试：新增 `realtime.spec.ts`（退避阶梯/抖动、seq 判定、presence 映射、URL、opId），前端共 37 passed。
+- **验证结果**：
+  - 后端测试：`docker compose exec api pytest -q` 28 passed + 9 skipped；`RUN_INTEGRATION=1` **37 passed**（新增 `test_ws_unit.py` 3 项、`test_realtime_integration.py` 5 项：双 Hub 模拟双实例跨 Redis 广播、opId 幂等重放、越权/校验/自赞/会话失效、点赞切换与 `likedCardIds`、写限流、presence 去重/离开/TTL 兜底对账、重连快照补齐、心跳 ping 与 60s 超时关闭）。
+  - 真实协议冒烟（api 容器内 `websockets` 客户端直连）：非法 Origin 握手 403；游客快照与写拒绝；登录 Cookie 连接快照含自己、`presence.updated`、创建 ack/广播回显/幂等重放/`sync.request`/自赞 403 全部符合协议。
+  - 双浏览器 + `--scale api=2`（本机 Chrome headless ×2 独立 profile + CDP，临时脚本不提交；两个客户端分别落在 `api-1`/`api-2`，由容器日志确认）：
+    - AC-13：A 新增卡片，B 无刷新看到新卡与计数 11（浏览器 DOM 轮询 ~130–160ms，含自动化轮询间隔）；A 右上「已保存」、B「已更新」。
+    - AC-14：A 小手拖动自己卡片 140×70px，拖动中 B 位置不变（不抖动），松手后 B 精确同步 140/70 且服务端坐标更新。
+    - AC-15：A 编辑内容 B 即时看到新文字；A 点赞 B 的卡、B 点赞 A 的新卡，双方赞数与 `likedCardIds` 同步。
+    - AC-16：B 离开页面后 A 在线栏立即移除 B，B 回来（会话 Cookie 恢复登录）重新出现；同一用户多标签去重由单测覆盖。
+    - AC-17：B 浏览器离线后停止其所在实例，显示「连接已断开，正在重连…」；离线期间 B 提交被拒 toast 且未落库；恢复后自动重连收到快照，补上 A 期间新增的卡片、无重复卡片、无离线草稿。
+    - AC-18 / AC-30：停止 B 所连实例后，B 经 Nginx 自动切换到存活实例并补齐数据（业务不中断）；两浏览器刷新前后 13 张卡片位置/旋转/class 完全一致；`docker restart` 全部容器后数据完整、双方自动恢复在线。
+  - 全程无页面异常与 `console.error`。
+- **偏差与说明（M4+）**：
+  - 协议在 SPEC 基础上增加了 `op.ack`（发起连接专用，`result` 与广播事件同构）、`sync.request`（客户端跳号/epoch 变化时对齐）、`error`（未知消息）以及事件上的 `epoch/opId/actorId` 字段，均在 `docs/PROTOCOL.md` 写明。
+  - 浏览器离线模拟用 CDP `Network.emulateNetworkConditions`；`--scale api=2` 仅用于多实例验收，日常默认仍为 1 个 api 实例。
+  - 实例被强杀时其连接残留的 presence key 依赖 TTL 30s 自然过期 + 5s 兜底对账移除（正常断开/切换为即时移除）。
+  - 卡片新建/编辑仍按 `emotion=neutral` 入库，情绪引擎与底色联动、占比条、智能整理在 M4 完成。

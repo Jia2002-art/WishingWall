@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import { formatDateTime } from '../lib/format'
+import type { RealtimeStatus } from '../types'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{
@@ -9,6 +10,7 @@ const props = defineProps<{
   updatedAt: string | null
   updatedLabel: string
   loggedIn: boolean
+  connection: RealtimeStatus
 }>()
 
 const emit = defineEmits<{
@@ -17,6 +19,12 @@ const emit = defineEmits<{
 }>()
 
 const timeText = computed(() => formatDateTime(props.updatedAt))
+
+const syncText = computed(() => {
+  if (props.connection === 'offline') return '连接已断开，正在重连…'
+  if (props.connection === 'connecting') return '连接中…'
+  return timeText.value ? `${timeText.value} ${props.updatedLabel}` : props.updatedLabel
+})
 </script>
 
 <template>
@@ -27,18 +35,24 @@ const timeText = computed(() => formatDateTime(props.updatedAt))
       <span class="counter-label">条建议</span>
     </div>
 
-    <div v-if="loggedIn" class="sync-info">
+    <div v-if="loggedIn" class="sync-info" :class="{ offline: connection !== 'online' }">
       <AppIcon name="cloud" :size="18" />
-      <span>{{ timeText ? `${timeText} ${updatedLabel}` : updatedLabel }}</span>
+      <span>{{ syncText }}</span>
     </div>
 
-    <div v-else class="auth-actions">
-      <button type="button" class="btn-outline" @click.stop="emit('register')">注册</button>
-      <button type="button" class="btn-black" @click.stop="emit('login')">
-        <AppIcon name="login" :size="18" />
-        <span>登录</span>
-      </button>
-    </div>
+    <template v-else>
+      <div v-if="connection !== 'online'" class="sync-info guest-offline" :class="{ offline: true }">
+        <AppIcon name="cloud" :size="18" />
+        <span>{{ syncText }}</span>
+      </div>
+      <div class="auth-actions">
+        <button type="button" class="btn-outline" @click.stop="emit('register')">注册</button>
+        <button type="button" class="btn-black" @click.stop="emit('login')">
+          <AppIcon name="login" :size="18" />
+          <span>登录</span>
+        </button>
+      </div>
+    </template>
   </header>
 </template>
 
@@ -88,6 +102,14 @@ const timeText = computed(() => formatDateTime(props.updatedAt))
 }
 .sync-info :deep(.app-icon) {
   color: var(--text-placeholder);
+}
+.sync-info.offline,
+.sync-info.offline :deep(.app-icon) {
+  color: var(--color-danger);
+}
+.sync-info.guest-offline {
+  right: 236px;
+  pointer-events: none;
 }
 .auth-actions {
   position: absolute;

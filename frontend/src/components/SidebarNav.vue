@@ -13,7 +13,7 @@ const emit = defineEmits<{
   logout: []
 }>()
 
-// Placeholder presence for M2: the signed-in user only; real presence arrives with WS in M3.
+// Presence comes from the WS snapshot / presence.updated events (M3).
 const MAX_VISIBLE = 8
 const visibleUsers = computed(() => props.onlineUsers.slice(0, MAX_VISIBLE))
 const extraCount = computed(() => Math.max(0, props.onlineUsers.length - MAX_VISIBLE))

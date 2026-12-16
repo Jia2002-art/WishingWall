@@ -34,6 +34,24 @@ class Settings(BaseSettings):
     write_rate_limit: int = 30
     write_rate_window: int = 10
 
+    # WebSocket / realtime
+    ws_ping_interval: float = 15.0
+    ws_pong_timeout: float = 60.0
+    ws_presence_ttl: int = 30
+    ws_presence_refresh: float = 10.0
+    ws_presence_reconcile: float = 5.0
+    # Extra allowed Origin values besides WEB_ORIGIN (comma separated; local dev server + 127.0.0.1 alias).
+    ws_extra_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8088"
+
+    @property
+    def allowed_origins(self) -> set[str]:
+        origins = {self.web_origin.rstrip("/")}
+        for item in self.ws_extra_origins.split(","):
+            value = item.strip().rstrip("/")
+            if value:
+                origins.add(value)
+        return origins
+
     @property
     def database_url(self) -> str:
         return (

@@ -5,7 +5,7 @@ from app.api.deps import get_optional_user, require_user
 from app.db import get_db
 from app.models import User
 from app.schemas.card import CreateCardRequest, MoveCardRequest, UpdateCardRequest
-from app.services import card_service
+from app.services import card_service, realtime
 
 router = APIRouter()
 
@@ -35,6 +35,9 @@ async def create_card(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     card, meta = await card_service.create_card(db, user, payload.x, payload.y, payload.contentHtml)
+    # REST writes are a compatibility/debug path (WS is the primary write path in M3)
+    # but they still publish events so every connected client stays in sync.
+    await realtime.emit_event("card.created", {"card": card, "meta": meta}, None, user.id)
     return {"card": card, "meta": meta}
 
 
@@ -46,6 +49,7 @@ async def update_card(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     card, meta = await card_service.update_card(db, user, card_id, payload.contentHtml)
+    await realtime.emit_event("card.updated", {"card": card, "meta": meta}, None, user.id)
     return {"card": card, "meta": meta}
 
 
@@ -57,6 +61,12 @@ async def move_card(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     card, meta = await card_service.move_card(db, user, card_id, payload.x, payload.y)
+    await realtime.emit_event(
+        "card.moved",
+        {"id": card["id"], "x": card["x"], "y": card["y"], "updatedAt": card["updatedAt"], "meta": meta},
+        None,
+        user.id,
+    )
     return {"card": card, "meta": meta}
 
 
@@ -67,4 +77,5 @@ async def toggle_like(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     result, meta = await card_service.toggle_like(db, user, card_id)
+    await realtime.emit_event("card.like", {**result, "meta": meta}, None, user.id)
     return {**result, "meta": meta}

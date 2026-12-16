@@ -38,4 +38,36 @@ export interface Snapshot {
   likedCardIds: string[]
 }
 
+export interface PresenceEntry {
+  userId: number
+  nickname: string
+  avatar: {
+    type: string
+    value: string
+    url: string | null
+  }
+}
+
+export interface SyncSnapshot {
+  type: 'sync.snapshot'
+  epoch: string
+  seq: number
+  cards: Card[]
+  likedCardIds: string[]
+  online: PresenceEntry[]
+  meta: WallMeta
+}
+
+export interface WallEvent {
+  type: string
+  seq?: number
+  epoch?: string
+  opId?: string | null
+  actorId?: number | null
+  meta?: WallMeta
+  [key: string]: unknown
+}
+
+export type RealtimeStatus = 'connecting' | 'online' | 'offline'
+
 export type ToolName = 'select' | 'add' | 'hand'

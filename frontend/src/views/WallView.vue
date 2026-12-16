@@ -18,6 +18,7 @@ import {
   fitViewport,
 } from '../lib/canvas'
 import { useAuthStore } from '../stores/auth'
+import { presenceToUser } from '../lib/realtime'
 import { useToastStore } from '../stores/toast'
 import { useWallStore } from '../stores/wall'
 import type { Card, ToolName, User } from '../types'
@@ -54,7 +55,7 @@ const compose = reactive({
 })
 const composeSubmitting = ref(false)
 
-const onlineUsers = computed<User[]>(() => (auth.user ? [auth.user] : []))
+const onlineUsers = computed<User[]>(() => wall.online.map(presenceToUser))
 
 interface DragState {
   cardId: string
@@ -69,22 +70,28 @@ interface DragState {
 }
 let dragState: DragState | null = null
 
-async function loadWall(): Promise<void> {
-  try {
-    await wall.load()
-  } catch (err) {
-    toast.push('error', errorMessage(err))
-  }
-}
-
-// Reload the snapshot whenever the signed-in identity changes (restore / login / logout)
-// so per-user state such as likedCardIds stays in sync.
+// The realtime stream is authenticated by the session cookie, so every identity
+// change (initial restore / login / register / logout) reopens it to get a fresh
+// snapshot (likedCardIds, presence) for the new viewer.
 watch(
-  () => auth.user?.id,
-  () => {
-    void loadWall()
+  () => [auth.ready, auth.user?.id] as const,
+  ([ready]) => {
+    if (!ready) return
+    wall.reconnect()
   },
   { immediate: true },
+)
+
+// Animate cards that appear from remote broadcasts (initial snapshot excluded).
+watch(
+  () => wall.cards.map((card) => card.id),
+  (ids, previous) => {
+    if (!previous) return
+    const known = new Set(previous)
+    for (const id of ids) {
+      if (!known.has(id)) markEntering(id)
+    }
+  },
 )
 
 function onResize(): void {
@@ -361,6 +368,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', onRootPointerMove)
   window.removeEventListener('pointerup', onRootPointerUp)
   window.removeEventListener('pointercancel', onRootPointerUp)
+  wall.disconnect()
 })
 </script>
 
@@ -402,6 +410,7 @@ onBeforeUnmount(() => {
         :updated-at="wall.meta.updatedAt"
         :updated-label="wall.updatedLabel"
         :logged-in="!!auth.user"
+        :connection="wall.connection"
         @login="openAuth('login')"
         @register="openAuth('register')"
       />
