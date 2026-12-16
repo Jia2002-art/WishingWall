@@ -1,7 +1,7 @@
 # 实时评论墙 — 执行计划（实施手册）
 
 - 依据：`docs/SPEC.md` v0.3（D1–D9 已确认）
-- 当前阶段：M0 计划确认 → **M1 待开始**
+- 当前阶段：**M2 已完成（2026-12-16）**，下一步 M3 实时同步与多实例
 - 推进方式：每个里程碑都做到"能起、能点、能验"；结束即 `git commit` 并对照验收项（AC）勾选，不在最后一次性联调。
 
 ---
@@ -25,7 +25,7 @@
 | 阶段 | 目标 | 主要产出 | 验证 / 对应 AC | 状态 |
 |---|---|---|---|---|
 | **M1 基础设施与骨架** | 全栈能起、账号能登、种子在库里、健康检查绿 | compose（nginx/api/mysql/redis）、Alembic 初始迁移、User/Card/Like 模型、注册/登录/登出/me、Redis 会话、种子脚本、`/api/health`、Vite 占位页 | `curl` 健康检查 + 注册登录闭环 + 重启数据不丢；AC-01~05 后端部分、AC-25~26 | **已完成（2026-12-16）** |
-| **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | 未开始 |
+| **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | **已完成（2026-12-16）** |
 | **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | 未开始 |
 | **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | 未开始 |
 | **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | 未开始 |
@@ -133,3 +133,23 @@
   - 重启全部服务后：健康检查 200、演示账号可登录、数据仍为 8/10/31。
   - 测试：单测 15 passed（1 skipped），`RUN_INTEGRATION=1` 集成 16 passed。
 - **遗留（M2+）**：前端目前仅为健康检查占位页；WS/presence/广播尚未实现；种子情绪标签为人工标注、`emotion_score=0`，待 M4 规则引擎接管。
+
+### M2 完成记录（2026-12-16）
+
+- **后端（`/api/cards`）**：
+  - 读：`GET /api/cards`（`cards/total/updatedAt/likedCardIds`）、`GET /api/cards/{id}`；写（M2 阶段的 REST 写路径，集中在 `app/services/card_service.py`，M3 接 WS 时复用）：`POST /api/cards`、`PATCH /api/cards/{id}`、`POST /api/cards/{id}/move`、`POST /api/cards/{id}/like`。
+  - 富文本：`app/services/richtext.py` 服务端 `HTMLParser` 白名单净化（`b/i/u/s/ul/ol/li/br`，别名归并、危险标签连内容丢弃、属性全丢、文本转义、错配平衡、`li` 隐式闭合），按去空白字符计 1–500 字。
+  - 几何规则：`app/services/card_rules.py` 与前端 `lib/canvas.ts` 同算法——逻辑画布 1820×1010、卡片宽 300、`CARD_CHROME_HEIGHT=94`、每行 22、最多 10 行、CJK 字宽 1 / 其余 0.5；中心锚点钳制 `x∈[150,1670]`、`y∈[h/2,1010-h/2]`；旋转由 `sha256(id)` 定 -4°~4°。
+  - 权限与一致性：未登录写 401；改/拖他人卡 403；点赞自己 403「不能给自己点赞」；点赞切换 + `likedCardIds` 按人返回；写限流 30 次/10 秒（Redis `rl:write:{userId}`）；每次成功写入更新 `wall:updated_at`（删除测试数据回退到 `MAX(updated_at)`）；行锁 `select ... for update`。
+- **前端**：
+  - `styles/tokens.css`、`base.css` 落设计 token；`WallView` 用 `fitViewport` 做 `contain` 等比缩放（1920×1080 与 1280×720 下逻辑位置一致）。
+  - 组件：`SidebarNav`（在线占位=当前登录用户，>8 折叠 `+N` 并可看名单）、`TopInfo`（计数 + 云图标时间，快照/远端显示「已更新」，本端保存显示「已保存」）、`WallToolbar`（+ / 光标 / 小手，add 模式上方「发表建议」气泡）、`StickerCard`（三色情绪底、5 色确定性胶带、旋转、10 行折叠测量 + 展开/收起、选中「编辑」、自赞禁用、入场动画）、`AuthModal`、`ComposeModal`（contenteditable 6 格式 + `queryCommandState`、粘贴/拖入降级纯文本并截断到剩余字数、超额拦截并提示）、`ToastHost`。
+  - 交互：`+` 后点空白弹发表弹窗（Esc/遮罩不产生卡片）；作者可编辑（按钮/双击）与在手工具下拖动（3px 阈值，松手才提交，失败回滚+toast）；点赞乐观更新与回滚，刷新后保持；未登录点赞/新增/编辑/拖动均弹登录框。
+  - 单元测试：`canvas / content / sanitize / StickerCard / SidebarNav` 共 27 passed。
+- **验证结果**：
+  - 后端测试：`docker compose exec api pytest -q` 25 passed + 4 skipped；`RUN_INTEGRATION=1` 29 passed（新增 `tests/conftest.py` 跨用例释放 engine/redis 连接并清理失败残留的 `it*` 测试账号）。
+  - 浏览器走查（本机 Chrome headless + CDP，临时脚本不提交）：注册→登录态→加号→空白点弹窗→Esc 不落卡→加粗/斜体/下划线发表（中心 (900,140) 与点击一致）→超 500 字被拦截并提示→给他人点赞+刷新保持+取消→编辑→双击→拖动（位置与指针位移一致且在 1280×720 同逻辑位置）→他人卡不可编辑/拖动（toast）→500 字长文 10 行折叠/展开/收起→退出登录；全程无页面报错，结果与 AC-06~12、AC-19~20 对应。
+- **偏差与待办（M3+）**：
+  - M2 写路径暂走 REST；M3 接入 `/ws` 后以 WS 为唯一写路径，REST 写接口保留兼容或降级为内部调试（在 `docs/PROTOCOL.md` 写明）。
+  - 新建/编辑卡片暂按 `emotion=neutral, emotion_score=0` 存储（种子卡保留人工标签），M4 规则引擎接管后重算并联动底色；占比条与「智能整理」入口在 M4 实现。
+  - 在线栏为 M2 占位（仅当前登录用户），真实 presence 在 M3 实现；极端情况下卡片被拖到顶部会与头部计数/时间浮层重叠（自由画布的预期行为，M5 视觉走查再决定是否收窄顶部钳制区）。

@@ -130,6 +130,7 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
             # Invalidate sessions of deleted users (ids will be reused).
             async for key in redis_client.scan_iter("sess:*"):
                 await redis_client.delete(key)
+            await redis_client.delete("wall:updated_at")
             logger.info("seed_reset_done", extra={"event": "seed_reset"})
 
         users_by_username: dict[str, User] = {}

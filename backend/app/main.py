@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import auth, health
+from app.api import auth, cards, health
 from app.config import settings
 from app.db import engine
 from app.errors import AppError
@@ -111,3 +111,4 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(auth.router, prefix="/api", tags=["auth"])
+app.include_router(cards.router, prefix="/api", tags=["cards"])

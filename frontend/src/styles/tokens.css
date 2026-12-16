@@ -1,0 +1,70 @@
+:root {
+  /* Surfaces */
+  --color-page: #fafafc;
+  --color-frame: #ededf0;
+  --color-sidebar: #ffffff;
+  --color-line: #ededf0;
+  --color-hover: #f5f6fa;
+  --color-input-border: #e3e3e4;
+
+  /* Text */
+  --text-primary: #000311;
+  --text-title: #272933;
+  --text-body-2: #50525c;
+  --text-secondary: #848691;
+  --text-placeholder: #b7b9c1;
+  --text-disabled: #e3e3e4;
+
+  /* Brand & states */
+  --color-primary: #1677ff;
+  --color-primary-hover: #4096ff;
+  --color-primary-soft: #eaf3ff;
+  --color-black: #000311;
+  --color-black-hover: #1c2336;
+  --color-danger: #ff264a;
+  --color-like: #ff266f;
+  --color-success: #32c95a;
+  --color-online: #32c95a;
+  --color-disabled-bg: #f5f6fa;
+  --color-mask: rgba(0, 3, 17, 0.2);
+
+  /* Emotion palettes (extension, used from M2 on) */
+  --emotion-positive: #e1fce4;
+  --emotion-neutral: #f2f3f7;
+  --emotion-negative: #ffe9ee;
+  --bar-positive: #48d06a;
+  --bar-neutral: #b7b9c1;
+  --bar-negative: #ff5c7a;
+
+  /* Tape decoration colors sampled from the prototype */
+  --tape-1: #ffc88c;
+  --tape-2: #a8f7ef;
+  --tape-3: #9ed0ff;
+  --tape-4: #ffe387;
+  --tape-5: #feadff;
+
+  /* Letter avatar palette (first three from the prototype) */
+  --letter-0: #ffd45e;
+  --letter-1: #69b1ff;
+  --letter-2: #c3abff;
+  --letter-3: #4cd9c0;
+  --letter-4: #ff9f7a;
+  --letter-5: #f78fb3;
+
+  /* Shape & elevation */
+  --radius-card: 24px;
+  --radius-modal: 20px;
+  --radius-compose: 24px;
+  --radius-toolbar: 16px;
+  --radius-input: 12px;
+  --shadow-card: 2px 2px 10px rgba(0, 0, 0, 0.1);
+  --shadow-float: 2px 2px 10px rgba(0, 0, 0, 0.1);
+
+  /* Typography */
+  --font-ui: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+
+  /* Logical canvas */
+  --canvas-w: 1820px;
+  --canvas-h: 1010px;
+}

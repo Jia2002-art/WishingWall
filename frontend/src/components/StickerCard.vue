@@ -1,0 +1,342 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
+import { tapeColorFor } from '../lib/content'
+import { formatDateTime } from '../lib/format'
+import { sanitizeHtml } from '../lib/sanitize'
+import type { Card } from '../types'
+import AppIcon from './AppIcon.vue'
+import UserAvatar from './UserAvatar.vue'
+
+const props = defineProps<{
+  card: Card
+  mine: boolean
+  selected: boolean
+  dragging: boolean
+  entering: boolean
+  liked: boolean
+  handMode: boolean
+}>()
+
+const emit = defineEmits<{
+  select: [id: string]
+  edit: [id: string]
+  like: [id: string]
+  pointerdown: [id: string, event: PointerEvent]
+  dblclick: [id: string]
+}>()
+
+const safeHtml = computed(() => sanitizeHtml(props.card.contentHtml))
+const tapeColor = computed(() => tapeColorFor(props.card.id))
+const formattedTime = computed(() => formatDateTime(props.card.createdAt))
+
+const stickerStyle = computed(() => ({
+  transform: `translate(calc(-50% + ${props.card.x}px), calc(-50% + ${props.card.y}px)) rotate(${props.card.rotation}deg)`,
+}))
+
+const contentRef = ref<HTMLElement | null>(null)
+const expanded = ref(false)
+const canExpand = ref(false)
+
+function measure(): void {
+  const el = contentRef.value
+  if (!el || expanded.value) return
+  canExpand.value = el.scrollHeight > el.clientHeight + 1
+}
+
+function toggleExpand(): void {
+  expanded.value = !expanded.value
+  if (!expanded.value) void nextTick(measure)
+}
+
+watch(
+  () => props.card.contentHtml,
+  () => {
+    expanded.value = false
+    void nextTick(measure)
+  },
+)
+
+onMounted(() => {
+  void nextTick(measure)
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    void document.fonts.ready.then(() => measure())
+  }
+})
+
+function onPointerDown(event: PointerEvent): void {
+  if (event.button !== 0) return
+  emit('pointerdown', props.card.id, event)
+}
+
+function likeTitle(): string {
+  if (props.mine) return '不能给自己点赞'
+  return props.liked ? '取消点赞' : '点赞'
+}
+</script>
+
+<template>
+  <div
+    class="sticker"
+    :class="[
+      `emotion-${card.emotion}`,
+      { selected, dragging, entering, mine, hand: handMode, liked },
+    ]"
+    :style="stickerStyle"
+    :data-card-id="card.id"
+    @pointerdown.stop="onPointerDown"
+    @click.stop="emit('select', card.id)"
+    @dblclick.stop="emit('dblclick', card.id)"
+  >
+    <div class="card-body">
+      <div class="tape" :style="{ backgroundColor: tapeColor }" aria-hidden="true" />
+
+      <button
+        v-if="mine && selected"
+        type="button"
+        class="edit-btn"
+        @pointerdown.stop
+        @click.stop="emit('edit', card.id)"
+      >
+        编辑
+      </button>
+
+      <div class="content-wrap">
+        <div ref="contentRef" class="content" :class="{ clamped: !expanded }" v-html="safeHtml" />
+        <button
+          v-if="canExpand"
+          type="button"
+          class="expand-btn"
+          @pointerdown.stop
+          @click.stop="toggleExpand"
+        >
+          {{ expanded ? '收起' : '展开' }}
+        </button>
+      </div>
+
+      <div class="footer">
+        <UserAvatar :user="card.author" :size="30" />
+        <div class="author-meta">
+          <div class="author-name">{{ card.author.nickname }}</div>
+          <div class="author-time">{{ formattedTime }}</div>
+        </div>
+        <button
+          type="button"
+          class="like-btn"
+          :class="{ liked, disabled: mine }"
+          :disabled="mine"
+          :title="likeTitle()"
+          :aria-label="likeTitle()"
+          :aria-pressed="liked"
+          @pointerdown.stop
+          @click.stop="emit('like', card.id)"
+        >
+          <AppIcon :name="liked ? 'heart-filled' : 'heart'" :size="16" />
+          <span v-if="card.likeCount > 0" class="like-count">{{ card.likeCount }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.sticker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  pointer-events: auto;
+  user-select: none;
+  transition: transform 160ms ease;
+  will-change: transform;
+}
+.sticker.entering {
+  animation: sticker-pop 190ms ease-out;
+}
+.sticker.dragging {
+  transition: none;
+  z-index: 20;
+}
+@keyframes sticker-pop {
+  0% {
+    opacity: 0;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.sticker.emotion-positive {
+  --card-bg: var(--emotion-positive);
+}
+.sticker.emotion-neutral {
+  --card-bg: var(--emotion-neutral);
+}
+.sticker.emotion-negative {
+  --card-bg: var(--emotion-negative);
+}
+.card-body {
+  position: relative;
+  box-sizing: border-box;
+  width: 300px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  color: #000;
+  transition: background-color 240ms ease, box-shadow 160ms ease;
+}
+.sticker.selected .card-body {
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.55), var(--shadow-card);
+}
+.tape {
+  position: absolute;
+  left: 45px;
+  top: 10px;
+  width: 60px;
+  height: 16px;
+  border-radius: 3px;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.edit-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 24px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.edit-btn:hover {
+  background: #fff;
+}
+.content {
+  font-size: 14px;
+  line-height: 22px;
+  color: #000;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.content.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 10;
+  overflow: hidden;
+}
+.content :deep(b) {
+  font-weight: 700;
+}
+.content :deep(i) {
+  font-style: italic;
+}
+.content :deep(u) {
+  text-decoration: underline;
+}
+.content :deep(s) {
+  text-decoration: line-through;
+}
+.content :deep(ul) {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.content :deep(ol) {
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.content :deep(li) {
+  margin: 0;
+  padding: 0;
+}
+.expand-btn {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+.expand-btn:hover {
+  text-decoration: underline;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin-top: 16px;
+}
+.author-meta {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  margin-right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.author-name {
+  font-size: 12px;
+  line-height: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.author-time {
+  font-size: 12px;
+  line-height: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.like-btn {
+  margin-left: auto;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-like);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: none;
+  transition: transform 120ms ease;
+}
+.like-btn:hover:not(.disabled) {
+  transform: scale(1.08);
+}
+.like-btn.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.like-count {
+  font-size: 16px;
+  line-height: 16px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.like-btn.liked .like-count {
+  font-weight: 600;
+}
+.sticker.hand.mine .card-body {
+  cursor: grab;
+}
+.sticker.hand.mine.dragging .card-body {
+  cursor: grabbing;
+}
+.sticker.hand:not(.mine) .card-body {
+  cursor: not-allowed;
+}
+</style>

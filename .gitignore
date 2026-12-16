@@ -21,6 +21,7 @@ Thumbs.db
 
 # Assignment source files / scratch
 .tmp_inspect/
+.tmp_*/
 .workbuddy/
 *.fig
 *.pdf

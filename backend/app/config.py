@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     login_rate_limit: int = 5
     login_rate_window: int = 60
 
+    card_max_chars: int = 500
+    write_rate_limit: int = 30
+    write_rate_window: int = 10
+
     @property
     def database_url(self) -> str:
         return (
