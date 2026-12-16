@@ -109,7 +109,7 @@ Redis 键空间（全部可重建，不存业务真相）：
 1. 浏览器加载 SPA，`auth.restore()` 调 `GET /api/auth/me` 确认身份。
 2. `WallSocket` 连接同源 `/ws`（携带会话 Cookie；游客也可连，只读）。服务端校验 Origin 白名单，注册连接，先发 `sync.snapshot`（`epoch/seq/cards/likedCardIds/online/meta`），再开始发送增量。
 3. 客户端 `checkSeq` 检查事件 `seq/epoch`：跳号或 epoch 变化时暂停应用事件、发送 `sync.request` 拉新快照并重放缓冲队列；`seq <= snapshot.seq` 的旧事件忽略。
-4. 服务端每条连接有独立有序发送队列；事件在实例内只序列化一次（紧凑 JSON），随后原样进入各连接队列由每条连接的 writer 发送；`sync.snapshot` 之前到达的广播进入该连接的 buffer，flush 后按序发送，保证快照与增量不交错。
+4. 服务端每条连接有独立有序发送队列；事件在实例内只序列化一次（紧凑 JSON），随后原样进入各连接队列由每条连接的 writer 发送；`sync.snapshot` 之前到达的广播进入该连接的 buffer，flush 后按序发送，保证快照与增量不交错。队列与 buffer 都有上限（`WS_OUTBOX_MAX`，默认 4096 帧）；超限的慢消费者会被 writer 以 `1013` 关闭并清理，客户端退避重连后用新快照追平，避免延迟与内存无界增长。入站单帧上限 64KB（uvicorn `--ws-max-size`，`WS_MAX_SIZE`），超限由协议层以 `1009` 关闭。
 5. 在线状态：已登录连接写 `presence:conn:{connId}`，断开/登出即删；`PUBLISH wall:presence` 通知所有实例重算在线名单并广播 `presence.updated`；每个实例对短时间内的连接/断开风暴做 0.2s 合并（`ws_presence_debounce`），避免成批登录时把全量在线名单反复广播给所有连接；同一用户多标签按 `userId` 去重。
 6. 心跳：服务端 15s 发应用层 `ping`，60s 未收到 `pong` 以 4001 关闭；客户端 45s 静默看门狗主动重连。
 
@@ -159,7 +159,8 @@ WS frame card.create/update/move/like(opId, payload)
 - **状态**：`stores/wall.ts` 持有卡片、meta、在线列表、连接状态与 WS 客户端；`stores/auth.ts` 持有当前用户；`stores/toast.ts` 提示队列。
 - **渲染**：`WallView.vue` 负责等比缩放舞台（`fitViewport`）、工具状态（选择/新增/手型）、选中与拖拽（3px 阈值，松手提交一次 `card.move`，失败回滚）、整理态派生布局与滚动、写错误统一处理（含会话失效重登）、弹窗编排与快捷键（`N` 新增、`V` 选择、`H` 拖动、`Esc` 取消/关闭）。
 - **组件**：`StickerCard`（三色底、胶带、旋转、10 行折叠/展开、情绪标签、编辑、点赞、选中置顶）；`EmotionRatioBar`；`WallToolbar`（+ / 选择 / 小手 / 智能整理）；`SidebarNav`（在线名单、>8 折叠 +N、账户菜单）；`TopInfo`（计数、写入时间、连接/离线文案）；`AuthModal` / `ComposeModal` / `ToastHost`。
-- **样式**：设计 token 集中在 `styles/tokens.css`（主色 `#1677ff`、文字层级、线色、赞红 `#ff266f`、错误 `#ff264a`、成功 `#32c95a`、卡片圆角 24/阴影、弹窗/工具栏尺寸等），不含 UI 组件库；图标全部内联 SVG（`AppIcon.vue`）。
+- **样式**：设计 token 集中在 `styles/tokens.css`（主色 `#1677ff`、文字层级、线色、赞红 `#ff266f`、错误 `#ff264a`、成功 `#32c95a`、卡片圆角 24/阴影、弹窗/工具栏尺寸等），不含 UI 组件库；图标全部内联 SVG（`AppIcon.vue`）；`base.css` 含 `prefers-reduced-motion` 降级（关闭过渡/动画）。
+- **可访问性**：弹窗 `role=dialog + aria-modal`，打开自动聚焦（登录框聚焦账号输入框、发表框聚焦编辑器），关闭后归还焦点给触发元素；toast 容器 `aria-live=polite`，错误类提示单独 `role=alert`。
 - **类型**：`types.ts` 定义 `Card/User/WallMeta/SyncSnapshot/WallEvent/ToolName` 等，严格 TS（`vue-tsc` 通过）。
 
 ## 6. 安全设计
@@ -167,13 +168,15 @@ WS frame card.create/update/move/like(opId, payload)
 - 密码 `scrypt(n=16384,r=8,p=1)` 加盐哈希；会话 token 32 字节随机，Redis 键只存 token 的 SHA-256，Cookie `HttpOnly + SameSite=Lax`（HTTPS 时 `Secure` 可配）。
 - 所有写操作服务端鉴权与归属校验（不只靠前端隐藏按钮）；WS 握手强制 Origin 白名单；写接口二次校验会话，他处登出即时失效。
 - 富文本白名单净化 + 长度/坐标范围校验；参数化 SQL（SQLAlchemy）；统一错误体不暴露堆栈；写限流 30 次/10s、登录失败限流 5 次/分钟。
-- Nginx 设置 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`；API/WS 不直接暴露宿主端口；MySQL/Redis 仅在 compose 内网。
+- Nginx 设置 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Content-Security-Policy`（`default-src 'self'`，仅允许同源脚本/图片/接口与 `ws:` 连接，样式因卡片定位与 CSS 变量需 `'unsafe-inline'`）、`Permissions-Policy`（关闭摄像头/麦克风/定位/支付）；API/WS 不直接暴露宿主端口；MySQL/Redis 仅在 compose 内网。
+- WebSocket 入站帧上限 64KB（防超大 JSON 解析 DoS），超限 `1009`；出站单连接积压上限 `WS_OUTBOX_MAX` 帧，超限以 `1013` 断开慢消费者，靠重连快照恢复（日志事件 `ws_outbox_overflow`）。
 - 不硬编码密钥：默认值仅用于本地 compose 演示，`.env.example` 列出全部可覆盖项（`MYSQL_*`、`WEB_ORIGIN`、`COOKIE_SECURE` 等）。
 
 ## 7. 测试与可观测性
 
-- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、情绪引擎 49 条样例集与种子一致性。
-- 前端测试（Vitest + jsdom）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props。
+- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 53 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、情绪引擎 49 条样例集与种子一致性。
+- 前端测试（Vitest + jsdom，当前 56 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色。
+- 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
 - 浏览器走查：用本机 Chrome headless + CDP 驱动完整用户路径（临时脚本不入库），覆盖 AC-06~24 与真实双实例/断网场景。
 - 日志：JSON 结构化日志（`requestId/connId/userId/event/耗时`），慢请求 >200ms 记 warning；关键事件（登录、越权拒绝、限流、ws_connect/ws_disconnect、情绪翻转、seed）都有独立 event 字段；`/api/health` 输出 MySQL/Redis 延迟与实例主机名。
 

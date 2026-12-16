@@ -26,6 +26,8 @@
 | `API_WORKERS` | `1` | 每个 api 容器的 uvicorn 进程数。广播扇出是 CPU 密集型，可按容器 CPU 核数调到 2–4 |
 | `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | `10` / `20` | 每个 worker 独立连接池；**连接预算**：`api 实例数 × API_WORKERS × (DB_POOL_SIZE + DB_MAX_OVERFLOW) < MySQL max_connections(500)`。默认 1×1×30=30；2 实例 × 4 worker × 30=240 |
 | `EMOTION_THRESHOLD` | `0.5` | 情绪正/负判定阈值 |
+| `WS_OUTBOX_MAX` | `4096` | 单连接出站队列/快照前 buffer 的帧数上限；超过后以 `1013` 关闭慢消费者（客户端自动重连 + 快照恢复），防止极端过载时积压无界 |
+| `WS_MAX_SIZE` | `65536` | 入站 WS 单帧字节上限（uvicorn `--ws-max-size`），超限由协议层以 `1009` 关闭 |
 
 > `.env` 中的变量由 `docker-compose.yml` 的 `environment` 显式传入容器；新增变量时两处要同时加。
 
@@ -57,7 +59,8 @@ docker compose down -v                             # 连同 MySQL/Redis 数据�
 - 容器状态：`docker compose ps`（mysql/redis/api 带 healthcheck）。
 - 日志：`docker compose logs -f api`，每行 JSON，包含 `ts/level/logger/msg/event` 及上下文（`requestId`、`connId`、`userId`、`latencyMs` 等）；日志驱动限制为单文件 10MB × 3 份轮转。
   - 排障常用事件：`card_created/card_updated/card_moved/card_liked`（写操作）、`ws_connected/ws_disconnected/ws_pong_timeout`（连接）、`ws_snapshot_failed/ws_subscribe_error/presence_broadcast_failed/event_publish_failed`（异常）、`login_failed/login_rate_limited`、`card_emotion_changed`、`seed_reset`、慢请求（`latencyMs > 200` 记 WARNING）。
-- 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10；最近一份 `backups/wishingwall-*.sql.gz` 时间在 24h 内且 `gzip -t` 通过。
+- 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10；最近一份 `backups/wishingwall-*.sql.gz` 时间在 24h 内且 `gzip -t` 通过；关注 `ws_outbox_overflow`（慢消费者被关闭）频次。
+- 一键回归：`sh scripts/verify.sh`（需栈已启动、`frontend/node_modules` 已安装），依次执行容器内 `RUN_INTEGRATION=1 pytest -q`、前端 `npm test` 与 `npm run build`。
 
 ---
 
@@ -140,6 +143,7 @@ sh scripts/reset_demo.sh
   - **容器资源**：运行期间每 5s 调一次 `docker stats --no-stream` 采样 CPU%/RSS。
 - 客户端默认 `--shards 5` 多进程分片（每进程 200 连接），避免单进程 Python 事件循环先成为瓶颈；各分片完成建连与预热后通过文件屏障同步起跑，预热阶段的控制帧/在线名单广播不计入统计（启动时先清空计数并等连接安静）。停发后先等全部 ack，再等广播静默（`wait_quiet`）才落统计，避免把"在途"误判为"丢失"。
 - 常用参数：`--connections/--writers/--observers/--sustained-rate/--sustained-seconds/--burst-rate/--burst-seconds/--shards/--json-out/--no-docker-stats`；`--shards 1` 可用于小规模冒烟。
+- 快照基准另用 `scripts/bench_snapshot.py`（5,000 卡 `GET /api/cards` 计时，见 §5.9）。
 - 关键实现注意：客户端以 `compression=None` 关闭压缩减少自身 CPU；`--json-out` 输出含全局合并分位数的摘要；关闭连接用 `close_transport()` 避免在服务端过载时串行等待关闭握手。
 
 ### 5.3 复现正式压测
@@ -240,6 +244,7 @@ docker compose up -d --scale api=1 --no-deps --force-recreate api
 1. **实例内共享序列化**：事件在实例内只 `json.dumps` 一次（紧凑分隔符），原样扇出到各连接队列，发送队列存字符串直接 `send_text`，避免每连接重复编码。
 2. **在线名单广播合并**：排查压测时发现 160 个写者陆续建连触发 160 次全量 `presence.updated` 广播（每次 × 1,000 连接 ≈ 16 万帧），会把客户端队列淹没、挤占真正的 `card.*` 帧；`Hub` 增加 0.2s 去抖合并（`ws_presence_debounce`），成批建连/断开只广播一次最终在线名单。
 3. **容器内多 worker 水平扩展**：入口脚本支持 `API_WORKERS`；每个 worker 独立事件循环/连接表/DB 连接池并各自订阅 Redis，适合广播扇出这类单核瓶颈；同时把 DB 连接池大小改为可配并提高 MySQL `max_connections=500`，避免多 worker 打满连接数（此前 8 worker × 30 连接 > 默认 151 导致建连 1011 失败，已修复并回归）。
+4. **交付后增量加固（2026-12-16 晚）**：单连接出站积压上限 `WS_OUTBOX_MAX=4096`（超限 `1013` 关闭慢消费者，重连快照恢复；按实测最大 ack 延迟（约 23s × 100 写/秒 ≈ 2,300 帧）估算的排队深度低于 4096，既有压测数据仍有效）；入站单帧上限 `WS_MAX_SIZE=65536`（超限 `1009`，已用 70KB 帧实测）；Nginx 增加 CSP 与 Permissions-Policy；前端补充减少动效、toast 语义角色与弹窗焦点管理。
 
 ### 5.8 容量结论与优化路线（按性价比）
 
@@ -282,6 +287,8 @@ python scripts/bench_snapshot.py --cards 5000 --rounds 20 --json-out snapshot-re
 | 写操作 toast「登录已失效，请重新登录」 | 会话在别处登出/过期/被 `reset` 清空：重新登录即可；发表弹窗中的草稿会保留 |
 | 写操作「操作太频繁」/429 | 触发写限流（每用户 30 次/10s，含拖动松手、点赞）；稍后重试。压测需为每个写者独立账号 |
 | 压测后页面很慢/数据杂乱 | 执行 `sh scripts/reset_demo.sh` 清除 `lt*` 账号与压测卡片/点赞，并 `docker compose exec redis redis-cli FLUSHDB`（可选） |
+| 日志出现 `ws_outbox_overflow` / 客户端有规律断线重连 | 慢消费者保护：该连接积压超过 `WS_OUTBOX_MAX` 帧被 `1013` 关闭，客户端自动重连并以快照恢复。偶发属正常；频繁触发说明扇出过载，按 §5.8 扩容，或评估调大 `WS_OUTBOX_MAX`（内存与延迟会同步上升） |
+| WS 被 `1009` 关闭 | 入站消息超过 `WS_MAX_SIZE`（默认 64KB）：检查客户端版本或异常请求；正常卡片内容上限 500 字，远小于该阈值 |
 | 恢复备份后旧会话仍能操作 | 恢复后 Redis 已 FLUSH 且 api 已重启；若手动操作数据库未执行这两步，按 `restore.sh` 流程补做 |
 | 备份脚本失败 | 看 stderr（gzip/`Dump completed` 校验）；确认 mysql 容器健康、`backups/` 可写、磁盘空间充足；失败不会覆盖旧归档 |
 

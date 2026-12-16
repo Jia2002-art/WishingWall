@@ -64,9 +64,13 @@ python -m pip install "websockets==13.1"
 python scripts/loadtest.py --connections 1000 --writers 160 --observers 20 \
   --sustained-rate 100 --sustained-seconds 300 --burst-rate 300 --burst-seconds 10 \
   --shards 5 --json-out loadtest-result.json
+# 5,000 卡快照基准（写入 5,000 条 bench-* 卡片 → 计时 GET /api/cards 20 次 → 清理）
+python scripts/bench_snapshot.py --cards 5000 --rounds 20 --json-out snapshot-result.json
+# 一键回归（后端 pytest + 前端 Vitest + 构建）
+sh scripts/verify.sh
 ```
 
-备份/恢复已实测「备份 → 清空 → 恢复」前后行数与内容校验一致；压测实跑数据、各容器 CPU/RSS、未达标项与瓶颈分析见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)。压测会写入大量临时账号与卡片，跑完请执行 `sh scripts/reset_demo.sh`。
+备份/恢复已实测「备份 → 清空 → 恢复」前后行数与内容校验一致；压测实跑数据、各容器 CPU/RSS、未达标项与瓶颈分析见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)；5,000 卡快照实测游客 P95 285ms / 登录 304ms（目标 <1s，见 OPERATIONS §5.9）。压测会写入大量临时账号与卡片，跑完请执行 `sh scripts/reset_demo.sh`。
 
 ## 服务与端口
 
@@ -156,11 +160,11 @@ docker compose exec -e RUN_INTEGRATION=1 api pytest -q
 cd frontend
 npm install
 npm run dev        # http://localhost:5173，/api 与 /ws 代理到 localhost:8000
-npm test           # Vitest（jsdom）55 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏组件
+npm test           # Vitest（jsdom）56 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/toast 组件
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **51 passed**；前端 `npm test` → **55 passed**，`npm run build` 通过。
+当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。
 
 ## 目录结构
 
@@ -168,7 +172,7 @@ npm run build      # vue-tsc 类型检查 + 生产构建
 backend/            FastAPI 应用、Alembic 迁移、测试
 frontend/           Vue 3 + TypeScript + Vite
 deploy/             nginx 配置、api 容器入口脚本
-scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）
+scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）
 docs/               SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
 backend/app/emotion/    情绪词典（lexicon.py）与规则分类器（classifier.py，EmotionClassifier 协议）
 ```

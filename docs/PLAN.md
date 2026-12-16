@@ -228,3 +228,14 @@
   - 正式压测在 16 逻辑核宿主上以 2×4 worker 执行（超出 4C8G 假设），且压测端与 Docker 同机；结果反映栈的真实瓶颈方向，但绝对值不等价于 4C8G 参考机；5.5 的延迟 SLO 未达成，差距与优化路线已如实记录，未粉饰。
   - 压测/走查会写入大量临时账号与卡片，结束后已 `reset_demo.sh`；后续压测同样需先重置、后清理。
   - 延迟 SLO 优化（压测分离、事件载荷瘦身/按需订阅、合并发送与慢消费者背压、更多实例/worker、替换扇出实现）与 5,000 卡快照验证列为后续演进项（`OPERATIONS.md` §5.8）。
+
+### 交付后增量加固（2026-12-16 晚）
+
+M5 验收通过后继续追加的一轮低风险加固（按提交拆分）：
+
+- `ad81e15` **5,000 卡快照基准**：新增 `scripts/bench_snapshot.py`（直写 5,000 条 `bench-*` 卡片 → 经 Nginx 计时 `GET /api/cards` 20 次 → 自动清理）。实测游客 P95 **285.4ms**、登录 P95 **304.0ms**（未压缩响应 3.30MB，目标 <1s）。试验 `cards(created_at, id)` 复合索引在 5,000 行下无显著收益，不引入迁移；补齐了 §5.5 中此前"未验证"的快照指标（`OPERATIONS.md` §5.9）。
+- `e8405a3` **WS 背压与帧上限**：`Connection` 出站队列/快照前 buffer 设上限（`WS_OUTBOX_MAX`，默认 4096 帧），超限标记 `overflowed` 并由 writer 以 `1013` 关闭慢连接（客户端重连快照恢复，防积压无界）；uvicorn 增加 `--ws-max-size`（`WS_MAX_SIZE`，默认 64KB），已用 70KB 入站帧实测返回 `1009`；新增 2 项单测（队列溢出 / 快照前 buffer 溢出）覆盖 1013 路径。
+- `ecf7dc1` **安全响应头**：Nginx 增加 `Content-Security-Policy`（同源脚本/图片/接口，`connect-src 'self' ws: wss:`，样式 `'unsafe-inline'`）与 `Permissions-Policy`；重建后完整浏览器走查通过、无 CSP/console 错误。
+- `34fcaa6` **前端可访问性**：`prefers-reduced-motion` 关闭动画/过渡；toast 错误项 `role=alert`、其余 `role=status`；登录框打开自动聚焦账号、编辑/发表框关闭后把焦点归还触发元素；弹窗标题/aria-label 随 create/edit 模式变化；新增 `ToastHost.spec.ts`。
+- `bcb2856` **一键回归**：`scripts/verify.sh` 串联后端容器内 pytest、前端 Vitest 与构建。
+- 回归结果：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过；完整浏览器走查（会话过期/草稿保留/选中置顶/1280×720/空态/恢复演示数据，无 console 错误）通过；演示数据恢复 8 用户 / 10 卡 / 31 赞，容器恢复默认 1 api × 1 worker。
