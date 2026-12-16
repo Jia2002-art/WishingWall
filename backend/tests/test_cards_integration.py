@@ -57,6 +57,8 @@ async def test_anonymous_can_read_but_not_write() -> None:
     async with _client() as client:
         snap = await client.get("/api/cards")
         assert snap.status_code == 200
+        assert snap.headers.get("cache-control") == "no-store"
+        assert snap.headers.get("x-request-id")
         body = snap.json()
         assert body["total"] >= 10
         assert len(body["cards"]) == body["total"]

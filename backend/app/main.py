@@ -59,6 +59,10 @@ async def request_logging(request: Request, call_next):
         response = await call_next(request)
         status_code = response.status_code
         response.headers["X-Request-Id"] = request_id
+        # API responses carry personalized state (likedCardIds, session) and must
+        # never be stored by browser or intermediary caches.
+        if request.url.path.startswith("/api/") and not request.url.path.startswith("/api/static/"):
+            response.headers["Cache-Control"] = "no-store"
         return response
     except Exception:
         logger.exception(

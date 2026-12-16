@@ -168,6 +168,7 @@ WS frame card.create/update/move/like(opId, payload)
 - 密码 `scrypt(n=16384,r=8,p=1)` 加盐哈希；会话 token 32 字节随机，Redis 键只存 token 的 SHA-256，Cookie `HttpOnly + SameSite=Lax`（HTTPS 时 `Secure` 可配）。
 - 所有写操作服务端鉴权与归属校验（不只靠前端隐藏按钮）；WS 握手强制 Origin 白名单；写接口二次校验会话，他处登出即时失效。
 - 富文本白名单净化 + 长度/坐标范围校验；参数化 SQL（SQLAlchemy）；统一错误体不暴露堆栈；写限流 30 次/10s、登录失败限流 5 次/分钟。
+- API 所有 `/api/` 响应带 `Cache-Control: no-store`（避免浏览器/代理缓存含 `likedByMe` 与个人会话信息的响应）与 `X-Request-Id`（请求追踪）。
 - Nginx 设置 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Content-Security-Policy`（`default-src 'self'`，仅允许同源脚本/图片/接口与 `ws:` 连接，样式因卡片定位与 CSS 变量需 `'unsafe-inline'`）、`Permissions-Policy`（关闭摄像头/麦克风/定位/支付）；API/WS 不直接暴露宿主端口；MySQL/Redis 仅在 compose 内网。
 - WebSocket 入站帧上限 64KB（防超大 JSON 解析 DoS），超限 `1009`；出站单连接积压上限 `WS_OUTBOX_MAX` 帧，超限以 `1013` 断开慢消费者，靠重连快照恢复（日志事件 `ws_outbox_overflow`）。
 - 不硬编码密钥：默认值仅用于本地 compose 演示，`.env.example` 列出全部可覆盖项（`MYSQL_*`、`WEB_ORIGIN`、`COOKIE_SECURE` 等）。
