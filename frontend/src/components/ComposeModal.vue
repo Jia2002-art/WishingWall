@@ -61,6 +61,8 @@ const submitLabel = computed(() => {
   if (props.submitting) return props.mode === 'create' ? '发表中…' : '保存中…'
   return props.mode === 'create' ? '马上发表' : '保存修改'
 })
+const dialogLabel = computed(() => (props.mode === 'edit' ? '编辑想法' : '发表新想法'))
+let lastFocused: HTMLElement | null = null
 
 function updateCount(): void {
   count.value = countChars(editorRef.value?.textContent ?? '')
@@ -204,6 +206,9 @@ function onWindowKeydown(event: KeyboardEvent): void {
 }
 
 onMounted(async () => {
+  if (typeof document !== 'undefined') {
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }
   document.addEventListener('selectionchange', onSelectionChange)
   window.addEventListener('keydown', onWindowKeydown)
   await nextTick()
@@ -236,6 +241,8 @@ onBeforeUnmount(() => {
     clearTimeout(selectionTimer)
     selectionTimer = null
   }
+  // Return keyboard focus to whatever opened the dialog.
+  if (lastFocused && lastFocused.isConnected) lastFocused.focus()
 })
 </script>
 
@@ -244,10 +251,10 @@ onBeforeUnmount(() => {
     class="compose-card"
     role="dialog"
     aria-modal="true"
-    aria-label="发表新想法"
+    :aria-label="dialogLabel"
     @pointerdown.stop
   >
-    <h2 class="compose-title">发表新想法</h2>
+    <h2 class="compose-title">{{ dialogLabel }}</h2>
     <button
       type="button"
       class="compose-close"

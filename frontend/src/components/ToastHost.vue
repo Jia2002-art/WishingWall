@@ -14,7 +14,14 @@ function iconName(kind: string): string {
 <template>
   <div class="toast-layer" aria-live="polite">
     <TransitionGroup name="toast">
-      <div v-for="item in toast.items" :key="item.id" class="toast" :class="`toast-${item.kind}`">
+      <div
+        v-for="item in toast.items"
+        :key="item.id"
+        class="toast"
+        :class="`toast-${item.kind}`"
+        :role="item.kind === 'error' ? 'alert' : 'status'"
+        aria-atomic="true"
+      >
         <AppIcon :name="iconName(item.kind)" :size="20" class="toast-icon" />
         <span class="toast-text">{{ item.message }}</span>
       </div>

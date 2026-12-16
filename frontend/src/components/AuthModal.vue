@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { errorMessage } from '../api/http'
 import { useAuthStore } from '../stores/auth'
@@ -22,6 +22,8 @@ const remember = ref(false)
 const showPassword = ref(false)
 const submitting = ref(false)
 const fieldError = ref(false)
+const usernameInput = ref<HTMLInputElement | null>(null)
+let lastFocused: HTMLElement | null = null
 
 const isLogin = computed(() => mode.value === 'login')
 const heading = computed(() =>
@@ -82,8 +84,18 @@ function onEscape(event: KeyboardEvent): void {
   if (!submitting.value) emit('close')
 }
 
-onMounted(() => window.addEventListener('keydown', onEscape))
-onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
+onMounted(() => {
+  if (typeof document !== 'undefined') {
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }
+  window.addEventListener('keydown', onEscape)
+  void nextTick(() => usernameInput.value?.focus())
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onEscape)
+  // Return keyboard focus to whatever opened the dialog.
+  if (lastFocused && lastFocused.isConnected) lastFocused.focus()
+})
 </script>
 
 <template>
@@ -102,6 +114,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
     <form class="auth-form" :class="{ register: !isLogin }" novalidate @submit.prevent="onSubmit">
       <input
+        ref="usernameInput"
         v-model="username"
         class="auth-input"
         :class="{ invalid: fieldError }"
