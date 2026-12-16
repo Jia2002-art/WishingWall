@@ -160,7 +160,7 @@ WS frame card.create/update/move/like(opId, payload)
 - **渲染**：`WallView.vue` 负责等比缩放舞台（`fitViewport`）、工具状态（选择/新增/手型）、选中与拖拽（3px 阈值，松手提交一次 `card.move`，失败回滚）、整理态派生布局与滚动、写错误统一处理（含会话失效重登）、弹窗编排与快捷键（`N` 新增、`V` 选择、`H` 拖动、`Esc` 取消/关闭）。
 - **组件**：`StickerCard`（三色底、胶带、旋转、10 行折叠/展开、情绪标签、编辑、点赞、选中置顶）；`EmotionRatioBar`；`WallToolbar`（+ / 选择 / 小手 / 智能整理）；`SidebarNav`（在线名单、>8 折叠 +N、账户菜单）；`TopInfo`（计数、写入时间、连接/离线文案）；`AuthModal` / `ComposeModal` / `ToastHost`。
 - **样式**：设计 token 集中在 `styles/tokens.css`（主色 `#1677ff`、文字层级、线色、赞红 `#ff266f`、错误 `#ff264a`、成功 `#32c95a`、卡片圆角 24/阴影、弹窗/工具栏尺寸等），不含 UI 组件库；图标全部内联 SVG（`AppIcon.vue`）；`base.css` 含 `prefers-reduced-motion` 降级（关闭过渡/动画）。
-- **可访问性**：弹窗 `role=dialog + aria-modal`，打开自动聚焦（登录框聚焦账号输入框、发表框聚焦编辑器），关闭后归还焦点给触发元素；toast 容器 `aria-live=polite`，错误类提示单独 `role=alert`。
+- **可访问性**：弹窗 `role=dialog + aria-modal`，打开自动聚焦（登录框聚焦账号输入框、发表框聚焦编辑器），关闭后归还焦点给触发元素；toast 容器 `aria-live=polite`，错误类提示单独 `role=alert`；卡片为可聚焦的 `role=article`（`tabindex=0` + `aria-label` 作者/内容摘要/选中态），`Enter` 选中、自己的已选卡片再按 `Enter` 编辑、`Space` 选中、`Esc` 取消选中，键盘焦点使用 `:focus-visible` 高亮。
 - **类型**：`types.ts` 定义 `Card/User/WallMeta/SyncSnapshot/WallEvent/ToolName` 等，严格 TS（`vue-tsc` 通过）。
 
 ## 6. 安全设计

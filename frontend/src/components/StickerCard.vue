@@ -32,6 +32,11 @@ const emit = defineEmits<{
 const safeHtml = computed(() => sanitizeHtml(props.card.contentHtml))
 const tapeColor = computed(() => tapeColorFor(props.card.id))
 const formattedTime = computed(() => formatDateTime(props.card.createdAt))
+const cardAriaLabel = computed(() => {
+  const text = props.card.contentText
+  const snippet = text.length > 60 ? `${text.slice(0, 60)}…` : text
+  return `${props.card.author.nickname} 的想法：${snippet}${props.selected ? '（已选中）' : ''}`
+})
 
 const stickerStyle = computed(() => {
   const x = props.layout ? props.layout.x : props.card.x
@@ -77,6 +82,20 @@ function onPointerDown(event: PointerEvent): void {
   emit('pointerdown', props.card.id, event)
 }
 
+function onCardKeydown(event: KeyboardEvent): void {
+  // Only act when the card itself is focused; inner buttons keep their own keys.
+  if (event.target !== event.currentTarget) return
+  const isSpace = event.key === ' ' || event.key === 'Spacebar'
+  if (event.key !== 'Enter' && !isSpace) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (!isSpace && props.mine && props.selected) {
+    emit('edit', props.card.id)
+    return
+  }
+  emit('select', props.card.id)
+}
+
 function likeTitle(): string {
   if (props.mine) return '不能给自己点赞'
   return props.liked ? '取消点赞' : '点赞'
@@ -92,9 +111,13 @@ function likeTitle(): string {
     ]"
     :style="stickerStyle"
     :data-card-id="card.id"
+    role="article"
+    tabindex="0"
+    :aria-label="cardAriaLabel"
     @pointerdown.stop="onPointerDown"
     @click.stop="emit('select', card.id)"
     @dblclick.stop="emit('dblclick', card.id)"
+    @keydown="onCardKeydown"
   >
     <div class="card-body">
       <div class="tape" :style="{ backgroundColor: tapeColor }" aria-hidden="true" />
@@ -166,6 +189,19 @@ function likeTitle(): string {
 .sticker.selected {
   /* Selected cards jump above their siblings so nothing hides them. */
   z-index: 15;
+}
+.sticker:focus {
+  outline: none;
+}
+.sticker:focus-visible .card-body {
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.55), var(--shadow-card);
+}
+.edit-btn:focus-visible,
+.expand-btn:focus-visible,
+.like-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .sticker.dragging {
   transition: none;

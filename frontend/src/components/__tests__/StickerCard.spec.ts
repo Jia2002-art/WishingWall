@@ -102,6 +102,35 @@ describe('StickerCard', () => {
     expect(mine.find('.edit-btn').exists()).toBe(true)
   })
 
+  it('is keyboard focusable with a descriptive label and supports Enter/Space', async () => {
+    const wrapper = mountCard({ contentText: '愿一切顺利' })
+    expect(wrapper.attributes('tabindex')).toBe('0')
+    expect(wrapper.attributes('role')).toBe('article')
+    expect(wrapper.attributes('aria-label')).toContain('赵欣')
+    expect(wrapper.attributes('aria-label')).toContain('愿一切顺利')
+    expect(wrapper.attributes('aria-label')).not.toContain('已选中')
+    await wrapper.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('select')?.[0]).toEqual(['card-1'])
+    await wrapper.trigger('keydown', { key: ' ' })
+    expect(wrapper.emitted('select')).toHaveLength(2)
+    expect(wrapper.emitted('edit')).toBeUndefined()
+  })
+
+  it('edits own selected card with Enter and ignores keys bubbling from inner buttons', async () => {
+    const mine = mountCard({}, { mine: true, selected: true })
+    expect(mine.attributes('aria-label')).toContain('已选中')
+    await mine.trigger('keydown', { key: 'Enter' })
+    expect(mine.emitted('edit')?.[0]).toEqual(['card-1'])
+    expect(mine.emitted('select')).toBeUndefined()
+
+    // Enter/Space bubbling from the like button must not select the card.
+    const other = mountCard()
+    await other.find('.like-btn').trigger('keydown', { key: 'Enter' })
+    await other.find('.like-btn').trigger('keydown', { key: ' ' })
+    expect(other.emitted('select')).toBeUndefined()
+    expect(other.emitted('edit')).toBeUndefined()
+  })
+
   it('applies the derived layout override (x, y, rotation 0) when provided', () => {
     const wrapper = mountCard(
       { x: 500, y: 400, rotation: -2.5 },
