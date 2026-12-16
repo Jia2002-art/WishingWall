@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     ws_presence_refresh: float = 10.0
     ws_presence_reconcile: float = 5.0
     ws_presence_debounce: float = 0.2
+    # Per-connection outbound queue / pre-snapshot buffer cap. A client that
+    # falls this far behind is closed with 1013 so it reconnects and catches
+    # up from a fresh snapshot instead of growing stale state without bound.
+    ws_outbox_max: int = 4096
     # Extra allowed Origin values besides WEB_ORIGIN (comma separated; local dev server + 127.0.0.1 alias).
     ws_extra_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8088"
 

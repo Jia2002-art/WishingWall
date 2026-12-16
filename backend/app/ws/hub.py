@@ -37,38 +37,90 @@ class Connection:
         self.user = user
         self.token = token
         # Queue holds pre-serialized JSON text so each broadcast is encoded once
-        # per instance rather than once per connection.
-        self.queue: asyncio.Queue[str | None] = asyncio.Queue()
+        # per instance rather than once per connection. The cap is a safety
+        # valve for stalled consumers (see ``_mark_overflow``).
+        self.queue: asyncio.Queue[str | None] = asyncio.Queue(
+            maxsize=max(1, settings.ws_outbox_max)
+        )
         self.ready = False
         self.buffer: list[str] = []
+        self.overflowed = False
         self.last_seen = 0.0
 
     def enqueue(self, event: dict | None) -> None:
-        self.queue.put_nowait(None if event is None else encode_event(event))
+        if event is None:
+            # Shutdown sentinel: never raise from a cleanup path.
+            if self.overflowed:
+                return
+            try:
+                self.queue.put_nowait(None)
+            except asyncio.QueueFull:
+                self._mark_overflow()
+            return
+        self.enqueue_raw(encode_event(event))
 
     def enqueue_raw(self, payload: str) -> None:
-        self.queue.put_nowait(payload)
+        if self.overflowed:
+            return
+        try:
+            self.queue.put_nowait(payload)
+        except asyncio.QueueFull:
+            self._mark_overflow()
 
     def deliver(self, event: dict) -> None:
         self.deliver_raw(encode_event(event))
 
     def deliver_raw(self, payload: str) -> None:
+        if self.overflowed:
+            return
         if self.ready:
             self.enqueue_raw(payload)
-        else:
-            self.buffer.append(payload)
+            return
+        if len(self.buffer) >= max(1, settings.ws_outbox_max):
+            self.buffer.clear()
+            self._mark_overflow()
+            return
+        self.buffer.append(payload)
 
     def flush_buffered(self) -> None:
         self.ready = True
         buffered = self.buffer
         self.buffer = []
+        if self.overflowed:
+            return
         for payload in buffered:
             self.enqueue_raw(payload)
+            if self.overflowed:
+                return
+
+    def _mark_overflow(self) -> None:
+        """Drop outbound state and schedule the writer to close the socket."""
+        if self.overflowed:
+            return
+        self.overflowed = True
+        logger.warning(
+            "ws_outbox_overflow",
+            extra={
+                "event": "ws_outbox_overflow",
+                "connId": self.conn_id,
+                "userId": self.user.id if self.user else None,
+                "limit": settings.ws_outbox_max,
+            },
+        )
+        # If the writer is parked on an empty queue (buffer overflow before the
+        # snapshot flushed), wake it so it can close the socket.
+        try:
+            self.queue.put_nowait(None)
+        except asyncio.QueueFull:
+            pass
 
     async def writer(self) -> None:
         try:
             while True:
                 payload = await self.queue.get()
+                if self.overflowed:
+                    await self._close_overloaded()
+                    return
                 if payload is None:
                     return
                 await self.ws.send_text(payload)
@@ -77,6 +129,12 @@ class Connection:
         except Exception:
             # Disconnect is handled by the receive loop; stop writing quietly.
             return
+
+    async def _close_overloaded(self) -> None:
+        try:
+            await self.ws.close(code=1013)
+        except Exception:
+            pass
 
 
 class Hub:

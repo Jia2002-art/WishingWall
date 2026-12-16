@@ -12,6 +12,7 @@ exec uvicorn app.main:app \
   --host 0.0.0.0 \
   --port 8000 \
   --workers "${API_WORKERS:-1}" \
+  --ws-max-size "${WS_MAX_SIZE:-65536}" \
   --no-access-log \
   --proxy-headers \
   --forwarded-allow-ips='*'

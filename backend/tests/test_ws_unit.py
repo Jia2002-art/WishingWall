@@ -101,3 +101,35 @@ def test_encode_event_is_compact_utf8_json() -> None:
     text = encode_event({"type": "card.moved", "x": 1, "meta": {"name": "墙"}})
     assert text == '{"type":"card.moved","x":1,"meta":{"name":"墙"}}'
     assert json.loads(text)["meta"]["name"] == "墙"
+
+
+async def test_slow_consumer_closed_when_outbox_overflows(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ws_outbox_max", 2)
+    ws = FakeWebSocket()
+    conn = Connection(ws, "slow", None, None)
+    conn.flush_buffered()
+    writer = asyncio.create_task(conn.writer())
+    # The writer cannot run until we yield, so the queue fills immediately.
+    for i in range(10):
+        conn.deliver({"type": "card.moved", "seq": i})
+    assert conn.overflowed is True
+    await asyncio.wait_for(writer, timeout=1.0)
+    assert ws.closed == 1013
+    # Dropped frames are not sent; the client resyncs from its next snapshot.
+    assert len(ws.sent) < 10
+
+
+async def test_buffer_overflow_before_snapshot_closes_connection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "ws_outbox_max", 2)
+    ws = FakeWebSocket()
+    conn = Connection(ws, "buffered", None, None)
+    writer = asyncio.create_task(conn.writer())
+    for i in range(5):
+        conn.deliver({"type": "card.moved", "seq": i})
+    assert conn.overflowed is True
+    conn.flush_buffered()
+    await asyncio.wait_for(writer, timeout=1.0)
+    assert ws.closed == 1013
+    assert ws.sent == []
