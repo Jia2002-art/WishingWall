@@ -68,6 +68,7 @@ describe('StickerCard', () => {
 
   it('disables liking on own cards and shows edit only when selected', async () => {
     const wrapper = mountCard({}, { mine: true, selected: true })
+    expect(wrapper.classes()).toContain('selected')
     const btn = wrapper.find('.like-btn')
     expect(btn.attributes('disabled')).toBeDefined()
     expect(btn.attributes('title')).toBe('不能给自己点赞')

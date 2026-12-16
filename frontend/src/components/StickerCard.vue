@@ -163,6 +163,10 @@ function likeTitle(): string {
 .sticker.entering {
   animation: sticker-pop 190ms ease-out;
 }
+.sticker.selected {
+  /* Selected cards jump above their siblings so nothing hides them. */
+  z-index: 15;
+}
 .sticker.dragging {
   transition: none;
   z-index: 20;
