@@ -10,6 +10,7 @@ Run with:
     RUN_INTEGRATION=1 docker compose exec api pytest -q
 """
 import asyncio
+import json
 import os
 import time
 import uuid
@@ -41,6 +42,9 @@ class FakeWebSocket:
 
     async def send_json(self, data: dict) -> None:
         self.sent.append(data)
+
+    async def send_text(self, data: str) -> None:
+        self.sent.append(json.loads(data))
 
     async def close(self, code: int = 1000) -> None:
         self.closed = code

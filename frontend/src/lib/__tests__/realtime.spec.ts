@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   BACKOFF_STEPS,
+  RealtimeError,
   checkSeq,
+  isSessionExpiredError,
   newOpId,
   nextBackoffDelay,
   presenceToUser,
@@ -89,5 +91,12 @@ describe('helpers', () => {
   it('generates unique op ids', () => {
     const ids = new Set(Array.from({ length: 50 }, () => newOpId()))
     expect(ids.size).toBe(50)
+  })
+
+  it('detects session-expired write errors only for UNAUTHENTICATED op errors', () => {
+    expect(isSessionExpiredError(new RealtimeError('UNAUTHENTICATED', '登录已失效，请重新登录'))).toBe(true)
+    expect(isSessionExpiredError(new RealtimeError('FORBIDDEN', '只能操作自己的评论'))).toBe(false)
+    expect(isSessionExpiredError(new Error('UNAUTHENTICATED'))).toBe(false)
+    expect(isSessionExpiredError(null)).toBe(false)
   })
 })

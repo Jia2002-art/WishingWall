@@ -2,8 +2,8 @@
 
 多人实时协作的评论墙：Vue 3 + FastAPI + MySQL + Redis，支持 WebSocket 实时同步、多实例横向扩展与情绪着色。
 
-> 当前进度：**M4 拓展需求**（M1 基础设施 + M2 静态墙与单人交互 + M3 实时同步与多实例 + M4 情绪规则引擎、情绪着色、顶部占比条、智能整理三列视图）。
-> 下一步：M5 打磨与交付（视觉走查、压测与运维脚本、架构/运维文档、AC-01~32 全量核对）。完整需求见 `docs/SPEC.md`，执行计划与完成记录见 `docs/PLAN.md`，实时协议见 `docs/PROTOCOL.md`。
+> 当前进度：**M5 已完成（2026-12-16）**，M1~M5 全部交付：基础设施、静态墙与交互、实时同步与多实例、情绪引擎/着色/占比条/智能整理、视觉与错误/空态打磨、备份恢复脚本、压测实测与文档。
+> 文档索引：[需求与验收 AC-01~32](docs/SPEC.md) · [执行计划与完成记录](docs/PLAN.md) · [架构说明](docs/ARCHITECTURE.md) · [实时协议](docs/PROTOCOL.md) · [运维与容量手册（含压测实测）](docs/OPERATIONS.md)。
 
 ## 一键启动
 
@@ -22,6 +22,14 @@ docker compose up -d --build
 ```bash
 docker compose up -d --build --scale api=2
 ```
+
+广播扇出是单进程 CPU 密集操作，生产/压测可在每个 api 容器内起多个 worker（各自独立事件循环并经 Redis 同步广播，`DB_POOL_SIZE`/`DB_MAX_OVERFLOW` 与 MySQL `max_connections=500` 配套）：
+
+```bash
+API_WORKERS=4 docker compose up -d --scale api=2
+```
+
+压测实测结论是"1,000 连接可连、0 错误、0 丢帧，但扇出延迟未达 5.5 的服务端 P95<100ms / 端到端 P95<500ms 目标"，详见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §5（含复现命令、瓶颈分析与优化路线）。
 
 ## 演示账号
 
@@ -43,6 +51,22 @@ docker compose up -d --build --scale api=2
 ```bash
 sh scripts/reset_demo.sh
 ```
+
+## 运维：备份、恢复与压测
+
+```bash
+# 逻辑备份（mysqldump --single-transaction + gzip，默认保留 ./backups 最新 7 份）
+sh scripts/backup.sh
+# 从最新归档恢复（重建库 -> 导入 -> 清 Redis 易失状态 -> 重启 api -> 等 /api/health 恢复）
+sh scripts/restore.sh
+# 压测（需系统 Python 3.11+ 与 websockets==13.1；1,000 连接 / 100 写/秒×5 分钟 / 300 写/秒×10 秒）
+python -m pip install "websockets==13.1"
+python scripts/loadtest.py --connections 1000 --writers 160 --observers 20 \
+  --sustained-rate 100 --sustained-seconds 300 --burst-rate 300 --burst-seconds 10 \
+  --shards 5 --json-out loadtest-result.json
+```
+
+备份/恢复已实测「备份 → 清空 → 恢复」前后行数与内容校验一致；压测实跑数据、各容器 CPU/RSS、未达标项与瓶颈分析见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)。压测会写入大量临时账号与卡片，跑完请执行 `sh scripts/reset_demo.sh`。
 
 ## 服务与端口
 
@@ -110,6 +134,7 @@ sh scripts/reset_demo.sh
 - 接近 500 字的长卡片在卡片内折叠为 10 行，可「展开 / 收起」。
 - 选中任意卡片时该卡片临时置顶（浮在其他卡片之上，保证正文、情绪标签与操作按钮不被遮挡）；取消选中或改选其他卡片后恢复原始层叠顺序，不持久化、不影响坐标与数据。
 - 多人在线：左侧在线栏实时显示当前在线成员（同一账号多标签只算一人）；任一端发表、编辑、拖动、点赞，其他浏览器无需刷新即时同步；右上角时间随每次成功写入更新（本端保存显示「已保存」，远端写入显示「已更新」）。
+- 会话过期处理：写操作（发表/编辑/拖动/点赞）若遇到会话已失效（他处登出、会话被清理等），乐观更新自动回滚，toast 提示「登录已失效，请重新登录」并弹出登录框；若此时正在发表弹窗中，登录层盖在弹窗之上、草稿内容保留，重新登录后可直接再次提交。
 - 智能整理：点工具栏右侧「智能整理」进入三列情绪视图，再点「恢复布局」还原原始坐标与旋转；选中任意卡片可看到右上角情绪小标签。
 
 ## 开发与测试
@@ -131,9 +156,11 @@ docker compose exec -e RUN_INTEGRATION=1 api pytest -q
 cd frontend
 npm install
 npm run dev        # http://localhost:5173，/api 与 /ws 代理到 localhost:8000
-npm test           # Vitest（jsdom）：坐标换算、配色、净化、实时退避/seq 判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏组件
+npm test           # Vitest（jsdom）55 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏组件
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
+
+当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **51 passed**；前端 `npm test` → **55 passed**，`npm run build` 通过。
 
 ## 目录结构
 
@@ -141,7 +168,7 @@ npm run build      # vue-tsc 类型检查 + 生产构建
 backend/            FastAPI 应用、Alembic 迁移、测试
 frontend/           Vue 3 + TypeScript + Vite
 deploy/             nginx 配置、api 容器入口脚本
-scripts/            重置数据等运维脚本
-docs/               SPEC.md（需求与验收）、PLAN.md（执行计划）、PROTOCOL.md（实时协议）
+scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）
+docs/               SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
 backend/app/emotion/    情绪词典（lexicon.py）与规则分类器（classifier.py，EmotionClassifier 协议）
 ```

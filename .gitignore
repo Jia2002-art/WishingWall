@@ -9,6 +9,7 @@ frontend/dist/
 
 # Local env & runtime data
 .env
+backups/
 mysql_data/
 redis_data/
 *.log

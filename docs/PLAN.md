@@ -1,7 +1,7 @@
 # 实时评论墙 — 执行计划（实施手册）
 
 - 依据：`docs/SPEC.md` v0.3（D1–D9 已确认）
-- 当前阶段：**M4 已完成（2026-12-16）**，下一步 M5 打磨与交付
+- 当前阶段：**M5 已完成（2026-12-16）**，M1~M5 全部交付；后续为可选 P2 演进项
 - 推进方式：每个里程碑都做到"能起、能点、能验"；结束即 `git commit` 并对照验收项（AC）勾选，不在最后一次性联调。
 
 ---
@@ -28,7 +28,7 @@
 | **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | **已完成（2026-12-16）** |
 | **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | **已完成（2026-12-16）** |
 | **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | **已完成（2026-12-16）** |
-| **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | 未开始 |
+| **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | **已完成（2026-12-16）** |
 
 ---
 
@@ -206,3 +206,25 @@
   - 词典为人工整理的中文通用职场反馈词汇 + 本次样例集调优所得，当前样例集 100%，对反讽/隐喻/网络新词仍可能误判（规则引擎固有限制）；`EmotionClassifier` 协议保留替换为模型/LLM 的接口。
   - 种子 10 条卡片当前情绪分布为 正面 4 / 中性 3 / 负面 3（设计稿 8 条 + 2 条补充样例），占比条初始显示 40% / 30% / 30%。
   - 整理态为本地派生视图：不同浏览器可各自处于不同视图，互不影响；刷新或重进页面回到原始布局。
+
+
+### M5 完成记录（2026-12-16）
+
+- **交互打磨**：
+  - 选中卡片临时置顶：`.sticker.selected { z-index: 15 }`（拖拽仍 20，卡片层整体 10 低于头部/工具栏 30）；取消选中或改选其他卡片后回到 `auto`（DOM 原序），不持久化、不影响坐标与数据；组件测试补断言（提交 `9618173`）。
+  - 会话过期统一处理：`lib/realtime.ts` 新增 `isSessionExpiredError`（`RealtimeError.code === 'UNAUTHENTICATED'`）；`WallView.handleWriteError` 统一处理拖动/提交/点赞失败——toast「登录已失效，请重新登录」→ `auth.restore()` 清空本地身份（watch 触发 WS 以游客重连）→ 打开登录框，乐观更新已在 store 中回滚；若正在发表弹窗内，登录层加 `.above-compose`（`.modal-layer` z-index 70）盖在 compose 之上，草稿保留，重登后可直接再次提交。
+  - 空态（清空数据：计数 0、占比条灰条「暂无反馈」、页面空态提示）、500 字上限、XSS 样例沿用既有单测与走查复核；断网/重连提示沿用 M3。
+- **浏览器走查**（Chrome headless + CDP，`.tmp_e2e/m5.mjs`，不提交）：UI 登录 → 清 Redis 会话后点赞触发过期（toast + 回滚 + 登录框，重登恢复点赞）→ 发表弹窗内过期（登录层盖在草稿上、草稿保留、重登后重提成功、计数 +1）→ 选中 z-index 15/取消恢复 auto → 智能整理视图截图 → 1280×720 contain 布局（画布贴合视口、工具栏完整、无横向滚动、选中有效）→ 清空数据空态（无卡片/empty-hint/灰条）→ `reset_demo` 恢复 10 卡三色底；全程无 console/page 错误。截图存 `.tmp_shots/`（不提交）。期间发现 nginx 镜像仍是旧前端构建（缺 M5 改动），已用最新前端重建后走查全过。
+- **运维脚本**：`scripts/backup.sh`（`mysqldump --single-transaction` + `gzip -9` + gzip/`Dump completed` 校验 + 原子改名 + 默认保留 7 份）、`scripts/restore.sh`（校验 → DROP/CREATE 库 → 导入 → `redis-cli FLUSHDB` → `docker compose restart api` → 轮询 `/api/health`）；`.gitignore` 增加 `backups/`。实测：恢复前 8 users / 10 cards / 31 likes，三表行内容 MD5 `dc18a0fe597ceed33bddd895009c1e2e` → 清空 0/0/0 → `restore.sh` 恢复后行数与 MD5 完全一致、health 恢复 ok；补历史归档验证只保留最新 7 份。
+- **压测（`scripts/loadtest.py` 重写 + 实测）**：
+  - 脚本：160 认证写者（各自注册 `lt*` 账号，独立限流桶）+ 20 observer + 820 游客、默认 `--shards 5` 多进程分片、文件屏障同步起跑、预热静默后清零计数、停发后等 ack + 等广播静默再落统计；指标含 ack 延迟、e2e 广播延迟、dispatch lag、fanout 覆盖率（全局期望 = 成功 op × 游客数）、docker stats CPU/RSS；修复分片 fanout 期望算法、用 `close_transport()` 收尾避免服务端过载时关闭握手挂起；JSON 输出（`_raw` 合并全局分位）。
+  - 服务端优化：事件实例内只序列化一次并原样扇出（`encode_event`/`broadcast_raw`/`send_text`）；排查出建连风暴时 160 次全量 `presence.updated` 广播淹没客户端队列，新增 0.2s 去抖合并（`ws_presence_debounce`，`Hub._presence_loop`）；uvicorn 支持容器内多 worker（`API_WORKERS`），DB 池可配（`DB_POOL_SIZE`/`DB_MAX_OVERFLOW`）并把 MySQL 提到 `--max-connections=500`（修复 8 worker × 30 连接超默认 151 导致建连 1011 失败）；新增 `test_ws_unit` 2 项（presence 合并、紧凑编码），后端共 51 passed。
+  - 正式实测（2026-12-16，宿主 Windows 11 16 逻辑核 / 31.8GiB，Docker Desktop 15.5GiB；2 api 实例 × 4 worker，压测端同机 5 分片）：1,000 连接 0 连接错误（建连+预热 15.9s）；sustained 100/s×300s = 30,000/30,000（0 失败），ack P50 3,472ms / P95 14,737ms / P99 19,340ms，e2e P50 3,070ms / P95 14,335ms / P99 18,935ms；burst 300/s×10s = 3,000/3,000（0 失败），ack P95 21,312ms / P99 22,634ms；游客 fanout 27,060,000 / 27,060,000 = **100%**（observer 660,000 帧）；容器：api CPU 均值 284.4%/288.2%、峰值 399.8%/398.2%，nginx 192.8%/251.0%，mysql 95.2%/160.9%，redis 15.1%/63.0%；RSS 峰值 api 944MiB、mysql 686MiB，5 分钟无爬升。
+  - 对照 5.5：连接数、错误率（<0.1% / <1%）、不丢帧达标；**服务端处理 P95<100ms、广播扇出 P95<100ms、同区域端到端 P95<500ms 均未达标**；5,000 卡快照未专项验证。瓶颈定位为广播扇出 CPU（100 写/秒 × 1,000 连接 = 10 万帧/秒，Python 事件循环逐连接 `send_text`，8 进程 ~8–10 万帧/秒上限），非 MySQL/Redis/内存/Nginx 雪崩；同机压测偏保守，参考机规格（4C8G）与本次环境差异及详细数据、优化路线写入 `docs/OPERATIONS.md` §5。
+- **文档与交付**：
+  - 新建 `docs/ARCHITECTURE.md`、`docs/OPERATIONS.md`；更新 `README.md`（M5 状态、运维/压测命令、截图交互说明、测试命令与基线 51/55、文档索引）、`docs/PLAN.md`、`docs/SPEC.md`（AC-01~32 逐条勾选，标注压测差距）；`.env.example` 增 `API_WORKERS`/`DB_POOL_SIZE`/`DB_MAX_OVERFLOW`/`EMOTION_THRESHOLD`；新增 `.gitattributes` 固定 `.sh/.py/.yml` 为 LF（避免 Windows 检出 CRLF 导致容器入口脚本不可执行）。
+  - 最终回归：后端 `docker compose exec -e RUN_INTEGRATION=1 api pytest -q` → **51 passed**；前端 `npm test` → **55 passed**、`npm run build` 成功；镜像全部重建（api/nginx）；数据恢复默认演示态（8/10/31），api 缩回 1 实例 × 1 worker，全部容器 healthy。
+- **偏差与遗留**：
+  - 正式压测在 16 逻辑核宿主上以 2×4 worker 执行（超出 4C8G 假设），且压测端与 Docker 同机；结果反映栈的真实瓶颈方向，但绝对值不等价于 4C8G 参考机；5.5 的延迟 SLO 未达成，差距与优化路线已如实记录，未粉饰。
+  - 压测/走查会写入大量临时账号与卡片，结束后已 `reset_demo.sh`；后续压测同样需先重置、后清理。
+  - 延迟 SLO 优化（压测分离、事件载荷瘦身/按需订阅、合并发送与慢消费者背压、更多实例/worker、替换扇出实现）与 5,000 卡快照验证列为后续演进项（`OPERATIONS.md` §5.8）。

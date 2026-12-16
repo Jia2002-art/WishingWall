@@ -25,7 +25,7 @@ import {
   organizeLayout,
 } from '../lib/emotion'
 import { useAuthStore } from '../stores/auth'
-import { presenceToUser } from '../lib/realtime'
+import { isSessionExpiredError, presenceToUser } from '../lib/realtime'
 import { useToastStore } from '../stores/toast'
 import { useWallStore } from '../stores/wall'
 import type { Card, ToolName, User } from '../types'
@@ -159,6 +159,24 @@ function requireLogin(): boolean {
   return false
 }
 
+/**
+ * Shared write-failure handling. If the server says the session is no longer
+ * valid (expired or logged out in another tab), drop the stale local identity
+ * (which reconnects the socket as a guest) and prompt to sign in again.
+ */
+async function handleWriteError(err: unknown): Promise<void> {
+  if (isSessionExpiredError(err)) {
+    toast.push('error', '登录已失效，请重新登录')
+    await auth.restore()
+    // Keep an open compose draft underneath the login dialog, then let the
+    // user re-submit once signed back in.
+    authModal.mode = 'login'
+    authModal.open = true
+    return
+  }
+  toast.push('error', errorMessage(err))
+}
+
 function openAuth(mode: 'login' | 'register'): void {
   authModal.mode = mode
   authModal.open = true
@@ -282,7 +300,7 @@ async function onRootPointerUp(event: PointerEvent): Promise<void> {
     await wall.moveCard(state.cardId, target.x, target.y)
   } catch (err) {
     wall.setLocalPosition(state.cardId, state.originX, state.originY)
-    toast.push('error', errorMessage(err))
+    await handleWriteError(err)
   }
 }
 
@@ -366,7 +384,7 @@ async function submitCompose(html: string): Promise<void> {
       void nextTick(() => revealOrganizeCard(editedId))
     }
   } catch (err) {
-    toast.push('error', errorMessage(err))
+    await handleWriteError(err)
   } finally {
     composeSubmitting.value = false
   }
@@ -380,7 +398,7 @@ async function onCardLike(cardId: string): Promise<void> {
   try {
     await wall.toggleLike(cardId)
   } catch (err) {
-    toast.push('error', errorMessage(err))
+    await handleWriteError(err)
   }
 }
 
@@ -495,7 +513,12 @@ onBeforeUnmount(() => {
         @organize="toggleOrganize"
       />
 
-      <div v-if="authModal.open" class="modal-layer" @pointerdown.self="closeAuth">
+      <div
+        v-if="authModal.open"
+        class="modal-layer"
+        :class="{ 'above-compose': compose.open }"
+        @pointerdown.self="closeAuth"
+      >
         <AuthModal :mode="authModal.mode" @close="closeAuth" />
       </div>
       <div v-if="compose.open" class="modal-layer" @pointerdown.self="closeCompose">
@@ -567,5 +590,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.modal-layer.above-compose {
+  z-index: 70;
 }
 </style>

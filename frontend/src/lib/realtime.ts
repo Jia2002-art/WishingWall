@@ -10,6 +10,11 @@ export class RealtimeError extends Error {
   }
 }
 
+/** Write rejected because the session expired / was revoked elsewhere. */
+export function isSessionExpiredError(err: unknown): boolean {
+  return err instanceof RealtimeError && err.code === 'UNAUTHENTICATED'
+}
+
 /** Reconnect backoff base delays in ms: 0.5s → 1s → 2s → 4s → 5s (capped). */
 export const BACKOFF_STEPS = [500, 1000, 2000, 4000, 5000]
 

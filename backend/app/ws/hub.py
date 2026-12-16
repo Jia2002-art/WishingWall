@@ -23,6 +23,11 @@ if TYPE_CHECKING:  # pragma: no cover
 logger = logging.getLogger("app.ws.hub")
 
 
+def encode_event(event: dict) -> str:
+    """Compact JSON shared by every connection on the instance."""
+    return json.dumps(event, ensure_ascii=False, separators=(",", ":"))
+
+
 class Connection:
     """One browser socket with an ordered outbound queue and pre-snapshot buffer."""
 
@@ -31,34 +36,42 @@ class Connection:
         self.conn_id = conn_id
         self.user = user
         self.token = token
-        self.queue: asyncio.Queue[dict | None] = asyncio.Queue()
+        # Queue holds pre-serialized JSON text so each broadcast is encoded once
+        # per instance rather than once per connection.
+        self.queue: asyncio.Queue[str | None] = asyncio.Queue()
         self.ready = False
-        self.buffer: list[dict] = []
+        self.buffer: list[str] = []
         self.last_seen = 0.0
 
-    def enqueue(self, event: dict) -> None:
-        self.queue.put_nowait(event)
+    def enqueue(self, event: dict | None) -> None:
+        self.queue.put_nowait(None if event is None else encode_event(event))
+
+    def enqueue_raw(self, payload: str) -> None:
+        self.queue.put_nowait(payload)
 
     def deliver(self, event: dict) -> None:
+        self.deliver_raw(encode_event(event))
+
+    def deliver_raw(self, payload: str) -> None:
         if self.ready:
-            self.enqueue(event)
+            self.enqueue_raw(payload)
         else:
-            self.buffer.append(event)
+            self.buffer.append(payload)
 
     def flush_buffered(self) -> None:
         self.ready = True
         buffered = self.buffer
         self.buffer = []
-        for event in buffered:
-            self.enqueue(event)
+        for payload in buffered:
+            self.enqueue_raw(payload)
 
     async def writer(self) -> None:
         try:
             while True:
-                event = await self.queue.get()
-                if event is None:
+                payload = await self.queue.get()
+                if payload is None:
                     return
-                await self.ws.send_json(event)
+                await self.ws.send_text(payload)
         except asyncio.CancelledError:
             raise
         except Exception:
@@ -72,6 +85,7 @@ class Hub:
         self._tasks: list[asyncio.Task] = []
         self._stop = asyncio.Event()
         self._last_online: list[dict] = []
+        self._presence_wake = asyncio.Event()
         self._started = False
 
     # ---------------------------------------------------------------- lifecycle
@@ -85,6 +99,7 @@ class Hub:
         self._last_online = await realtime.compute_online()
         self._tasks = [
             asyncio.create_task(self._subscribe_loop(), name="ws-subscribe"),
+            asyncio.create_task(self._presence_loop(), name="ws-presence-broadcast"),
             asyncio.create_task(self._reconcile_loop(), name="ws-presence-reconcile"),
         ]
         logger.info("ws_hub_started", extra={"event": "ws_hub_started"})
@@ -114,8 +129,11 @@ class Hub:
         return len(self.conns)
 
     def broadcast(self, event: dict) -> None:
+        self.broadcast_raw(encode_event(event))
+
+    def broadcast_raw(self, payload: str) -> None:
         for conn in list(self.conns.values()):
-            conn.deliver(event)
+            conn.deliver_raw(payload)
 
     # ---------------------------------------------------------------- presence
 
@@ -141,26 +159,49 @@ class Hub:
                         channel = message.get("channel")
                         data = message.get("data")
                         if channel == realtime.EVENTS_CHANNEL:
+                            if not isinstance(data, str):
+                                data = data.decode("utf-8", "replace")
                             try:
-                                event = json.loads(data)
+                                json.loads(data)
                             except (TypeError, ValueError):
                                 logger.warning("ws_bad_event", extra={"event": "ws_bad_event"})
                                 continue
-                            self.broadcast(event)
+                            # Fan out the exact Redis payload; no per-connection re-encoding.
+                            self.broadcast_raw(data)
                         elif channel == realtime.PRESENCE_CHANNEL:
-                            try:
-                                await self.broadcast_presence()
-                            except Exception:
-                                logger.exception(
-                                    "presence_broadcast_failed",
-                                    extra={"event": "presence_broadcast_failed"},
-                                )
+                            # A wave of connects/disconnects publishes one wake-up
+                            # each; coalesce them in _presence_loop so presence
+                            # broadcasts do not flood every connection.
+                            self._presence_wake.set()
             except asyncio.CancelledError:
                 raise
             except Exception:
                 logger.exception("ws_subscribe_error", extra={"event": "ws_subscribe_error"})
                 try:
                     await asyncio.sleep(1.0)
+                except asyncio.CancelledError:
+                    raise
+
+    async def _presence_loop(self) -> None:
+        """Broadcast the online list at most once per debounce window."""
+        while not self._stop.is_set():
+            try:
+                await self._presence_wake.wait()
+                self._presence_wake.clear()
+                await asyncio.sleep(settings.ws_presence_debounce)
+                # Fold every change that arrived during the debounce window into
+                # the single broadcast below.
+                self._presence_wake.clear()
+                await self.broadcast_presence()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception(
+                    "presence_broadcast_failed",
+                    extra={"event": "presence_broadcast_failed"},
+                )
+                try:
+                    await asyncio.sleep(0.5)
                 except asyncio.CancelledError:
                     raise
 

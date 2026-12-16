@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     mysql_user: str = "wishingwall"
     mysql_password: str = "wishingwall_dev_pw"
     mysql_db: str = "wishingwall"
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
 
     redis_host: str = "redis"
     redis_port: int = 6379
@@ -43,6 +45,7 @@ class Settings(BaseSettings):
     ws_presence_ttl: int = 30
     ws_presence_refresh: float = 10.0
     ws_presence_reconcile: float = 5.0
+    ws_presence_debounce: float = 0.2
     # Extra allowed Origin values besides WEB_ORIGIN (comma separated; local dev server + 127.0.0.1 alias).
     ws_extra_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8088"
 

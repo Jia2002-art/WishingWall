@@ -1,0 +1,283 @@
+# 运维与容量手册（OPERATIONS）
+
+面向部署、日常巡检、备份恢复与容量评估的操作手册。架构与协议见 [`ARCHITECTURE.md`](ARCHITECTURE.md) / [`PROTOCOL.md`](PROTOCOL.md)，需求口径见 [`SPEC.md`](SPEC.md) §5.5。
+
+---
+
+## 1. 部署形态与配置
+
+### 1.1 服务拓扑
+
+| 服务 | 镜像/版本 | 宿主端口 | 数据卷 | 说明 |
+|---|---|---|---|---|
+| nginx | `frontend/Dockerfile`（多阶段构建 Vue 产物） | `${WEB_PORT:-8088}` → 80 | — | 静态资源 + `/api`、`/ws` 反代；`resolver 127.0.0.11` 使 `--scale api` 生效 |
+| api | `backend/Dockerfile`（FastAPI + uvicorn） | 不暴露 | — | 入口脚本：等 MySQL → Alembic → 幂等 seed → uvicorn；健康检查 `/api/health` |
+| mysql | `mysql:8.0` | 不暴露 | `mysql_data` | utf8mb4；`--max-connections=500`（为多 worker 的连接池留余量） |
+| redis | `redis:7-alpine` | 不暴露 | `redis_data` | 会话、presence、seq/epoch、opId 幂等、限流、Pub/Sub；AOF 开启 |
+
+### 1.2 常用环境变量（全部见 `.env.example`）
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `WEB_PORT` / `WEB_ORIGIN` | `8088` / `http://localhost:8088` | 入口端口与 WS Origin 白名单（改端口时两者一起改） |
+| `COOKIE_SECURE` | `false` | HTTPS 部署时设 `true` |
+| `APP_ENV` / `LOG_LEVEL` | `production` / `INFO` | — |
+| `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | 演示默认值 | **生产必须用 `.env` 覆盖** |
+| `API_WORKERS` | `1` | 每个 api 容器的 uvicorn 进程数。广播扇出是 CPU 密集型，可按容器 CPU 核数调到 2–4 |
+| `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | `10` / `20` | 每个 worker 独立连接池；**连接预算**：`api 实例数 × API_WORKERS × (DB_POOL_SIZE + DB_MAX_OVERFLOW) < MySQL max_connections(500)`。默认 1×1×30=30；2 实例 × 4 worker × 30=240 |
+| `EMOTION_THRESHOLD` | `0.5` | 情绪正/负判定阈值 |
+
+> `.env` 中的变量由 `docker-compose.yml` 的 `environment` 显式传入容器；新增变量时两处要同时加。
+
+### 1.3 启动 / 扩缩容 / 停止
+
+```bash
+docker compose up -d --build                       # 默认：1 个 api（1 worker）
+docker compose up -d --scale api=2                 # 2 个 api 实例（跨实例广播验收/压测）
+API_WORKERS=2 docker compose up -d --scale api=2   # 2 实例 × 2 worker（bash 写法；Windows PowerShell 下先 $env:API_WORKERS=2）
+docker compose stop                                # 停止但保留容器与卷
+docker compose down                                # 删除容器，保留命名卷（数据仍在）
+docker compose down -v                             # 连同 MySQL/Redis 数据一起删除（慎用）
+```
+
+修改了 `backend/` 或 `frontend/` 代码后必须重新构建对应镜像（`docker compose build api nginx` 或 `up -d --build`）。扩容后各容器自带 Redis 订阅与本地连接表；Nginx 通过 Docker DNS 在实例间分发新连接。
+
+---
+
+## 2. 健康检查、日志与巡检
+
+- 入口健康检查：`curl -fsS http://localhost:8088/api/health`，正常返回：
+
+  ```json
+  {"status":"ok","service":"wishing-wall","instance":"89e6b5d9f9f6","time":"2026-12-16T15:15:04Z",
+   "deps":{"mysql":{"ok":true,"latencyMs":3.59},"redis":{"ok":true,"latencyMs":0.55,"version":"7.4.9"}}}
+  ```
+
+  MySQL 或 Redis 不可用时返回 `503`，`deps` 中对应项 `ok=false`；Nginx 自身健康检查为 `GET /healthz`（返回 `ok`）。
+- 容器状态：`docker compose ps`（mysql/redis/api 带 healthcheck）。
+- 日志：`docker compose logs -f api`，每行 JSON，包含 `ts/level/logger/msg/event` 及上下文（`requestId`、`connId`、`userId`、`latencyMs` 等）；日志驱动限制为单文件 10MB × 3 份轮转。
+  - 排障常用事件：`card_created/card_updated/card_moved/card_liked`（写操作）、`ws_connected/ws_disconnected/ws_pong_timeout`（连接）、`ws_snapshot_failed/ws_subscribe_error/presence_broadcast_failed/event_publish_failed`（异常）、`login_failed/login_rate_limited`、`card_emotion_changed`、`seed_reset`、慢请求（`latencyMs > 200` 记 WARNING）。
+- 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10；最近一份 `backups/wishingwall-*.sql.gz` 时间在 24h 内且 `gzip -t` 通过。
+
+---
+
+## 3. 备份与恢复
+
+### 3.1 备份：`scripts/backup.sh`
+
+```bash
+sh scripts/backup.sh
+# 可选环境变量：BACKUP_DIR=./backups（默认）、BACKUP_KEEP=7（默认保留份数）
+```
+
+流程：`mysqldump --single-transaction --quick --routines --triggers --hex-blob --set-gtid-purged=OFF`（一致性快照，不锁业务表）→ `gzip -9` → 写入 `.tmp` → 校验 gzip 完整性且末尾包含 `Dump completed` → 原子 `mv` 为 `backups/wishingwall-YYYYmmdd-HHMMSS.sql.gz` → 按修改时间只保留最新 `BACKUP_KEEP` 份。任何一步失败都非零退出且不会留下半截归档。
+
+定时备份示例（宿主 crontab，每天 03:17）：
+
+```cron
+17 3 * * * cd /opt/wishingwall && sh scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+### 3.2 恢复：`scripts/restore.sh [归档路径]`
+
+```bash
+sh scripts/restore.sh                       # 默认取 $BACKUP_DIR 下最新归档
+sh scripts/restore.sh backups/wishingwall-20261216-231514.sql.gz
+```
+
+流程：校验 gzip → `DROP DATABASE`/`CREATE DATABASE`（清掉归档之后新增的表/列）→ 导入 SQL → `redis-cli FLUSHDB`（会话、presence、seq/epoch、幂等键、限流计数均为易失状态）→ `docker compose restart api`（断开旧 WS，重建 epoch/seq）→ 轮询 `/api/health` 至返回 `"status":"ok"` 才打印 `restore ok`。恢复会使所有已登录会话失效，客户端重连后以游客身份重新登录即可。
+
+### 3.3 实测记录（2026-12-16）
+
+| 步骤 | 结果 |
+|---|---|
+| 恢复前业务数据 | `users=8 / cards=10 / likes=31`，三表行内容 MD5 `dc18a0fe597ceed33bddd895009c1e2e` |
+| `sh scripts/backup.sh` | 生成 `wishingwall-20261216-231514.sql.gz`（8.0K），gzip 与尾部校验通过 |
+| 清空业务表（`DELETE likes/cards/users`） | `0 / 0 / 0` |
+| `sh scripts/restore.sh <归档>` | `restore ok`，`/api/health` 200 |
+| 恢复后业务数据 | `users=8 / cards=10 / likes=31`，MD5 `dc18a0fe597ceed33bddd895009c1e2e`（与恢复前一致） |
+| 保留策略 | 归档超过 7 份时旧文件被自动清理，`backups/` 只保留最新 7 份 |
+
+**边界**：逻辑备份，RPO = 备份间隔，RTO ≈ 导入耗时 + api 重启（本地演示数据秒级）；MySQL binlog 时间点恢复、异地容灾为演进项（见 §7）。
+
+---
+
+## 4. 重置演示数据
+
+```bash
+sh scripts/reset_demo.sh
+```
+
+执行 `python -m app.seed --reset`：清空业务表并重新写入 8 个演示账号、10 条示例卡片、31 个点赞，轮换 `wall:epoch` 并清理相关 Redis 状态；演示账号密码统一 `demo123456`。压测或走查之后用它恢复干净的演示状态（压测产生的 `lt*` 账号、卡片与点赞都会被清掉）。
+
+---
+
+## 5. 容量与压测
+
+### 5.1 口径与设计目标（SPEC §5.5）
+
+设计输入：5,000 员工、月活 30%、事件期峰值同时在线 600 人、人均 0.5 次写/分、突发系数 1.5 → 事件峰值约 7.5 写 QPS，取 10× 余量得到目标负载：**1,000 并发 WebSocket、持续 100 写/秒 × 5 分钟、瞬时突发 300 写/秒 × 10 秒**。
+
+| 维度 | 目标 | 说明 |
+|---|---|---|
+| 在线连接 | 1,000 并发 WebSocket | 参考部署 2 个 API 实例（可加实例/worker） |
+| 持续写入 | 100 写/秒 × 5 分钟，错误率 < 0.1% | 写混合 create 10% / update 20% / move 30% / like 40% |
+| 瞬时突发 | 300 写/秒 × 10 秒，错误率 < 1% | 排队 + 限流兜底，不雪崩 |
+| 服务端处理 | P95 < 100ms，P99 < 250ms | WS 收到 op → MySQL commit → Redis publish |
+| 广播扇出 | P95 < 100ms | 实例订阅到 Redis 消息 → 写完本地连接 |
+| 同区域端到端 | P95 < 500ms | 操作端发出 → 对端收到广播 |
+| 数据量 | 5,000 张活跃卡片，快照加载 P95 < 1s | 超过 8,000 张建议归档 |
+
+### 5.2 压测脚本 `scripts/loadtest.py`
+
+- 依赖：Python 3.11+、`pip install "websockets==13.1"`、可用的 `docker` CLI（采集容器 CPU/RSS，可 `--no-docker-stats` 关闭）。
+- 连接构成（默认）：1,000 = 160 认证写者（各自注册独立账号获得独立限流桶，密码 `ltpass123456`）+ 20 观察者（测端到端广播延迟）+ 820 游客（只读，统计扇出覆盖）。写者/观察者/游客均通过 Nginx `http://localhost:8088/ws` 连接，确保网关在链路上。
+- 指标口径：
+  - **ack 延迟**：客户端发出 op → 收到该 `opId` 的 `op.ack`（包含服务端排队、DB 事务、以及该连接出站队列中排在 ack 前面的广播帧，是"服务端处理"的**上界**）；
+  - **e2e 广播延迟**：发送 op → 任一 observer 收到同 `opId` 的 `card.*` 广播帧；
+  - **fanout coverage**：全部游客实际收到的 `card.*` 帧数 ÷ `(成功 op 总数 × 游客连接数)`；期望值按全局计算（每条广播发给所有连接）；
+  - **dispatch lag**：脚本计划发包时间与实际发出时间之差；
+  - **容器资源**：运行期间每 5s 调一次 `docker stats --no-stream` 采样 CPU%/RSS。
+- 客户端默认 `--shards 5` 多进程分片（每进程 200 连接），避免单进程 Python 事件循环先成为瓶颈；各分片完成建连与预热后通过文件屏障同步起跑，预热阶段的控制帧/在线名单广播不计入统计（启动时先清空计数并等连接安静）。停发后先等全部 ack，再等广播静默（`wait_quiet`）才落统计，避免把"在途"误判为"丢失"。
+- 常用参数：`--connections/--writers/--observers/--sustained-rate/--sustained-seconds/--burst-rate/--burst-seconds/--shards/--json-out/--no-docker-stats`；`--shards 1` 可用于小规模冒烟。
+- 关键实现注意：客户端以 `compression=None` 关闭压缩减少自身 CPU；`--json-out` 输出含全局合并分位数的摘要；关闭连接用 `close_transport()` 避免在服务端过载时串行等待关闭握手。
+
+### 5.3 复现正式压测
+
+```bash
+# 1) 准备干净数据（首次启动/压测后都建议重置）
+sh scripts/reset_demo.sh
+# 2) 以 2 个 API 实例 × 4 worker 启动（共 8 个 uvicorn 进程；bash 语法）
+API_WORKERS=4 docker compose up -d --scale api=2 --no-deps --force-recreate api
+# 3) 跑正式负载（1,000 连接、持续 100/s×300s、突发 300/s×10s）
+python -m pip install "websockets==13.1"   # 如未安装
+python scripts/loadtest.py \
+  --connections 1000 --writers 160 --observers 20 \
+  --sustained-rate 100 --sustained-seconds 300 \
+  --burst-rate 300 --burst-seconds 10 \
+  --shards 5 --json-out loadtest-result.json
+# 4) 清理压测数据并回到默认单实例
+sh scripts/reset_demo.sh
+docker compose up -d --scale api=1 --no-deps --force-recreate api
+```
+
+> 正式压测会新建约 160 个账号、约 3,000 张卡片与 1 万余次点赞，结束后务必 `reset_demo.sh`；若在正式环境执行，先备份。
+
+### 5.4 实测环境（2026-12-16）
+
+| 项 | 值 |
+|---|---|
+| 宿主 | Windows 11，16 逻辑 CPU，31.8 GiB RAM（Docker Desktop VM 内存上限 15.5 GiB） |
+| 服务端部署 | Nginx（1 容器）+ 2 × api（`API_WORKERS=4`，共 8 个 uvicorn 进程）+ MySQL 8.0 + Redis 7.4.9 |
+| 压测端 | **与 Docker 同机**，5 个 Python 3.13.14 分片进程，`websockets 13.1`；与服务端争抢 CPU |
+| 与 SPEC 参考机的差异 | SPEC 假设 4C8G 独立参考机；本次宿主核数更多、但负载生成器与 Docker 同机且为 Windows/Docker Desktop，**结果不等价于 4C8G，4C8G 上容量会明显更低** |
+
+### 5.5 正式压测结果（1,000 连接 / 100 写/秒 × 300s / 300 写/秒 × 10s）
+
+- 运行时间：2026-12-16 15:07:32 → 15:13:47 UTC，总墙钟 374.4s；建连+预热 15.9s，1,000/1,000 连接成功、0 连接错误、0 observer 错误。
+- 数据完整性：游客收到 `card.*` 帧 **27,060,000 / 27,060,000（coverage 100.0%）**；observer 收到 660,000 帧（20 × 33,000 op）；全程 0 丢帧、0 失败。
+
+| 阶段 | 计划 op | 成功 | 失败 | 错误率 | 阶段耗时 |
+|---|---|---|---|---|---|
+| sustained 100/s × 300s | 30,000 | 30,000 | 0 | 0% | 314.0s（发完 300s + 等 ack/广播 14s） |
+| burst 300/s × 10s | 3,000 | 3,000 | 0 | 0% | 33.7s（发完 10s + 等 ack/广播 23.7s） |
+
+| 阶段 | ack P50 | ack P95 | ack P99 | ack max | e2e P50 | e2e P95 | e2e P99 | e2e max |
+|---|---|---|---|---|---|---|---|---|
+| sustained 100/s | 3,472 ms | 14,737 ms | 19,340 ms | 23,210 ms | 3,070 ms | 14,335 ms | 18,935 ms | 22,849 ms |
+| burst 300/s | 10,502 ms | 21,312 ms | 22,634 ms | 23,180 ms | 10,136 ms | 21,014 ms | 22,481 ms | 23,067 ms |
+
+（dispatch lag：sustained P50 0.74ms / P95 12.3ms；burst P50 0.62ms / P95 7.1ms——发包调度不是瓶颈。）
+
+容器资源（47 次采样，CPU% 为 Docker 口径，100% = 1 核）：
+
+| 容器 | CPU 均值 / 峰值 | RSS 均值 / 峰值 | 备注 |
+|---|---|---|---|
+| api-1（4 workers） | 284.4% / 399.8% | 918.0 / 944.3 MiB | 4 核上限打满，稳态 RSS 无增长 |
+| api-2（4 workers） | 288.2% / 398.2% | 906.7 / 931.9 MiB | 同上 |
+| nginx | 192.8% / 251.0% | 44.3 / 46.6 MiB | 全部 WS 帧经其转发 |
+| mysql | 95.2% / 160.9% | 678.8 / 686.4 MiB | 写事务正常提交，远未饱和 |
+| redis | 15.1% / 63.0% | 23.4 / 36.9 MiB | 广播背板负载低 |
+
+**对照目标**：
+
+| 指标 | 目标 | 实测 | 结论 |
+|---|---|---|---|
+| 并发连接 | 1,000 | 1,000（0 错误） | ✅ 达标 |
+| 持续写入错误率 | < 0.1% | 0%（30,000/30,000） | ✅ 达标 |
+| 突发错误率 | < 1% | 0%（3,000/3,000） | ✅ 达标 |
+| 服务端处理延迟 | P95 < 100ms / P99 < 250ms | ack P95 14.7s / P99 19.3s | ❌ 未达标（且 ack 含出站排队，是上界） |
+| 广播扇出延迟 | P95 < 100ms | e2e P95 14.3s | ❌ 未达标 |
+| 同区域端到端 | P95 < 500ms | e2e P95 14.3s | ❌ 未达标 |
+| 扇出完整性 | 不丢帧 | 覆盖率 100% | ✅ 达标 |
+| 5,000 张活跃卡片快照 | P95 < 1s | 未专项验证（本次结束约 3,010 张；冷启动建连含快照 15.9s/1000 连接） | ⚠️ 未验证 |
+
+**结论**：功能正确、零错误、零丢帧、无内存泄漏（RSS 平稳），但在 1,000 连接下**延迟不达标**：链路只是"排队"而不是"处理失败"。100 写/秒 × 1,000 连接 = **每秒 10 万帧**广播（突发 30 万帧/秒），每帧都要经过 Redis 订阅 → 8 个 Python worker 的事件循环 → Nginx → 1,000 条客户端连接；系统处于饱和状态，队列时延持续累积到秒级，突发进一步把时延推到 ~21–23 秒，阶段结束后约 24 秒才排空。错误率与覆盖率达标，说明服务端逻辑、MySQL 事务、Redis 广播与 Nginx 长连接都没有雪崩。
+
+### 5.6 不同 worker 配置的短测对比
+
+（同一 1,000 连接 / 5 分片客户端；短测负载与正式压测不同，仅用于观察扩展趋势。）
+
+| 配置（2 个 api 容器） | 短测负载 | sustained ack P50 / P95 | burst ack P95 | 扇出覆盖率* |
+|---|---|---|---|---|
+| × 1 worker（共 2 进程） | 50/s×3s + 100/s×2s | 1,638 / 2,806 ms | 2,129 ms | 86.3% |
+| × 2 worker（共 4 进程） | 50/s×3s + 100/s×2s | 337 / 699 ms | 1,131 ms | 88.6% |
+| × 4 worker（共 8 进程） | 100/s×10s + 300/s×10s | 1,346 / 2,192 ms | 12,746 ms | 100% |
+
+\* 1/2 worker 短测的覆盖率按脚本 15s 排空上限统计，未覆盖部分是在途排队帧（非丢失）；4 worker 短测与正式压测均排空到 100%。
+
+趋势清晰：**增加 worker（或实例）几乎线性提升并发服务能力**，瓶颈是每个事件循环的广播扇出吞吐量，而不是 MySQL/Redis。
+
+### 5.7 瓶颈分析与已做优化
+
+**定位**：
+- 瓶颈在 **WebSocket 广播扇出（CPU）**：每帧要对 1,000 条连接分别执行一次应用层发送（`Connection.writer` → `ws.send_text`），Python 单进程事件循环受 GIL 限制只能吃满 1 核；100 写/秒 × 1,000 连接 = 10 万次发送/秒，8 个 worker 也仅约 8–10 万帧/秒的实际上限（每帧为带卡片/情绪/作者信息的 JSON，数百字节到 1KB+）。正式压测期间 api 容器 CPU 峰值 399.8%/398.2%（4 核上限），Nginx 约 2 核，均印证这一点。
+- **不是** MySQL（CPU 均值 0.95 核、无慢事务、0 失败）、Redis（均值 0.15 核）、建连能力（1,000 连接 15.9s 含快照）或内存（RSS 峰值 944 MiB，5 分钟内无爬升）。
+- ack 延迟包含"该连接出站队列里排在 ack 之前的广播帧"，因此扇出饱和会同时抬高 ack 与 e2e 延迟；这不代表单条写事务本身慢。
+- 客户端与服务端同机：5 个压测进程同时解析 2,700 万+ 帧并与 Docker 争抢 16 个逻辑核，观测值偏保守；独立压测机/多实例下扇出吞吐可进一步线性提升。
+
+**本轮已落地的优化**：
+1. **实例内共享序列化**：事件在实例内只 `json.dumps` 一次（紧凑分隔符），原样扇出到各连接队列，发送队列存字符串直接 `send_text`，避免每连接重复编码。
+2. **在线名单广播合并**：排查压测时发现 160 个写者陆续建连触发 160 次全量 `presence.updated` 广播（每次 × 1,000 连接 ≈ 16 万帧），会把客户端队列淹没、挤占真正的 `card.*` 帧；`Hub` 增加 0.2s 去抖合并（`ws_presence_debounce`），成批建连/断开只广播一次最终在线名单。
+3. **容器内多 worker 水平扩展**：入口脚本支持 `API_WORKERS`；每个 worker 独立事件循环/连接表/DB 连接池并各自订阅 Redis，适合广播扇出这类单核瓶颈；同时把 DB 连接池大小改为可配并提高 MySQL `max_connections=500`，避免多 worker 打满连接数（此前 8 worker × 30 连接 > 默认 151 导致建连 1011 失败，已修复并回归）。
+
+### 5.8 容量结论与优化路线（按性价比）
+
+当前结论：**2 实例 × 4 worker（8 进程，约 8 核）可稳定承接"1,000 连接 + 100 写/秒"的写入量与零丢帧，但延迟为秒级，不满足 5.5 的 100ms/500ms SLO；突发 300 写/秒可全部成功但延迟更高。**
+
+后续若要把延迟压进 SLO，建议顺序：
+1. **压测端与服务端分离/加负载机**：先排除同机争抢，测出真实服务端容量上限（当前结果偏保守）。
+2. **减少每帧扇出量**：`card.moved`/`card.like` 已较精简，`card.created/updated` 可只广播增量或摘要（如 `id/x/y/emotion/likeCount/updatedAt` + 内容摘要），客户端按需拉取完整卡片；进一步可按视口/分组订阅，只把事件发给需要看的连接。
+3. **合并发送与背压**：同一条连接在短窗口（如 50–100ms）内的事件合并成批（一个数组帧或压缩帧）发送，减少 `send_text` 次数和事件循环切换；为慢消费者设置有界队列（超限断开并靠重连快照恢复），防止极端过载时内存无界。
+4. **水平扩展**：`--scale api=N`、`API_WORKERS` 与 Nginx 同步扩容；DB 连接预算按 §1.2 公式同步调整。
+5. **协议/实现层**：试 `websockets-sansio`/`wsproto` 或把 WS 扇出层换成更高吞吐实现（Go/Rust 网关），Redis 侧使用分片频道；这些属于演进项。
+6. 5,000 张卡片快照：在压测前补一次"5,000 卡 + 1,000 连接"的冷启动/重连验证，必要时启用归档或分页快照。
+
+---
+
+## 6. 故障排查速查
+
+| 现象 | 排查/处理 |
+|---|---|
+| 浏览器 502 Bad Gateway | `docker compose ps` 看 api 是否 healthy/反复重启；`docker compose logs api`；常见为 MySQL/Redis 未就绪或 `API_WORKERS` 过大导致 DB 连接超限（看 `Too many connections`，按 §1.2 调小池子或升 `max_connections`） |
+| `/api/health` 503 | 根据 `deps.mysql.ok/redis.ok` 定位依赖；检查 `docker compose logs mysql/redis` 与卷空间 |
+| WS 一直「正在重连…」 | 检查 `WEB_ORIGIN` 与访问地址是否一致（Origin 白名单）、Cookie 是否被浏览器拦截、Nginx `/ws` 升级头是否生效；`docker compose logs api | grep ws_` |
+| 写操作 toast「登录已失效，请重新登录」 | 会话在别处登出/过期/被 `reset` 清空：重新登录即可；发表弹窗中的草稿会保留 |
+| 写操作「操作太频繁」/429 | 触发写限流（每用户 30 次/10s，含拖动松手、点赞）；稍后重试。压测需为每个写者独立账号 |
+| 压测后页面很慢/数据杂乱 | 执行 `sh scripts/reset_demo.sh` 清除 `lt*` 账号与压测卡片/点赞，并 `docker compose exec redis redis-cli FLUSHDB`（可选） |
+| 恢复备份后旧会话仍能操作 | 恢复后 Redis 已 FLUSH 且 api 已重启；若手动操作数据库未执行这两步，按 `restore.sh` 流程补做 |
+| 备份脚本失败 | 看 stderr（gzip/`Dump completed` 校验）；确认 mysql 容器健康、`backups/` 可写、磁盘空间充足；失败不会覆盖旧归档 |
+
+---
+
+## 7. 已知边界与演进路线
+
+| 类别 | 本期形态 | 演进项 |
+|---|---|---|
+| 应用层 | 无状态 API；可 `--scale api=N` + `API_WORKERS` | 自动扩缩容、灰度/蓝绿发布、WS 扇出层独立扩容 |
+| 数据层 | MySQL 8 单机 + Alembic + `backup.sh`/`restore.sh` | 主从复制、binlog PITR、异地容灾、读写分离 |
+| 消息/缓存 | Redis 7 单机（Pub/Sub、presence、会话、幂等、限流） | Sentinel/Cluster、事件回放/消息队列 |
+| 网关 | Nginx 反代 + 静态托管 + 安全头 | 云 LB、WAF、CDN、限流下沉 |
+| 可观测 | JSON 日志、`/api/health`、慢请求告警日志、`docker stats` 采样 | Prometheus/Grafana、`/api/metrics`、链路追踪、值班告警 |
+| 容量 | 1,000 连接可连、0 错误 0 丢帧；延迟未达 5.5 SLO | 见 §5.8（压测分离、瘦身/批处理/背压、按需订阅、替换扇出实现） |
+| 安全合规 | 会话/鉴权/Origin 白名单/限流/审计日志、HTTPS 配置说明 | SSO、内容审核、敏感词、数据保留与导出策略 |

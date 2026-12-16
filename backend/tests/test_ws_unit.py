@@ -1,10 +1,11 @@
 """Unit tests for WS helpers that need neither MySQL nor Redis."""
 import asyncio
+import json
 
 import pytest
 
 from app.config import settings
-from app.ws.hub import Connection
+from app.ws.hub import Connection, Hub, encode_event
 from app.ws.ops import process_op
 from app.ws.router import origin_allowed
 
@@ -16,6 +17,9 @@ class FakeWebSocket:
 
     async def send_json(self, data: dict) -> None:
         self.sent.append(data)
+
+    async def send_text(self, data: str) -> None:
+        self.sent.append(json.loads(data))
 
     async def close(self, code: int = 1000) -> None:
         self.closed = code
@@ -66,3 +70,34 @@ async def test_process_op_rejects_bad_frames_without_touching_storage() -> None:
     assert ws.sent[0]["opId"] == "x"
     assert ws.sent[1]["opId"] is None
     assert ws.sent[2]["opId"] == "op-1"
+
+
+async def test_hub_coalesces_presence_wakeups(monkeypatch: pytest.MonkeyPatch) -> None:
+    hub = Hub()
+    calls: list[float] = []
+
+    async def fake_broadcast_presence() -> None:
+        calls.append(asyncio.get_running_loop().time())
+
+    monkeypatch.setattr(hub, "broadcast_presence", fake_broadcast_presence)
+    monkeypatch.setattr(settings, "ws_presence_debounce", 0.05)
+    task = asyncio.create_task(hub._presence_loop())
+    try:
+        for _ in range(5):
+            hub._presence_wake.set()
+            await asyncio.sleep(0.005)
+        await asyncio.sleep(0.2)
+        assert len(calls) == 1
+        # A later wake-up still produces a fresh broadcast after the first batch.
+        hub._presence_wake.set()
+        await asyncio.sleep(0.15)
+        assert len(calls) == 2
+    finally:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
+def test_encode_event_is_compact_utf8_json() -> None:
+    text = encode_event({"type": "card.moved", "x": 1, "meta": {"name": "墙"}})
+    assert text == '{"type":"card.moved","x":1,"meta":{"name":"墙"}}'
+    assert json.loads(text)["meta"]["name"] == "墙"
