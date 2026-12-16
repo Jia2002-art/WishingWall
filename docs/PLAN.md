@@ -1,7 +1,7 @@
 # 实时评论墙 — 执行计划（实施手册）
 
 - 依据：`docs/SPEC.md` v0.3（D1–D9 已确认）
-- 当前阶段：**M3 已完成（2026-12-16）**，下一步 M4 情绪着色、占比条与智能整理
+- 当前阶段：**M4 已完成（2026-12-16）**，下一步 M5 打磨与交付
 - 推进方式：每个里程碑都做到"能起、能点、能验"；结束即 `git commit` 并对照验收项（AC）勾选，不在最后一次性联调。
 
 ---
@@ -27,7 +27,7 @@
 | **M1 基础设施与骨架** | 全栈能起、账号能登、种子在库里、健康检查绿 | compose（nginx/api/mysql/redis）、Alembic 初始迁移、User/Card/Like 模型、注册/登录/登出/me、Redis 会话、种子脚本、`/api/health`、Vite 占位页 | `curl` 健康检查 + 注册登录闭环 + 重启数据不丢；AC-01~05 后端部分、AC-25~26 | **已完成（2026-12-16）** |
 | **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | **已完成（2026-12-16）** |
 | **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | **已完成（2026-12-16）** |
-| **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | 未开始 |
+| **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | **已完成（2026-12-16）** |
 | **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | 未开始 |
 
 ---
@@ -183,3 +183,26 @@
   - 浏览器离线模拟用 CDP `Network.emulateNetworkConditions`；`--scale api=2` 仅用于多实例验收，日常默认仍为 1 个 api 实例。
   - 实例被强杀时其连接残留的 presence key 依赖 TTL 30s 自然过期 + 5s 兜底对账移除（正常断开/切换为即时移除）。
   - 卡片新建/编辑仍按 `emotion=neutral` 入库，情绪引擎与底色联动、占比条、智能整理在 M4 完成。
+
+### M4 完成记录（2026-12-16）
+
+- **情绪规则引擎（`backend/app/emotion/`）**：
+  - `lexicon.py`：独立可维护词典（正面 / 负面词及权重、否定词、程度副词与降权词、转折标记、语气系数）；`classifier.py`：`RuleBasedEmotionClassifier` + `EmotionClassifier` Protocol + `classify_text(text, classifier?)`；`config.py` 新增 `emotion_threshold=0.5`（`EMOTION_THRESHOLD` 可覆盖）。
+  - 规则：最长匹配词典、情感词前 3 字否定窗口（奇数翻转并 ×0.7、偶数抵消，屏蔽「特别/不少/不错/不断/不过/不仅/不但」等非否定复合词）、程度副词（取紧邻情感词者，含「有点/有些/稍微」降权）、感叹号/波浪号放大得分绝对值、转折分句权重（前句 0.8、末句 1.2；「不但」不切分）、NFKC 归一化；无情感词/纯表情/纯符号 → neutral、0 分；全程纯 Python 无网络，单条耗时 < 1ms。
+  - 写入接入：`card_service.create_card/update_card` 调 `classify_text` 并入库 `emotion` + `emotion_score`（编辑翻转写 `card_emotion_changed` 日志）；`seed.py` 保留人工校对标签、启动时预计算 `emotion_score`（与规则不一致会告警），`seed --reset` 重算，测试断言 10 条种子全部一致。
+  - 样例集固化：`backend/tests/data/emotion_samples.json` 共 49 条（正/负/中、否定、「但/不过」转折、感叹/波浪号、纯表情、纯符号），当前 100% 命中，单测门槛 ≥90%。
+- **前端情绪展示**：
+  - `lib/emotion.ts`：`computeEmotionShares`（最大余数法，和恒 100；同余数按 正面→中性→负面 稳定取整；空数据全 0）、`organizeLayout` 纯函数（列中心 578/910/1242，列宽 300、间距 32，按原始 y 升序、24px 堆叠、旋转 0）。
+  - `EmotionRatioBar.vue`：顶部居中 440×24 胶囊堆叠条，三段 `#48D06A/#B7B9C1/#FF5C7A`；宽度过渡 280ms；段宽不足 68px 时省略段内文字但保留 tooltip「正面 40%（4 条）」；空态灰条 +「暂无反馈」。`TopInfo` 计数保持原位，Toast 从 top 83 下移到 100 避免遮挡占比条文字。
+  - `StickerCard.vue`：新增 `layout` 覆盖属性（整理态派生坐标/旋转 0），选中态显示右上角情绪标签（自己选中的「编辑」按钮左移至 right 70px 避让），卡片底色过渡 240ms 保留。
+  - `WallToolbar.vue`：新增 164×60 黑色胶囊「智能整理」（`sparkle` 图标），激活态变主色蓝 +「恢复布局」（`restore` 图标），`aria-pressed`；`AppIcon` 增加 `restore`。
+  - `WallView.vue`：`organized` 本地派生状态（不持久化，切登录/刷新不影响）；整理态禁拖（小手按钮与 `H` 键 toast 提示，`onCardPointerDown` 直接忽略）；新增/编辑后 `revealOrganizeCard` 自动把目标卡滚到可见区；列总高超画布时滚轮平移 `.cards-layer`（`organizeScroll`，离开整理时归零，`organizeMaxScroll` 随布局收敛）；点击「恢复布局」只清派生状态，卡片回到原始 x/y/rotation。
+- **验证结果**：
+  - 后端测试：`docker compose exec -e RUN_INTEGRATION=1 api pytest -q` → **49 passed**（新增 `test_emotion.py` 10 项：样例集形状、准确率 ≥90% 且当前 100%、种子标签一致、否定翻转与降权、程度、转折、语气/纯表情、阈值可配置、协议可替换、延迟 <20ms；`test_emotion_integration.py` 2 项：种子卡片标签+分数、创建/编辑/中性三态分数入库与快照一致）。
+  - 前端：`npm test` **54 passed**（新增 `emotion.spec.ts` 8 项含分布属性校验、`EmotionRatioBar.spec.ts` 4 项、`WallToolbar.spec.ts` 3 项、`StickerCard.spec.ts` 扩展至 6 项）；`npm run build` 通过。
+  - 浏览器走查（Chrome headless + CDP，1920×1080，临时脚本 `.tmp_e2e/m4.mjs` 不提交）：AC-22 三色底计算值 `rgb(225,252,228)/(242,243,247)/(255,233,238)` 全部匹配；AC-23 初始 40/30/30、三等分与空态均正确、像素宽度与百分比一致、tooltip 含条数、无数据时灰条「暂无反馈」+ 计数 0 + 空态提示；AC-24 进入整理三列渲染逻辑中心精确 578/910/1242、旋转 0、列内按原始 y 排序且相邻间距实测均 24.00px、切换整理前后 WS 写帧为 0 且 `updatedAt` 不变、服务端坐标未改、小手/H 被拦截并 toast；整理态点赞可用；新增正面卡进入正列、占比条 46/27/27、底部溢出列可滚轮滚动（translateY 116px）看到最后一张；编辑翻转为负面后卡片过渡移到负列（x=1242、底色 `rgb(255,233,238)`、标签「负面」）、占比条 37/27/36 和为 100；取消整理后 10 张种子卡 x/y/旋转与整理前逐项完全一致，新卡回到创建点坐标，刷新后仍为原始布局且按钮恢复「智能整理」；全程无 console/page 错误。
+- **偏差与说明（M5+）**：
+  - 整理态列高超过 1010 逻辑画布时（如某列挤入第 5 张长卡）不改变 300 列宽与 24 间距，改为在整理视图内滚轮纵向平移列，并自动把新增/编辑后的卡片滚入可见范围；此交互为规范外的可用性补充，已在 README 说明。
+  - 词典为人工整理的中文通用职场反馈词汇 + 本次样例集调优所得，当前样例集 100%，对反讽/隐喻/网络新词仍可能误判（规则引擎固有限制）；`EmotionClassifier` 协议保留替换为模型/LLM 的接口。
+  - 种子 10 条卡片当前情绪分布为 正面 4 / 中性 3 / 负面 3（设计稿 8 条 + 2 条补充样例），占比条初始显示 40% / 30% / 30%。
+  - 整理态为本地派生视图：不同浏览器可各自处于不同视图，互不影响；刷新或重进页面回到原始布局。

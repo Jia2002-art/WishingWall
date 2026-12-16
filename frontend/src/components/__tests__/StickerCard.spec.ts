@@ -89,4 +89,28 @@ describe('StickerCard', () => {
     expect(wrapper.emitted('dblclick')?.[0]).toEqual(['card-1'])
     expect(wrapper.emitted('pointerdown')?.[0]?.[0]).toBe('card-1')
   })
+
+  it('shows an emotion tag only when selected (and keeps the edit button for own cards)', () => {
+    const selected = mountCard({ emotion: 'negative' }, { selected: true })
+    expect(selected.find('.emotion-tag').text()).toBe('负面')
+    const unselected = mountCard({ emotion: 'negative' }, { selected: false })
+    expect(unselected.find('.emotion-tag').exists()).toBe(false)
+
+    const mine = mountCard({ emotion: 'positive' }, { mine: true, selected: true })
+    expect(mine.find('.emotion-tag').text()).toBe('正面')
+    expect(mine.find('.edit-btn').exists()).toBe(true)
+  })
+
+  it('applies the derived layout override (x, y, rotation 0) when provided', () => {
+    const wrapper = mountCard(
+      { x: 500, y: 400, rotation: -2.5 },
+      { layout: { x: 910, y: 321.5, rotation: 0, column: 'neutral' } },
+    )
+    const style = wrapper.attributes('style') ?? ''
+    expect(style).toContain('910px')
+    expect(style).toContain('321.5px')
+    expect(style).toContain('rotate(0deg)')
+    expect(style).not.toContain('500px')
+    expect(style).not.toContain('-2.5deg')
+  })
 })

@@ -27,6 +27,7 @@ from datetime import datetime
 from sqlalchemy import delete, select
 
 from app.db import AsyncSessionLocal, engine
+from app.emotion import classify_text
 from app.logging_setup import configure_logging
 from app.models import Card, Like, User
 from app.redis_client import redis_client
@@ -159,6 +160,20 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
             card_id = seed_card_id(index)
             if card_id in existing_ids:
                 continue
+            # The label stays human-curated (regression fixture); the score is
+            # pre-computed by the M4 rule engine and tests assert both agree.
+            predicted = classify_text(spec["text"])
+            if predicted.label != spec["emotion"]:
+                logger.warning(
+                    "seed_emotion_mismatch",
+                    extra={
+                        "event": "seed_emotion_mismatch",
+                        "cardId": card_id,
+                        "curated": spec["emotion"],
+                        "predicted": predicted.label,
+                        "score": predicted.score,
+                    },
+                )
             db.add(
                 Card(
                     id=card_id,
@@ -169,7 +184,7 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
                     y=spec["y"],
                     rotation=rotation_for(card_id),
                     emotion=spec["emotion"],
-                    emotion_score=0.0,
+                    emotion_score=predicted.score,
                     created_at=SEED_TIME,
                     updated_at=SEED_TIME,
                 )

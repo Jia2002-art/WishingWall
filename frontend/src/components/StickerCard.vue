@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import { tapeColorFor } from '../lib/content'
+import { emotionLabel, tapeColorFor } from '../lib/content'
 import { formatDateTime } from '../lib/format'
 import { sanitizeHtml } from '../lib/sanitize'
+import type { OrganizeSlot } from '../lib/emotion'
 import type { Card } from '../types'
 import AppIcon from './AppIcon.vue'
 import UserAvatar from './UserAvatar.vue'
@@ -16,6 +17,8 @@ const props = defineProps<{
   entering: boolean
   liked: boolean
   handMode: boolean
+  /** Derived position override for the smart-organise view (null = real layout). */
+  layout?: OrganizeSlot | null
 }>()
 
 const emit = defineEmits<{
@@ -30,9 +33,14 @@ const safeHtml = computed(() => sanitizeHtml(props.card.contentHtml))
 const tapeColor = computed(() => tapeColorFor(props.card.id))
 const formattedTime = computed(() => formatDateTime(props.card.createdAt))
 
-const stickerStyle = computed(() => ({
-  transform: `translate(calc(-50% + ${props.card.x}px), calc(-50% + ${props.card.y}px)) rotate(${props.card.rotation}deg)`,
-}))
+const stickerStyle = computed(() => {
+  const x = props.layout ? props.layout.x : props.card.x
+  const y = props.layout ? props.layout.y : props.card.y
+  const rotation = props.layout ? props.layout.rotation : props.card.rotation
+  return {
+    transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rotation}deg)`,
+  }
+})
 
 const contentRef = ref<HTMLElement | null>(null)
 const expanded = ref(false)
@@ -91,6 +99,8 @@ function likeTitle(): string {
     <div class="card-body">
       <div class="tape" :style="{ backgroundColor: tapeColor }" aria-hidden="true" />
 
+      <span v-if="selected" class="emotion-tag">{{ emotionLabel(card.emotion) }}</span>
+
       <button
         v-if="mine && selected"
         type="button"
@@ -147,7 +157,7 @@ function likeTitle(): string {
   width: 300px;
   pointer-events: auto;
   user-select: none;
-  transition: transform 160ms ease;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
   will-change: transform;
 }
 .sticker.entering {
@@ -200,6 +210,21 @@ function likeTitle(): string {
   transform: rotate(-18deg);
   pointer-events: none;
 }
+.emotion-tag {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--text-body-2);
+  font-size: 12px;
+  line-height: 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+  user-select: none;
+}
 .edit-btn {
   position: absolute;
   top: 12px;
@@ -217,6 +242,9 @@ function likeTitle(): string {
 }
 .edit-btn:hover {
   background: #fff;
+}
+.sticker.mine.selected .edit-btn {
+  right: 70px;
 }
 .content {
   font-size: 14px;

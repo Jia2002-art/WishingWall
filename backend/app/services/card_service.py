@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.emotion import classify_text
 from app.errors import AppError
 from app.models import Card, Like, User, utcnow
 from app.redis_client import redis_client
@@ -195,6 +196,7 @@ async def create_card(
     py = _require_finite(y, "y")
     sanitized, text = _prepare_content(content_html)
     cx, cy = clamp_card_position(px, py, estimate_card_height(text))
+    emotion = classify_text(text)
 
     now = utcnow()
     card_id = str(uuid4())
@@ -206,9 +208,8 @@ async def create_card(
         x=cx,
         y=cy,
         rotation=rotation_for(card_id),
-        # Emotion is re-derived by the rule engine in M4; new cards start neutral.
-        emotion="neutral",
-        emotion_score=0.0,
+        emotion=emotion.label,
+        emotion_score=emotion.score,
         created_at=now,
         updated_at=now,
     )
@@ -231,9 +232,23 @@ async def update_card(
     _ensure_author(card, user, "update")
     await enforce_write_rate_limit(user.id)
     sanitized, text = _prepare_content(content_html)
+    emotion = classify_text(text)
     now = utcnow()
     card.content_html = sanitized
     card.content_text = text
+    if card.emotion != emotion.label:
+        logger.info(
+            "card_emotion_changed",
+            extra={
+                "event": "card_emotion_changed",
+                "cardId": card_id,
+                "actorId": user.id,
+                "from": card.emotion,
+                "to": emotion.label,
+            },
+        )
+    card.emotion = emotion.label
+    card.emotion_score = emotion.score
     card.updated_at = now
     await db.commit()
     await db.refresh(card)

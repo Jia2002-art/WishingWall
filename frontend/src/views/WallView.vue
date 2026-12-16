@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { errorMessage } from '../api/http'
 import AuthModal from '../components/AuthModal.vue'
 import ComposeModal from '../components/ComposeModal.vue'
+import EmotionRatioBar from '../components/EmotionRatioBar.vue'
 import SidebarNav from '../components/SidebarNav.vue'
 import StickerCard from '../components/StickerCard.vue'
 import ToastHost from '../components/ToastHost.vue'
@@ -17,6 +18,12 @@ import {
   estimateCardHeight,
   fitViewport,
 } from '../lib/canvas'
+import {
+  ORGANIZE_BOTTOM_PADDING,
+  ORGANIZE_TOP_MARGIN,
+  computeEmotionShares,
+  organizeLayout,
+} from '../lib/emotion'
 import { useAuthStore } from '../stores/auth'
 import { presenceToUser } from '../lib/realtime'
 import { useToastStore } from '../stores/toast'
@@ -37,6 +44,8 @@ const stageStyle = computed(() => ({
 }))
 
 const tool = ref<ToolName>('select')
+/** Smart-organise is a purely derived client-side view; it never writes to storage. */
+const organized = ref(false)
 const selectedId = ref<string | null>(null)
 const draggingId = ref<string | null>(null)
 const enteringIds = ref<Set<string>>(new Set())
@@ -56,6 +65,51 @@ const compose = reactive({
 const composeSubmitting = ref(false)
 
 const onlineUsers = computed<User[]>(() => wall.online.map(presenceToUser))
+const emotionShares = computed(() => computeEmotionShares(wall.cards))
+const organizeSlots = computed(() => (organized.value ? organizeLayout(wall.cards) : null))
+/** Vertical pan offset (logical px) for columns taller than the canvas in organise view. */
+const organizeScroll = ref(0)
+const organizeMaxScroll = computed(() => {
+  const slots = organizeSlots.value
+  if (!slots || slots.size === 0) return 0
+  let maxBottom = 0
+  for (const slot of slots.values()) {
+    maxBottom = Math.max(maxBottom, slot.y + slot.height / 2)
+  }
+  return Math.max(0, maxBottom + ORGANIZE_BOTTOM_PADDING - (CANVAS_HEIGHT - 12))
+})
+const cardsLayerStyle = computed(() =>
+  organized.value && organizeScroll.value > 0
+    ? { transform: `translateY(-${organizeScroll.value}px)` }
+    : {},
+)
+
+watch(organizeMaxScroll, (max) => {
+  if (organizeScroll.value > max) organizeScroll.value = max
+})
+
+function revealOrganizeCard(cardId: string): void {
+  if (!organized.value) return
+  const slot = organizeSlots.value?.get(cardId)
+  if (!slot) return
+  const top = slot.y - slot.height / 2
+  const bottom = slot.y + slot.height / 2
+  let offset = organizeScroll.value
+  const visibleTop = ORGANIZE_TOP_MARGIN
+  const visibleBottom = CANVAS_HEIGHT - 12
+  if (bottom - offset > visibleBottom) offset = bottom - visibleBottom
+  if (top - offset < visibleTop) offset = top - visibleTop
+  organizeScroll.value = Math.min(Math.max(offset, 0), organizeMaxScroll.value)
+}
+
+function onOrganizeWheel(event: WheelEvent): void {
+  if (!organized.value) return
+  if (organizeMaxScroll.value <= 0) return
+  event.preventDefault()
+  const scale = fit.value.scale || 1
+  const next = organizeScroll.value + event.deltaY / scale
+  organizeScroll.value = Math.min(Math.max(next, 0), organizeMaxScroll.value)
+}
 
 interface DragState {
   cardId: string
@@ -115,7 +169,19 @@ function closeAuth(): void {
   authModal.open = false
 }
 
+function toggleOrganize(): void {
+  organized.value = !organized.value
+  organizeScroll.value = 0
+  if (organized.value && tool.value === 'hand') {
+    tool.value = 'select'
+  }
+}
+
 function openTool(next: ToolName): void {
+  if (next === 'hand' && organized.value) {
+    toast.push('info', '智能整理视图下不能拖动卡片')
+    return
+  }
   if (next === 'add') {
     if (tool.value === 'add') {
       tool.value = 'select'
@@ -155,6 +221,7 @@ function onStagePointerDown(event: PointerEvent): void {
 
 function onCardPointerDown(cardId: string, event: PointerEvent): void {
   if (event.button !== 0) return
+  if (organized.value) return
   if (tool.value !== 'hand') return
   const card = wall.cards.find((item) => item.id === cardId)
   if (!card) return
@@ -290,10 +357,13 @@ async function submitCompose(html: string): Promise<void> {
       selectedId.value = card.id
       markEntering(card.id)
       toast.push('success', '发表成功！')
+      void nextTick(() => revealOrganizeCard(card.id))
     } else if (compose.cardId) {
-      await wall.updateCard(compose.cardId, html)
+      const editedId = compose.cardId
+      await wall.updateCard(editedId, html)
       compose.open = false
       toast.push('success', '修改已保存！')
+      void nextTick(() => revealOrganizeCard(editedId))
     }
   } catch (err) {
     toast.push('error', errorMessage(err))
@@ -349,7 +419,7 @@ function onKeydown(event: KeyboardEvent): void {
   } else if (key === 'v') {
     tool.value = 'select'
   } else if (key === 'h') {
-    tool.value = 'hand'
+    openTool('hand')
   }
 }
 
@@ -377,11 +447,12 @@ onBeforeUnmount(() => {
     <div
       ref="stageRef"
       class="stage"
-      :class="`tool-${tool}`"
+      :class="[`tool-${tool}`, { organized }]"
       :style="stageStyle"
       @pointerdown="onStagePointerDown"
+      @wheel="onOrganizeWheel"
     >
-      <div class="cards-layer">
+      <div class="cards-layer" :style="cardsLayerStyle">
         <StickerCard
           v-for="card in wall.cards"
           :key="card.id"
@@ -391,7 +462,8 @@ onBeforeUnmount(() => {
           :dragging="draggingId === card.id"
           :entering="enteringIds.has(card.id)"
           :liked="wall.likedIds.has(card.id)"
-          :hand-mode="tool === 'hand'"
+          :hand-mode="tool === 'hand' && !organized"
+          :layout="organizeSlots?.get(card.id) ?? null"
           @select="onCardSelect"
           @edit="onCardEdit"
           @like="onCardLike"
@@ -414,7 +486,14 @@ onBeforeUnmount(() => {
         @login="openAuth('login')"
         @register="openAuth('register')"
       />
-      <WallToolbar :tool="tool" :show-bubble="tool === 'add' && !compose.open" @select="openTool" />
+      <EmotionRatioBar :shares="emotionShares" />
+      <WallToolbar
+        :tool="tool"
+        :show-bubble="tool === 'add' && !compose.open"
+        :organized="organized"
+        @select="openTool"
+        @organize="toggleOrganize"
+      />
 
       <div v-if="authModal.open" class="modal-layer" @pointerdown.self="closeAuth">
         <AuthModal :mode="authModal.mode" @close="closeAuth" />
@@ -466,6 +545,7 @@ onBeforeUnmount(() => {
   inset: 0;
   pointer-events: none;
   z-index: 10;
+  transition: transform 180ms ease;
 }
 .empty-hint {
   position: absolute;

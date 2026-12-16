@@ -254,6 +254,22 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 20 })
       </text>
     </template>
 
+    <template v-else-if="name === 'restore'">
+      <path
+        d="M4.5 9.2A7.6 7.6 0 1 1 4.6 15"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+      />
+      <path
+        d="M4.3 4.4v4.9h4.9"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </template>
+
     <template v-else-if="name === 'sparkle'">
       <path
         fill="currentColor"

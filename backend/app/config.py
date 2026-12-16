@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     write_rate_limit: int = 30
     write_rate_window: int = 10
 
+    # Emotion rules (SPEC §6.1): |score| must exceed the threshold to be polar.
+    emotion_threshold: float = 0.5
+
     # WebSocket / realtime
     ws_ping_interval: float = 15.0
     ws_pong_timeout: float = 60.0

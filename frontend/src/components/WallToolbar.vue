@@ -5,10 +5,12 @@ import AppIcon from './AppIcon.vue'
 defineProps<{
   tool: ToolName
   showBubble: boolean
+  organized: boolean
 }>()
 
 const emit = defineEmits<{
   select: [tool: ToolName]
+  organize: []
 }>()
 </script>
 
@@ -54,6 +56,18 @@ const emit = defineEmits<{
         <AppIcon name="hand" :size="24" />
       </button>
     </div>
+
+    <button
+      type="button"
+      class="organize-btn"
+      :class="{ active: organized }"
+      :aria-pressed="organized"
+      :title="organized ? '恢复原始布局与坐标' : '按情绪分三列整理卡片'"
+      @click.stop="emit('organize')"
+    >
+      <AppIcon :name="organized ? 'restore' : 'sparkle'" :size="18" />
+      <span>{{ organized ? '恢复布局' : '智能整理' }}</span>
+    </button>
   </div>
 </template>
 
@@ -62,7 +76,7 @@ const emit = defineEmits<{
   position: absolute;
   left: 824px;
   top: 872px;
-  width: 172px;
+  width: 352px;
   height: 96px;
   z-index: 30;
   pointer-events: none;
@@ -122,6 +136,44 @@ const emit = defineEmits<{
   font-size: 14px;
   color: var(--text-primary);
   pointer-events: auto;
+}
+.organize-btn {
+  position: absolute;
+  left: 188px;
+  top: 36px;
+  width: 164px;
+  height: 60px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-black);
+  color: #fff;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.organize-btn:hover {
+  background: var(--color-black-hover);
+}
+.organize-btn:active {
+  transform: scale(0.98);
+}
+.organize-btn.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+.organize-btn.active:hover {
+  background: var(--color-primary-hover);
 }
 .bubble-arrow {
   position: absolute;

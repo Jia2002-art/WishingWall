@@ -1,0 +1,368 @@
+{
+  "description": "AC-21 emotion sample set: >=20 labeled short comments covering positive/negative/neutral, negation, contrast ('但/不过') and pure emoji/symbols.",
+  "version": 1,
+  "samples": [
+    {
+      "text": "这次的新功能非常棒，用起来特别顺畅！",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "punctuation"
+      ]
+    },
+    {
+      "text": "非常感谢行政同事的贴心安排",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "食堂最近的菜越来越好吃了，点赞！",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "办公环境很舒服，大家心情都很好",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "这个流程优化得很到位，效率明显提升",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "虽然流程有点复杂，但是同事都很热心",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "contrast"
+      ]
+    },
+    {
+      "text": "希望公司越来越好，加油！",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "培训内容很实用，收获很大",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "团队氛围特别融洽，沟通很顺畅",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "这个问题终于解决了，舒心多了",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "这次改版不难用，整体体验还可以",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "negation"
+      ]
+    },
+    {
+      "text": "服务态度很好，解决问题也很快",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "新系统操作很方便，响应速度也快了很多",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "同事之间的互相帮助让我觉得很温暖",
+      "label": "positive",
+      "tags": [
+        "positive"
+      ]
+    },
+    {
+      "text": "虽然价格有点贵，但服务确实很贴心",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "contrast"
+      ]
+    },
+    {
+      "text": "项目进度有点慢，不过大家配合得很好",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "contrast"
+      ]
+    },
+    {
+      "text": "太好了！！！",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "punctuation"
+      ]
+    },
+    {
+      "text": "这个功能很好用～～～",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "punctuation"
+      ]
+    },
+    {
+      "text": "系统经常崩溃，体验非常糟糕",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "流程太繁琐了，浪费大家很多时间",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "完全不理解这个决定，令人失望",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "会议太多，效率很低，大家都累了",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "这个改动莫名其妙，越改越差",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "客服态度恶劣，问题一直没人处理",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "电梯又坏了，维修拖了很久，很不方便",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "噪音太大了，根本没法专心工作",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "排队等了两个小时，真的很生气",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "新政策给大家增加了不少负担",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "这个 bug 一直修不好，太让人头疼了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "等了半天也没人回复，真是浪费时间",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "最近食堂的菜又贵又难吃",
+      "label": "negative",
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "text": "投诉了很多次，问题依然没有解决",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "食堂菜品很丰富，但味道实在太差了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "contrast"
+      ]
+    },
+    {
+      "text": "会议室环境不错，但空调太冷，冻得受不了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "contrast"
+      ]
+    },
+    {
+      "text": "这个方案不太好，需要重新考虑",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "这次改动并不顺利，大家都很失望",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "这次效果没有很好",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation"
+      ]
+    },
+    {
+      "text": "这个功能并不难用，整体体验还不错",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "negation"
+      ]
+    },
+    {
+      "text": "明天下午三点在会议室开会",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "新的打印机放在前台旁边",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "系统将在周六凌晨进行例行维护",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "请问新的报销流程在哪里查看？",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "这次调整涉及三个部门，具体方案下周公布",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "表格已经提交了，等通知就行",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "请在周五之前确认参会名单",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "会议室在五楼，茶水间在三楼",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "本次培训安排在周四上午十点",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "😀👍❤️",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "emoji"
+      ]
+    },
+    {
+      "text": "？？？！！！",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "punctuation"
+      ]
+    }
+  ]
+}

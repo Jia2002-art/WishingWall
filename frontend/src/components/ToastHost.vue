@@ -27,7 +27,8 @@ function iconName(kind: string): string {
   position: absolute;
   left: 0;
   right: 0;
-  top: 83px;
+  /* Below the overview bar (68..92 logical px) so toasts never cover its labels. */
+  top: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
