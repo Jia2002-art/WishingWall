@@ -10,7 +10,7 @@
 
 | 服务 | 镜像/版本 | 宿主端口 | 数据卷 | 说明 |
 |---|---|---|---|---|
-| nginx | `frontend/Dockerfile`（多阶段构建 Vue 产物） | `${WEB_PORT:-8088}` → 80 | — | 静态资源 + `/api`、`/ws` 反代；`resolver 127.0.0.11` 使 `--scale api` 生效 |
+| nginx | `frontend/Dockerfile`（多阶段构建 Vue 产物） | `${WEB_PORT:-8088}` → 80 | — | 静态资源 + `/api`、`/ws` 反代；`resolver 127.0.0.11` 使 `--scale api` 生效；健康检查 `GET /healthz` |
 | api | `backend/Dockerfile`（FastAPI + uvicorn） | 不暴露 | — | 入口脚本：等 MySQL → Alembic → 幂等 seed → uvicorn；健康检查 `/api/health` |
 | mysql | `mysql:8.0` | 不暴露 | `mysql_data` | utf8mb4；`--max-connections=500`（为多 worker 的连接池留余量） |
 | redis | `redis:7-alpine` | 不暴露 | `redis_data` | 会话、presence、seq/epoch、opId 幂等、限流、Pub/Sub；AOF 开启 |
@@ -56,7 +56,7 @@ docker compose down -v                             # 连同 MySQL/Redis 数据�
   ```
 
   MySQL 或 Redis 不可用时返回 `503`，`deps` 中对应项 `ok=false`；Nginx 自身健康检查为 `GET /healthz`（返回 `ok`）。
-- 容器状态：`docker compose ps`（mysql/redis/api 带 healthcheck）。
+- 容器状态：`docker compose ps`（mysql/redis/api/nginx 均带 healthcheck）。
 - 日志：`docker compose logs -f api`，每行 JSON，包含 `ts/level/logger/msg/event` 及上下文（`requestId`、`connId`、`userId`、`latencyMs` 等）；日志驱动限制为单文件 10MB × 3 份轮转。
   - 排障常用事件：`card_created/card_updated/card_moved/card_liked`（写操作）、`ws_connected/ws_disconnected/ws_pong_timeout`（连接）、`ws_snapshot_failed/ws_subscribe_error/presence_broadcast_failed/event_publish_failed`（异常）、`login_failed/login_rate_limited`、`card_emotion_changed`、`seed_reset`、慢请求（`latencyMs > 200` 记 WARNING）。
 - 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10；最近一份 `backups/wishingwall-*.sql.gz` 时间在 24h 内且 `gzip -t` 通过；关注 `ws_outbox_overflow`（慢消费者被关闭）频次。

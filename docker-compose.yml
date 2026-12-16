@@ -92,6 +92,14 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      # hited by `/healthz` (static 200); keeps `docker compose ps` honest for
+      # the public entrypoint as well as the backend dependencies.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
     logging: *default-logging
 
 volumes:
