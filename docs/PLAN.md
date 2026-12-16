@@ -1,0 +1,135 @@
+# 实时评论墙 — 执行计划（实施手册）
+
+- 依据：`docs/SPEC.md` v0.3（D1–D9 已确认）
+- 当前阶段：M0 计划确认 → **M1 待开始**
+- 推进方式：每个里程碑都做到"能起、能点、能验"；结束即 `git commit` 并对照验收项（AC）勾选，不在最后一次性联调。
+
+---
+
+## 0. 交付口径（先定死）
+
+| 项 | 口径 |
+|---|---|
+| 一键启动 | `docker compose up -d --build` → 浏览器打开 `http://localhost:8088`（端口可用 `.env` 的 `WEB_PORT` 改，默认避开 80） |
+| 服务组成 | `nginx` / `api`（默认 **1 个实例**，`docker compose up -d --scale api=2` 扩到 2 个） / `mysql:8.0` / `redis:7` |
+| 多实例口径 | 架构按无状态写；日常开发 1 个 api 省资源；AC-30 和压测阶段用 `--scale api=2` 跑通并记录 |
+| 数据持久化 | MySQL/Redis 用命名卷；`scripts/reset_demo.sh` 恢复初始 8 账号 + 10 卡片 |
+| 本机开发 | 后端可选容器内热更 / 本机跑（系统 Python 3.13 可用，**不用** `pytorch2.4.1` 那个 3.8 环境）；前端 `npm run dev` 代理 `/api`、`/ws` 到 compose 或本机 API |
+| 环境依赖 | Docker 28.5.1 + Compose v2.40.3、Node 22 已确认可用；端口暴露只用 `WEB_PORT`（8088） |
+| 版本管理 | M1 第一步 `git init`，每完成一个里程碑一次提交（`feat(M1): ...`），不跨阶段攒大提交 |
+
+---
+
+## 1. 里程碑总览
+
+| 阶段 | 目标 | 主要产出 | 验证 / 对应 AC | 状态 |
+|---|---|---|---|---|
+| **M1 基础设施与骨架** | 全栈能起、账号能登、种子在库里、健康检查绿 | compose（nginx/api/mysql/redis）、Alembic 初始迁移、User/Card/Like 模型、注册/登录/登出/me、Redis 会话、种子脚本、`/api/health`、Vite 占位页 | `curl` 健康检查 + 注册登录闭环 + 重启数据不丢；AC-01~05 后端部分、AC-25~26 | **已完成（2026-12-16）** |
+| **M2 静态墙与交互** | 不刷新的静态墙 + 全部单人交互可用 | 设计 token、侧栏/顶部计数与时间/画布/工具栏/卡片/登录弹窗/发表弹窗、`/api/cards` CRUD、编辑、拖动、点赞接口 | 手工走查 AC-06~12、AC-19~20；前端单测（坐标换算/配色） | 未开始 |
+| **M3 实时同步与多实例** | 多人同时操作实时一致，可重连、可跨实例 | `/ws` 鉴权握手、Redis Pub/Sub 广播、presence TTL、`seq`/`epoch`、`opId` 幂等、限流、快照、客户端乐观更新与对账 | 双浏览器双实例手工验证 AC-13~18、AC-30；pytest WS 测试 | 未开始 |
+| **M4 拓展需求** | 情绪着色、占比条、智能整理 | `EmotionClassifier` 词典引擎 + 样例集测试、卡片情绪色、顶部占比条（最大余数法）、智能整理三列视图 | AC-21~24（含 ≥20 条情绪样例测试） | 未开始 |
+| **M5 打磨与交付** | 可评审、可复现、有数据说话 | 视觉走查修正、错误/空态、pytest/Vitest 全绿、`loadtest.py` + 实测报告、`backup/restore/reset` 脚本、README/ARCHITECTURE/PROTOCOL/OPERATIONS | AC-25~32 全量核对 | 未开始 |
+
+---
+
+## 2. 分阶段执行清单
+
+### M1 基础设施与骨架
+
+1. **仓库初始化**：`git init`、`.gitignore`（node_modules、dist、.env、__pycache__、.venv、volumes）、`.env.example`、目录 `backend/ frontend/ deploy/ scripts/ docs/`。
+2. **compose 四服务**：
+   - `mysql:8.0`（utf8mb4、healthcheck、命名卷、仅内网不暴露宿主端口）；
+   - `redis:7-alpine`（healthcheck、AOF 可选）；
+   - `api`（`backend/Dockerfile`；entrypoint：等 MySQL → `alembic upgrade head` → 幂等 seed → `uvicorn`；healthcheck 打 `/api/health`）；
+   - `nginx`（多阶段构建前端静态资源；`/api` 与 `/ws` 反代到 `api:8000`，**用 Docker DNS `resolver 127.0.0.11` + 变量式 `proxy_pass`**，否则 `--scale api=2` 时 Nginx 缓存单 IP；`/ws` 配 Upgrade/Connection 与长超时）。
+3. **后端骨架**：`config.py`（pydantic-settings 读 env）、`db.py`（async SQLAlchemy 2 + aiomysql）、`redis.py`、模型 `User / Card / Like`（字段按 SPEC §3；`likes(card_id, user_id)` 唯一约束）、Alembic 初始迁移（手写或 autogenerate 后核对）。
+4. **认证**：`POST /api/auth/register`（3–20 位账号、6–30 位密码、用户名查重）、`POST /api/auth/login`（错误统一"账号密码错误！"）、`POST /api/auth/logout`、`GET /api/auth/me`；密码 `hashlib.scrypt` 加盐；会话 token 32 字节随机、Redis 存 `sha256(token)` → userId（勾选自动登录 TTL 30 天，否则浏览器会话 cookie）；Cookie `HttpOnly + SameSite=Lax`；登录限流 5 次/分钟（账号/IP）。
+5. **种子数据**：幂等写入 8 个演示账号（密码统一 `demo123456`，头像取 `.workbuddy/refs/realtime-comment-wall/figma-images/` 里对应人物图，映射关系在 seed 文件里写清）与 10 条示例卡片（坐标/文案/时间对齐设计稿，情绪标签按 §6.1 预计算并人工校对）；图片复制进 `backend/app/static/avatars/` 或 `frontend/public/avatars/`。
+6. **基础设施接口**：`GET /api/health`（MySQL ping、Redis ping + 版本）；JSON 日志中间件（requestId、耗时、慢请求 >200ms 记 warning）。
+7. **前端占位**：Vite + Vue3 + TS strict 脚手架，先放一个能显示"服务正常/异常"的占位页，验证 Nginx → 静态资源 → API 全链路。
+8. **M1 验证**：
+   - 新卷 `docker compose up -d --build` → 4 个服务健康；
+   - `curl /api/health` 200；注册 → 登录 → `/api/auth/me` → 登出后 me 401；
+   - `docker compose restart` 后数据仍在；
+   - `docker compose up -d --scale api=2` 能起两个 api 且 nginx 轮询到两者（看日志）。
+
+**M1 完成标准**：上述验证全过 + pytest（认证/权限基础用例）通过 + 一次 git 提交。
+
+### M2 静态墙与交互
+
+1. **设计 token**：`styles/tokens.css` 按 SPEC §4.1（背景 `#fafafc` 点阵、侧栏 72、卡片 300/圆角 24/阴影、工具栏 172×60/圆角 16、弹窗 400/600 等；字体栈 `PingFang SC, Microsoft YaHei, ...`）；图标全部内联 SVG（从原型语义重绘/导出，不引图标库）。
+2. **页面骨架**：左侧在线栏（占位在线列表）、顶部计数 + 右上"已更新"时间、逻辑画布 1820×1010 自适应缩放（按容器等比 scale，坐标换算集中在一个 composable 并写单测）、底部工具栏三键（选择 / 新增 / 拖动）+ "智能整理"入口占位。
+3. **卡片组件**：300 宽自适应高度、胶带、轻微旋转、作者头像/昵称/时间、心形点赞（空心/实心 + 计数）、正文富文本渲染（白名单清洗）。情绪底色先按 `/api` 返回的 `emotion` 映射（三色 CSS 变量）。
+4. **弹窗**：登录/注册弹窗（400 卡、错误/成功 toast 胶囊、密码显隐、自动登录勾选、协议行）；"发表新想法"弹窗（600×452、6 种富文本格式工具栏、计数与字数上限 500、Esc/遮罩关闭）。
+5. **REST 接口**（先单路径跑通，M3 再把写操作挂到 WS 或统一走 WS 写路径——以 SPEC 为准：**写操作走 WS**，REST 提供 `GET /api/cards` 快照、`GET /api/cards/:id`、`GET /api/me` 等读接口；M2 阶段临时提供 REST 写接口用于调试，M3 接入 WS 后保留兼容或移除，在 PR 说明里写清）。
+6. **交互**：未登录点击新增/点赞/编辑/拖动 → 弹登录框；作者可编辑、拖动（中心锚点 + 边界钳制 1820×1010）；点赞只能赞别人、可取消、不可赞自己（前后端双重校验）。
+7. **M2 验证**：手工走查 AC-06~12、AC-19~20；Vitest 覆盖坐标换算/情绪色映射。
+
+### M3 实时同步与多实例
+
+1. **WS 端点** `/ws`：握手读会话 cookie（游客可连只读）、校验 Origin 白名单、拒绝即关闭；服务端 15s ping、60s 无 pong 断开。
+2. **事件协议**：严格按 SPEC §5.2 / §5.3 实现（上行 `card.create/update/move/like` 带 `opId`；下行 `sync.snapshot`、`card.created/updated/moved/like`、`presence.updated`、`meta.updated`、`op.error`）；协议写入 `docs/PROTOCOL.md`。
+3. **一致性与多实例**：
+   - 写路径唯一：校验（会话/归属/校验/限流/opId 幂等）→ MySQL 事务 → Redis `INCR wall:seq` → `PUBLISH wall:events` → 所有实例（含发起方）订阅端扇出本地连接；
+   - `opId` 幂等（`SET NX EX 600`）、每用户写限流 30 次/10 秒、`seq` 连续性与 `epoch` 变化检测、快照整表替换；
+   - presence：`presence:conn:{connId}` TTL 30s + 10–15s 续期，断开即删；`wall:presence` 通知 + 5s 兜底对账；同用户多标签去重；>8 人折叠 "+N"。
+4. **客户端**：断线指数退避重连（0.5→1→2→4→5s + 抖动）、重连收快照、乐观更新 + ack 对账、拖动松手才发一次、离线提示条。
+5. **M3 验证**：`--scale api=2` 下双浏览器/双客户端走 AC-13~18、AC-30；pytest 覆盖越权、点赞幂等/取消、广播、重连补拉、presence 超时。
+
+### M4 拓展需求
+
+1. **情绪引擎**：`backend/app/emotion/`（词典文件 + 否定窗口 + 程度副词 + 标点语气 + 阈值配置）；`EmotionClassifier` 协议便于后续替换；创建/编辑时计算并入库；≥20 条样例集测试（含否定、"但"转折、纯表情），目标准确率 ≥90%，未达标先调词典并在文档如实记录。
+2. **情绪着色**：三色变量 `#E1FCE4 / #F2F3F7 / #FFE9EE`，编辑翻转时过渡动画，卡片可带小标签。
+3. **占比条**：顶部胶囊堆叠条，最大余数法取整且和为 100，空数据显示灰条"暂无反馈"。
+4. **智能整理**：纯前端派生视图，三列（正/中/负）按原 y 排序、不旋转；整理态禁拖；新增/编辑自动入列或移列；再点恢复原布局；**不产生写库请求**。
+5. **M4 验证**：AC-21~24 全过 + 情绪样例测试固化。
+
+### M5 打磨与交付
+
+1. 视觉走查：逐屏对照 `frame_*.txt` 与两张截图（未登录/空态/登录/发表/卡片墙/智能整理），修偏差。
+2. 错误与边界：空态、500 字超限、XSS 样例、断网提示、会话过期重登。
+3. 测试全量：后端 pytest（单测 + 集成 + WS 双客户端/双实例）、前端 Vitest；README 写清测试命令。
+4. 压测：`scripts/loadtest.py`（asyncio + websockets，1,000 连接、持续 100 写/秒×5 分钟、突发 300 写/秒×10 秒）在参考机跑，P50/P95/P99、错误率、CPU/RSS 写入 `docs/OPERATIONS.md`，**未达标如实记录瓶颈**。
+5. 运维脚本：`scripts/backup.sh`（mysqldump --single-transaction + gzip + 保留 7 份）、`restore.sh`、`reset_demo.sh`，并实测一次"备份 → 清空 → 恢复"。
+6. 文档：`README.md`（一键启动、演示账号、功能与验收路径、测试命令）、`docs/ARCHITECTURE.md`、`docs/PROTOCOL.md`、`docs/OPERATIONS.md`（容量口径、压测结果、备份恢复、演进路线）。
+7. 最终核对 AC-01~32 逐条打勾，git 提交。
+
+---
+
+## 3. 关键风险与对策
+
+| 风险 | 对策 |
+|---|---|
+| Docker 拉镜像慢 / 拉不到 | 先用 `docker pull` 预拉并确认镜像源；compose 里固定镜像版本 |
+| 本机 3306/6379/80 端口冲突 | MySQL/Redis 不暴露宿主端口；Nginx 用 `WEB_PORT=8088` 可改 |
+| `--scale api=2` 时 Nginx 只认一个 IP | 启动时即用 `resolver 127.0.0.11 valid=10s` + 变量式 `proxy_pass`，M1 就验证 |
+| 多实例下状态残留进程内存 | 代码评审红线：会话/在线/seq/opId/限流全部走 Redis，进程内只留 WS 连接表 |
+| 富文本 XSS | 服务端白名单净化 + 前端渲染兜底；恶意 `<script>` 进测试用例 |
+| 情绪规则准确率不达标 | 词典 + 否定/程度规则迭代，样例集固化；仍不达标就如实写准确率与失败样例 |
+| 压测达不到 5.5 目标 | 先定位瓶颈（MySQL 提交 / JSON 序列化 / 广播扇出），能优化就优化；优化后在 OPERATIONS 如实写结论和扩展路径，不粉饰 |
+
+---
+
+## 4. 下一步（M1 开工顺序）
+
+1. `git init` + 目录 + `.gitignore` + `.env.example`
+2. `docker-compose.yml` + `deploy/nginx.conf` + 两个 Dockerfile + entrypoint
+3. 后端：config / db / redis / models / alembic 初始迁移
+4. 认证四个接口 + 登录限流 + 会话
+5. seed（8 用户 + 10 卡片 + 头像资源）+ `/api/health`
+6. 前端 Vite 占位页 + Nginx 静态托管
+7. 起 compose 做 M1 冒烟（健康检查、注册登录、重启持久化、`--scale api=2`）
+8. M1 pytest + git commit
+
+### M1 完成记录（2026-12-16）
+
+- **入口端口改为 `8088`**：本机 `8080` 已被 `nofx-trading` 容器占用，compose/README/PLAN 默认统一改为 `8088`（仍可用 `.env` 的 `WEB_PORT` 覆盖）。
+- **镜像不装 curl**：构建时 Debian 源返回 502，健康检查改用 Python 标准库 `urllib`；`pip install` 偶发坏包，已加 `--retries 5 --timeout 60`。
+- **验证结果**：
+  - 4 服务健康（mysql / redis / api / nginx）；`/api/health` 返回 MySQL 3ms、Redis 7.4.9。
+  - 迁移 + 种子：`users=8`、`cards=10`、`likes=31`；`scripts/reset_demo.sh` 可恢复。
+  - 认证链路：注册 201 自动登录、`me` 200、重复注册 409、登出后 `me` 401、错误密码 401「账号密码错误！」、`remember=true` 带 `Max-Age=2592000`、未勾选不带 `Max-Age`；非法账号/短密码 400 具体提示；登录限流第 6 次 429。
+  - `--scale api=2`：两实例并发 bootstrap 由 MySQL `GET_LOCK` 串行化，无重复种子；Nginx 12 次健康检查命中 7/5 次两实例（`resolver` 生效）。
+  - 重启全部服务后：健康检查 200、演示账号可登录、数据仍为 8/10/31。
+  - 测试：单测 15 passed（1 skipped），`RUN_INTEGRATION=1` 集成 16 passed。
+- **遗留（M2+）**：前端目前仅为健康检查占位页；WS/presence/广播尚未实现；种子情绪标签为人工标注、`emotion_score=0`，待 M4 规则引擎接管。

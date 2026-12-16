@@ -1,0 +1,15 @@
+# Keep the build context small; both images need different subsets but this is enough for M1.
+.git
+.env
+.workbuddy
+.tmp_inspect
+docs
+*.fig
+*.pdf
+**/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+README.md

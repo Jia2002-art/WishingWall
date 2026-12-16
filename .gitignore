@@ -1,0 +1,26 @@
+# Dependencies / build output
+node_modules/
+frontend/dist/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Local env & runtime data
+.env
+mysql_data/
+redis_data/
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Assignment source files / scratch
+.tmp_inspect/
+.workbuddy/
+*.fig
+*.pdf
