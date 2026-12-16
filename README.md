@@ -161,11 +161,11 @@ docker compose exec -e RUN_INTEGRATION=1 api pytest -q
 cd frontend
 npm install
 npm run dev        # http://localhost:5173，/api 与 /ws 代理到 localhost:8000
-npm test           # Vitest（jsdom）56 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/toast 组件
+npm test           # Vitest（jsdom）58 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/toast 组件
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
+当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **58 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 

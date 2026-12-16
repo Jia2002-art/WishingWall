@@ -474,7 +474,7 @@ WishingWall/
 ### F. 工程与交付
 - [x] AC-25 全新环境按 README 执行 `docker compose up -d --build` 即可启动全栈（nginx + api + mysql + redis；`--scale api=2` 可扩多实例），打开浏览器即可用。
 - [x] AC-26 演示账号可登录；首次启动有 10 条示例评论；`reset` 脚本可恢复初始数据。
-- [x] AC-27 后端测试与前端测试全部通过；测试命令写入 README。*（2026-12-16：后端 RUN_INTEGRATION=1 53 passed；前端 Vitest 56 passed + build 通过；一键回归 `sh scripts/verify.sh`。）*
+- [x] AC-27 后端测试与前端测试全部通过；测试命令写入 README。*（2026-12-16：后端 RUN_INTEGRATION=1 53 passed；前端 Vitest 58 passed + build 通过；一键回归 `sh scripts/verify.sh`；CI `.github/workflows/ci.yml`。）*
 - [x] AC-28 文档齐全：README（启动、账号、功能、验收路径）+ 架构说明 + WS/API 协议 + 技术取舍。
 - [x] AC-29 代码无硬编码密钥；.env.example 完整；依赖锁文件提交。*（仅保留本地 compose 演示默认口令，可用 .env 覆盖，生产必须覆盖，见 OPERATIONS §1.2；frontend/package-lock.json 已提交，后端 requirements 锁定版本。Nginx 已配 CSP + Permissions-Policy + X-Frame-Options 等安全头；WS 入站单帧上限 64KB、单连接出站积压上限 4096 帧。）*
 - [x] AC-30 多实例互通：A 连 API 实例 1、B 连实例 2，新增/拖动/点赞/在线成员实时互通（验证 Redis Pub/Sub 广播）。

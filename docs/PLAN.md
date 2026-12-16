@@ -239,3 +239,14 @@ M5 验收通过后继续追加的一轮低风险加固（按提交拆分）：
 - `34fcaa6` **前端可访问性**：`prefers-reduced-motion` 关闭动画/过渡；toast 错误项 `role=alert`、其余 `role=status`；登录框打开自动聚焦账号、编辑/发表框关闭后把焦点归还触发元素；弹窗标题/aria-label 随 create/edit 模式变化；新增 `ToastHost.spec.ts`。
 - `bcb2856` **一键回归**：`scripts/verify.sh` 串联后端容器内 pytest、前端 Vitest 与构建。
 - 回归结果：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过；完整浏览器走查（会话过期/草稿保留/选中置顶/1280×720/空态/恢复演示数据，无 console 错误）通过；演示数据恢复 8 用户 / 10 卡 / 31 赞，容器恢复默认 1 api × 1 worker。
+
+### 交付后增量加固（二，2026-12-17）
+
+继续按"低风险、可验证、分提交"推进的完善项：
+
+- `30a1d37` **卡片键盘无障碍**：`StickerCard` 根元素改为可聚焦的 `role="article" + tabindex="0" + aria-label`（作者 / 内容摘要 / 选中态）；`Enter` 选中、自己的已选卡片再按 `Enter` 进入编辑、`Space` 选中（阻止页面滚动）、`Esc` 沿用全局取消选中；内部按钮的按键不冒泡触发卡片选中。新增 `:focus-visible` 高亮与 2 项组件测试（前端共 58 项）；Chrome 实测 Tab 聚焦、Enter/Space/Esc 行为正常、无 console 错误。
+- `86c1007` **API 缓存与追踪加固**：`/api/` 响应（静态资源除外）统一加 `Cache-Control: no-store`，避免含 `likedByMe` / 会话信息的响应被浏览器或中间缓存存储；集成测试断言 `no-store` 与 `X-Request-Id`。
+- `b2f63ce` **Nginx 健康检查**：compose 为 nginx 增加基于 `GET /healthz` 的健康检查，`docker compose ps` 四个服务均为 healthy；`OPERATIONS.md` 同步。
+- `5e90140` **CI**：新增 `.github/workflows/ci.yml`——后端 job 启动 compose 的 mysql/redis/api 并等待 `/api/health` 后在容器内跑 `RUN_INTEGRATION=1 pytest`，前端 job 用 Node 22 `npm ci` + `npm test` + `npm run build`，与 `scripts/verify.sh` 等价。
+- 排查记录：曾为 `likes.user_id` 添加显式索引迁移，验证时发现 InnoDB 外键 `likes_ibfk_2` 已自动创建 `user_id` 索引（`EXPLAIN` 命中 `Using index`），为避免冗余索引已回滚迁移并恢复 `0001_initial` 单迁移基线。
+- 回归：`sh scripts/verify.sh` → 后端 **53 passed**、前端 **58 passed** + 构建通过；Chrome 走查（`m5.mjs` 与卡片键盘检查）全部通过、无 console 错误；演示数据 8 用户 / 10 卡 / 31 赞，容器默认 1 api × 1 worker，全部 healthy。

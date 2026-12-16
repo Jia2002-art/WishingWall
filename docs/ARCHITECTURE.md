@@ -176,8 +176,8 @@ WS frame card.create/update/move/like(opId, payload)
 ## 7. 测试与可观测性
 
 - 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 53 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、情绪引擎 49 条样例集与种子一致性。
-- 前端测试（Vitest + jsdom，当前 56 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色。
-- 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
+- 前端测试（Vitest + jsdom，当前 58 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色、卡片键盘操作与无障碍标签。
+- 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；CI `.github/workflows/ci.yml` 在 push/PR 时执行等价检查；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
 - 浏览器走查：用本机 Chrome headless + CDP 驱动完整用户路径（临时脚本不入库），覆盖 AC-06~24 与真实双实例/断网场景。
 - 日志：JSON 结构化日志（`requestId/connId/userId/event/耗时`），慢请求 >200ms 记 warning；关键事件（登录、越权拒绝、限流、ws_connect/ws_disconnect、情绪翻转、seed）都有独立 event 字段；`/api/health` 输出 MySQL/Redis 延迟与实例主机名。
 
