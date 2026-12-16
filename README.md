@@ -165,7 +165,7 @@ npm test           # Vitest（jsdom）56 passed：坐标换算、配色、净化
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。
+当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **56 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 
