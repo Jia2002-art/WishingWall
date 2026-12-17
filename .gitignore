@@ -27,3 +27,6 @@ Thumbs.db
 *.fig
 *.pdf
 backend/app/static/uploads/
+
+# Local delivery archive
+release/

@@ -2,20 +2,29 @@
 
 多人实时协作的评论墙：Vue 3 + FastAPI + MySQL + Redis，支持 WebSocket 实时同步、多实例横向扩展与情绪着色。
 
-> 当前进度：**M5 已完成（2026-12-16）**，M1~M5 全部交付：基础设施、静态墙与交互、实时同步与多实例、情绪引擎/着色/占比条/智能整理、视觉与错误/空态打磨、备份恢复脚本、压测实测与文档。
-> 文档索引：[需求与验收 AC-01~32](docs/SPEC.md) · [执行计划与完成记录](docs/PLAN.md) · [架构说明](docs/ARCHITECTURE.md) · [实时协议](docs/PROTOCOL.md) · [运维与容量手册（含压测实测）](docs/OPERATIONS.md)。
+> 当前进度：**最终交付（2026-12-17）**，M1~M5 全部完成：基础设施、静态墙与交互、实时同步与多实例、情绪引擎/着色/占比条/智能整理、视觉与错误/空态打磨、备份恢复脚本、出站合帧优化、压测实测与文档；另提供一键部署与部署后冒烟脚本。
+> 文档索引：[部署手册](docs/DEPLOY.md) · [需求与验收 AC-01~32](docs/SPEC.md) · [执行计划与完成记录](docs/PLAN.md) · [架构说明](docs/ARCHITECTURE.md) · [实时协议](docs/PROTOCOL.md) · [运维与容量手册（含压测实测）](docs/OPERATIONS.md)。
 
-## 一键启动
+## 一键部署
 
-前置：Docker Desktop（含 Docker Compose v2）。
+前置：Docker Desktop / Docker Engine 24+（Docker Compose v2），无需安装 Python、Node.js、MySQL、Redis。完整部署说明与生产建议见 [`docs/DEPLOY.md`](docs/DEPLOY.md)。
+
+```bash
+sh scripts/deploy.sh            # 生成 .env → 构建 → 启动 → 等待健康 → 打印访问地址
+sh scripts/smoke.sh             # 部署后冒烟（入口、依赖健康、API、安全头、WS 握手）
+```
+
+等价手动方式：
 
 ```bash
 docker compose up -d --build
 ```
 
-打开 <http://localhost:8088>（端口可通过 `.env` 的 `WEB_PORT` 修改；`.env.example` 有全部可配置项，默认值可直接跑）。
+打开 <http://localhost:8088>（端口可通过 `.env` 的 `WEB_PORT` 修改，`sh scripts/deploy.sh --port 9000` 会同步 `WEB_ORIGIN`；`.env.example` 有全部可配置项，默认值可直接跑）。
 
-首次启动会自动：等待 MySQL/Redis 就绪 → Alembic 迁移建表 → 幂等写入演示数据（8 个账号 + 10 条示例评论）。
+首次启动会自动：等待 MySQL/Redis 就绪 → Alembic 迁移建表 → 幂等写入演示数据（8 个账号 + 10 条示例评论 + 31 个点赞）。
+
+`deploy.sh` 常用参数：`--no-build`（复用镜像）、`--port N`、`--scale N`（api 实例数）、`--workers N`（每容器 uvicorn worker 数）。
 
 多实例（验证跨实例广播时用）：
 
@@ -29,7 +38,7 @@ docker compose up -d --build --scale api=2
 API_WORKERS=4 docker compose up -d --scale api=2
 ```
 
-压测实测结论是"1,000 连接可连、0 错误、0 丢帧，但扇出延迟未达 5.5 的服务端 P95<100ms / 端到端 P95<500ms 目标"，详见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §5（含复现命令、瓶颈分析与优化路线）。
+压测实测结论：业务峰值 **600 连接 / 10 写/秒** 在默认单实例下零错误零丢帧、端到端 P95 约 150ms（SLO 500ms ✅）；2 实例 × 4 worker 参考部署下 ack P95 82.6ms、端到端 P95 74.0ms，两项 SLO 均达标。1,000 连接 / 100 写/秒饱和压测零错误零丢帧，出站合帧优化后延迟降至原来的约 1/9，但仍未达 5.5 的 100ms/500ms 目标（瓶颈为事件循环扇出 CPU）。详见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §5（含复现命令、瓶颈分析与优化路线）。
 
 ## 演示账号
 
@@ -164,11 +173,11 @@ docker compose exec -e RUN_INTEGRATION=1 api pytest -q
 cd frontend
 npm install
 npm run dev        # http://localhost:5173，/api 与 /ws 代理到 localhost:8000
-npm test           # Vitest（jsdom）63 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/资料弹窗/toast 组件与 wall store 资料同步
+npm test           # Vitest（jsdom）73 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定/后台隐藏宽限期/帧解码与合批/在线列表置顶、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/资料弹窗/toast 组件与 wall store 资料同步
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **69 passed**；前端 `npm test` → **63 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
+当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **69 passed**；前端 `npm test` → **73 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 
@@ -176,7 +185,7 @@ npm run build      # vue-tsc 类型检查 + 生产构建
 backend/            FastAPI 应用、Alembic 迁移、测试
 frontend/           Vue 3 + TypeScript + Vite
 deploy/             nginx 配置、api 容器入口脚本
-scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）、emotion/（模型重训/导出脚本与训练、评测数据）
-docs/               SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
+scripts/            deploy.sh（一键部署）、smoke.sh（部署后冒烟）、reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）、emotion/（模型重训/导出脚本与训练、评测数据）
+docs/               DEPLOY.md（部署手册）、SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
 backend/app/emotion/    线性模型（linear.py + data/emotion_linear_v3.bin.gz，默认）、词典规则回退（classifier.py + lexicon.py）、EmotionClassifier 协议
 ```
