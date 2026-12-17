@@ -76,7 +76,8 @@ def test_model_fits_curated_sample_set(model: LinearEmotionClassifier) -> None:
     accuracy = (len(samples) - len(misses)) / len(samples)
     # These short curated sentences were part of the model's training mix, so
     # the model must reproduce them (same-distribution regression check only —
-    # independent test_v4 accuracy is 74.4%, see scripts/emotion/export_model.py).
+    # independent test_v4 accuracy is 75.0% for v5 (v4 was 74.4%),
+    # see scripts/emotion/export_model.py).
     assert accuracy == 1.0, f"misses={misses}"
 
 

@@ -304,3 +304,10 @@ M5 验收通过后继续追加的一轮低风险加固（按提交拆分）：
 - **取舍**：网格 12 组（extra 权重 0.5–2.0 × C 5/10/20）线上 probe 27/27 全对，`test_v4` 最高仅 74.4%（v3 75.0%）——下降来自补语料本身、不可通过调参规避，接受 0.6pp 换线上短句正确。`blind_300` 99.0%、`holdout_180` 92.8%（v3 91.7%）。
 - **测试与验证**：`test_emotion.py` 新增 3 项（线上四错例、常见短评、低覆盖回退），parity 夹具重生成 22 条；重建镜像后端 **72 passed**；端到端经 Nginx 创建 8 条错例/短评 → 8/8 正确（「公司不当人啊！」negative −0.948、「公司做个人吧」negative −0.971、hi neutral、重复字 neutral、太棒了 positive 0.798、真厉害 positive 0.896、太差了 negative −0.997、测试 neutral）；800 字重复串被 API「内容不能超过 500 字」拦截，故低覆盖兜底实际触发上限为 ≤500 字。`reset_demo.sh` 恢复 8/10/31。
 - **文档**：README / SPEC（D9、§6.1、v4 修正记录）/ ARCHITECTURE / OPERATIONS 同步 v4、74.4%、低覆盖兜底。
+
+### 交付后增量加固（七，2026-12-17）：v5「一半一半」混合训练
+
+- **诉求与前置核查**：用户认为 5000 条职场语料太少、问网上有无现成语料；先只读核查公开语料质量（`.tmp_eval/datasets/quality_probe.py`，不训练、不改生产代码）：`SetFit/amazon_reviews_multi_zh` 中文 20 万条、五星各 4 万，汉字:拉丁约 91:1，中位 37 字、≤32 字占 40.9%，与评测集 8 字子串重合 44/200000（0.02%）；`lansinuote/ChnSentiCorp` 9600 条中位 76 字、≤32 字仅 5.9%。关键冲突：三星「中性」实为「物流快但封面褶皱 / 一般般」式褒贬抵消，与本项目「通知 / 流程 / 陈述」中性口径不一致 → 剔除三星，中性仍用职场语料。
+- **隔离实验**（`.tmp_eval/mix_train_eval.py` / `MIX_TRAIN_REPORT.md`，不入库）：评测三件套全程不参与训练与调参；公开语料过滤 1–2 星→负、4–5 星→正、长度≤32 字、汉字≥2、与评测集 8 字子串重合与训练文本完全重复者剔除，得负 28,068 / 正 36,525 条候选池。M1（职场抽一半 2911 + Amazon 按其中正负补 1953，中性被稀释到 958）：`test_v4` 74.4%→**71.9%**、`holdout` 90.0%、`blind` 97.7%、线上 probe 26/28（「测试」→正、重复字→负）——证明中性不能稀释。M2（正负来源各半、中性全留：职场 5822 + Amazon 1945 正/1961 负 = 9728）：`test_v4` 74.4%→**75.0%**、`holdout` 92.8%→**93.9%**、`blind` 99.0%→**99.3%**、probe **28/28**，三套全面小幅提升且无线上回归 → 采用 M2。
+- **落地**：新增 `scripts/emotion/build_amazon_mix_v5.py`（可复现切片，docstring 给出从 HF 重下语料的方法）与 `scripts/emotion/data/train_amazon_mix_v5.json`（3906 条）；`export_model.py` 纳入第三批语料、输出 `emotion_linear_v5.bin.gz`（596 KB，词表 47,929，C=20 不变）；`linear.py` 默认路径切到 v5，v4 权重保留回退；`gen_parity.py` / `emotion_model_parity.json` 重生成，运行时与 sklearn 概率最大差 5.8e-8、标签 0 分歧；`test_emotion.py` 注释同步。README / SPEC（D9、§6.1、AC-21、v5 记录）/ ARCHITECTURE / OPERATIONS 同步。
+- **边界（如实记录）**：提升幅度很小（主测试集 +2 条），真实公开语料只贡献正负极性、不带入职场中性语义；职场/LLM 语料标签仍待人工复核；3 星「中性」与项目口径冲突未采用；v4 权重保留在仓库中，回退路径不变（`EMOTION_ENGINE=rule` 或换回 v4 文件）。

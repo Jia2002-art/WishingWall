@@ -2,7 +2,7 @@
 """Train, verify and export the packaged emotion model.
 
 Runtime inference (``backend/app/emotion/linear.py``) is stdlib-only and reads
-``backend/app/emotion/data/emotion_linear_v4.bin.gz``.  This script reproduces
+``backend/app/emotion/data/emotion_linear_v5.bin.gz``.  This script reproduces
 that artifact with scikit-learn (a train-time dependency only; the API image
 does not ship scikit-learn / numpy).
 
@@ -13,6 +13,14 @@ normal praise ("太棒了"/"真棒"/"厉害") was labelled negative because v3 o
 had sarcastic uses; colloquial complaints ("公司不当人"/"做个人吧"), short
 English/placeholder inputs ("hi"/"ok"/"测试") and repeated characters were
 uncovered; and "！" had become a strong positive signal (133 pos / 19 neg).
+
+v5 = v4 + 3906 short Amazon-zh reviews (``train_amazon_mix_v5.json``, built by
+``build_amazon_mix_v5.py`` from SetFit/amazon_reviews_multi_zh): 1-2 stars ->
+negative, 4-5 stars -> positive, 3 stars dropped (its "neutral" is a hedged
+pro/con review, not the workplace "notice / process / statement" neutral).
+Polarity sources are 50/50, neutrals stay entirely workplace-authored, and
+hyperparameters are unchanged (C=20, no sample weights).  The v4 artifact is
+kept on disk as a rollback option.
 
 Usage::
 
@@ -26,6 +34,8 @@ Data files live next to this script in ``data/``:
   online slang complaints, neutral short/English/placeholder inputs, notices
   with exclamation marks, neutral process descriptions; built by
   ``build_extra_v4.py``)
+- ``train_amazon_mix_v5.json`` 3906 short public reviews (1945 pos / 1961 neg,
+  built by ``build_amazon_mix_v5.py``)
 - ``blind_300.json``      earlier blind set (used to guide v3 data, sanity only)
 - ``fresh_holdout_180.json``  held-out set written after v3
 - ``test_v4_360.json``    independent hand-written test set (main acceptance)
@@ -49,12 +59,12 @@ from sklearn.pipeline import Pipeline
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA = pathlib.Path(__file__).resolve().parent / "data"
-OUT_PATH = ROOT / "backend" / "app" / "emotion" / "data" / "emotion_linear_v4.bin.gz"
+OUT_PATH = ROOT / "backend" / "app" / "emotion" / "data" / "emotion_linear_v5.bin.gz"
 MAGIC = b"WWEMO1\n"
 sys.path.insert(0, str(ROOT / "backend"))
 
 DATASETS = ("test_v4_360.json", "fresh_holdout_180.json", "blind_300.json")
-TRAIN_FILES = ("train_all_v3.json", "train_extra_v4.json")
+TRAIN_FILES = ("train_all_v3.json", "train_extra_v4.json", "train_amazon_mix_v5.json")
 
 
 def load(name: str) -> list[dict]:
@@ -93,7 +103,7 @@ def export(pipe: Pipeline, out_path: pathlib.Path, train_size: int) -> None:
 
     header = {
         "format": 1,
-        "model": "char_tfidf_logreg_v4",
+        "model": "char_tfidf_logreg_v5",
         "C": 20.0,
         "labels": [str(label) for label in clf.classes_],
         "vocab_size": vocab_size,
@@ -182,10 +192,11 @@ def main() -> None:
             f"max_prob_diff={stats['max_probability_diff']:.2e}"
         )
     test_acc = report["test_v4_360.json"]["accuracy"]
-    if test_acc < 0.74:
+    if test_acc < 0.745:
         raise SystemExit(
-            f"unexpected test_v4 accuracy {test_acc:.4f} (expected 0.7444 with sklearn 1.3.2; "
-            "v3 was 0.7500 — the patch trades ~0.6pp on test_v4 for fixing online short-input errors)"
+            f"unexpected test_v4 accuracy {test_acc:.4f} (expected 0.7500 with sklearn 1.3.2; "
+            "v4 was 0.7444, v3 was 0.7500 — v5 mixes public polarity evidence without "
+            "diluting the workplace-only neutral class)"
         )
     if any(stats["label_mismatch"] for stats in report.values()):
         raise SystemExit("runtime classifier disagrees with sklearn predictions")

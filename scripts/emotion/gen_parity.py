@@ -52,7 +52,7 @@ TEXTS = [
 
 def main() -> None:
     train = []
-    for name in ("train_all_v3.json", "train_extra_v4.json"):
+    for name in ("train_all_v3.json", "train_extra_v4.json", "train_amazon_mix_v5.json"):
         train.extend(load(name))
     pipe = build_pipeline().fit([x["text"] for x in train], [x["label"] for x in train])
     runtime = LinearEmotionClassifier()
@@ -85,7 +85,7 @@ def main() -> None:
     OUT.write_text(
         json.dumps(
             {
-                "model": "emotion_linear_v4",
+                "model": "emotion_linear_v5",
                 "note": "reference outputs of the scikit-learn pipeline (float32 export; tolerance 1e-3); "
                 "all cases hit >= 3 distinct in-vocabulary fragments",
                 "cases": cases,

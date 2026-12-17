@@ -1,9 +1,10 @@
 """Char n-gram TF-IDF + multinomial logistic-regression emotion classifier.
 
-The packaged model is a frozen copy of the "v4" model trained on 5000
-LLM-authored workplace-feedback sentences plus 822 supplemental sentences
-(normal praise, online slang complaints, neutral short/English/placeholder
-inputs, notices and process descriptions)::
+The packaged model is a frozen copy of the "v5" model: the 5822-sentence v4
+workplace corpus (5000 LLM-authored sentences + 822 supplemental sentences)
+plus 3906 short Amazon-zh reviews.  Polarity sources are 50/50 while neutrals
+stay entirely workplace-authored, so adding public reviews does not dilute the
+"notice / process / statement" neutral class::
 
     TfidfVectorizer(analyzer="char", ngram_range=(1, 4), min_df=2,
                     sublinear_tf=True, norm="l2")
@@ -11,7 +12,7 @@ inputs, notices and process descriptions)::
 
 Inference is a stdlib-only reimplementation of scikit-learn's transform +
 decision function (no numpy / scikit-learn in the runtime image).  The exported
-artifact (``data/emotion_linear_v4.bin.gz``) layout::
+artifact (``data/emotion_linear_v5.bin.gz``; v4 is kept for rollback) layout::
 
     b"WWEMO1\\n"
     + one JSON header line (labels, vocab_size, ngram_range, lowercase,
@@ -55,7 +56,7 @@ _MAGIC = b"WWEMO1\n"
 # Same expression as sklearn's CountVectorizer._white_spaces for analyzer="char".
 _WHITESPACE_RUN = re.compile(r"\s\s+")
 
-DEFAULT_MODEL_PATH = Path(__file__).with_name("data") / "emotion_linear_v4.bin.gz"
+DEFAULT_MODEL_PATH = Path(__file__).with_name("data") / "emotion_linear_v5.bin.gz"
 
 # Below this many distinct in-vocabulary fragments the linear model has too
 # little signal to be trusted; ``classify`` delegates to the lexicon rules.
