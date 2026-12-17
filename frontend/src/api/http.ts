@@ -15,16 +15,19 @@ interface ApiRequestBody {
 }
 
 export async function apiRequest<T>(
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
-  body?: ApiRequestBody,
+  body?: ApiRequestBody | FormData,
 ): Promise<T> {
   const init: RequestInit = {
     method,
     credentials: 'same-origin',
     headers: {},
   }
-  if (body !== undefined) {
+  if (typeof FormData !== 'undefined' && body instanceof FormData) {
+    // Let the browser set the multipart boundary.
+    init.body = body
+  } else if (body !== undefined) {
     init.headers = { 'Content-Type': 'application/json' }
     init.body = JSON.stringify(body)
   }

@@ -25,8 +25,8 @@ export const useAuthStore = defineStore('auth', () => {
     return loggedIn
   }
 
-  async function register(username: string, password: string): Promise<User> {
-    const { user: created } = await authApi.register(username, password)
+  async function register(username: string, password: string, nickname?: string): Promise<User> {
+    const { user: created } = await authApi.register(username, password, nickname)
     user.value = created
     return created
   }
@@ -39,5 +39,38 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { user, ready, restore, login, register, logout }
+  function setUser(next: User | null): void {
+    user.value = next
+  }
+
+  async function updateNickname(nickname: string): Promise<User> {
+    const { user: updated } = await authApi.updateProfile(nickname)
+    user.value = updated
+    return updated
+  }
+
+  async function uploadAvatar(file: File): Promise<User> {
+    const { user: updated } = await authApi.uploadAvatar(file)
+    user.value = updated
+    return updated
+  }
+
+  async function resetAvatar(): Promise<User> {
+    const { user: updated } = await authApi.resetAvatar()
+    user.value = updated
+    return updated
+  }
+
+  return {
+    user,
+    ready,
+    restore,
+    login,
+    register,
+    logout,
+    setUser,
+    updateNickname,
+    uploadAvatar,
+    resetAvatar,
+  }
 })

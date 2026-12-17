@@ -18,6 +18,7 @@ const toast = useToastStore()
 const mode = ref<'login' | 'register'>(props.mode)
 const username = ref('')
 const password = ref('')
+const nickname = ref('')
 const remember = ref(false)
 const showPassword = ref(false)
 const submitting = ref(false)
@@ -66,7 +67,7 @@ async function onSubmit(): Promise<void> {
       await auth.login(name, password.value, remember.value)
       toast.push('success', '登录成功！')
     } else {
-      await auth.register(name, password.value)
+      await auth.register(name, password.value, nickname.value.trim() || undefined)
       toast.push('success', '注册成功！')
     }
     emit('close')
@@ -125,6 +126,19 @@ onBeforeUnmount(() => {
         maxlength="20"
         spellcheck="false"
         autocapitalize="off"
+        @input="onFieldInput"
+      />
+
+      <input
+        v-if="!isLogin"
+        v-model="nickname"
+        class="auth-input nickname"
+        type="text"
+        name="nickname"
+        placeholder="昵称（选填，默认同账号）"
+        autocomplete="nickname"
+        maxlength="20"
+        spellcheck="false"
         @input="onFieldInput"
       />
 
@@ -261,6 +275,9 @@ onBeforeUnmount(() => {
 }
 .auth-input.password {
   padding-right: 48px;
+}
+.auth-input.nickname {
+  margin-top: 12px;
 }
 .password-wrap {
   position: relative;

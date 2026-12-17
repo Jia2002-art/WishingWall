@@ -72,4 +72,15 @@ describe('SidebarNav online members (AC-19)', () => {
     expect(wrapper.emitted('logout')).toHaveLength(1)
     expect(wrapper.find('.account-popover').exists()).toBe(false)
   })
+
+  it('opens the profile editor from the account menu', async () => {
+    const auth = useAuthStore()
+    auth.user = makeUser(1)
+    const wrapper = mount(SidebarNav, { props: { onlineUsers: [auth.user] } })
+
+    await wrapper.find('.footer-avatar').trigger('click')
+    await wrapper.find('.edit-profile-btn').trigger('click')
+    expect(wrapper.emitted('editProfile')).toHaveLength(1)
+    expect(wrapper.find('.account-popover').exists()).toBe(false)
+  })
 })

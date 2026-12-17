@@ -13,6 +13,7 @@ import type {
   PresenceEntry,
   RealtimeStatus,
   SyncSnapshot,
+  User,
   WallEvent,
   WallMeta,
 } from '../types'
@@ -71,6 +72,50 @@ export const useWallStore = defineStore('wall', () => {
     epoch.value = snapshot.epoch
     lastSeq.value = snapshot.seq
     loading.value = false
+  }
+
+  /** Apply a user's nickname/avatar to every cached copy (cards, online list, self). */
+  function applyUserProfile(profile: Pick<User, 'id' | 'nickname' | 'avatarType' | 'avatarValue' | 'avatarUrl'>): void {
+    if (cards.value.some((card) => card.author.id === profile.id)) {
+      cards.value = cards.value.map((card) =>
+        card.author.id === profile.id
+          ? {
+              ...card,
+              author: {
+                ...card.author,
+                nickname: profile.nickname,
+                avatarType: profile.avatarType,
+                avatarValue: profile.avatarValue,
+                avatarUrl: profile.avatarUrl,
+              },
+            }
+          : card,
+      )
+    }
+    if (online.value.some((entry) => entry.userId === profile.id)) {
+      online.value = online.value.map((entry) =>
+        entry.userId === profile.id
+          ? {
+              ...entry,
+              nickname: profile.nickname,
+              avatar: {
+                type: profile.avatarType,
+                value: profile.avatarValue,
+                url: profile.avatarUrl,
+              },
+            }
+          : entry,
+      )
+    }
+    if (auth.user && auth.user.id === profile.id) {
+      auth.setUser({
+        ...auth.user,
+        nickname: profile.nickname,
+        avatarType: profile.avatarType,
+        avatarValue: profile.avatarValue,
+        avatarUrl: profile.avatarUrl,
+      })
+    }
   }
 
   function requestResync(): void {
@@ -137,6 +182,22 @@ export const useWallStore = defineStore('wall', () => {
         applyMeta(event.meta, source)
         break
       }
+      case 'user.updated': {
+        const userId = Number(event.userId)
+        const avatar = event.avatar as
+          | { type?: string; value?: string; url?: string | null }
+          | undefined
+        const nickname = typeof event.nickname === 'string' ? event.nickname : ''
+        if (!Number.isFinite(userId) || !avatar || !nickname) break
+        applyUserProfile({
+          id: userId,
+          nickname,
+          avatarType: avatar.type ?? 'letter',
+          avatarValue: avatar.value ?? '0',
+          avatarUrl: avatar.url ?? null,
+        })
+        break
+      }
       default:
         break
     }
@@ -159,7 +220,7 @@ export const useWallStore = defineStore('wall', () => {
       applyMeta(event.meta ?? { total: Number(event.total ?? meta.total), updatedAt: String(event.updatedAt ?? '') }, 'remote')
       return
     }
-    if (!event.type?.startsWith('card.')) return
+    if (event.type !== 'user.updated' && !event.type?.startsWith('card.')) return
     if (awaitingSnapshot) {
       pendingEvents.push(event)
       return
@@ -285,6 +346,7 @@ export const useWallStore = defineStore('wall', () => {
     disconnect,
     applySnapshot,
     applyMeta,
+    applyUserProfile,
     createCard,
     updateCard,
     moveCard,

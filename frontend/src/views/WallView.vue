@@ -5,6 +5,7 @@ import { errorMessage } from '../api/http'
 import AuthModal from '../components/AuthModal.vue'
 import ComposeModal from '../components/ComposeModal.vue'
 import EmotionRatioBar from '../components/EmotionRatioBar.vue'
+import ProfileModal from '../components/ProfileModal.vue'
 import SidebarNav from '../components/SidebarNav.vue'
 import StickerCard from '../components/StickerCard.vue'
 import ToastHost from '../components/ToastHost.vue'
@@ -54,6 +55,7 @@ const authModal = reactive<{ open: boolean; mode: 'login' | 'register' }>({
   open: false,
   mode: 'login',
 })
+const profileOpen = ref(false)
 const compose = reactive({
   open: false,
   mode: 'create' as 'create' | 'edit',
@@ -185,6 +187,26 @@ function openAuth(mode: 'login' | 'register'): void {
 
 function closeAuth(): void {
   authModal.open = false
+}
+
+function openProfile(): void {
+  if (!auth.user) {
+    openAuth('login')
+    return
+  }
+  profileOpen.value = true
+}
+
+function closeProfile(): void {
+  profileOpen.value = false
+}
+
+async function onProfileExpired(): Promise<void> {
+  profileOpen.value = false
+  toast.push('error', '登录已失效，请重新登录')
+  await auth.restore()
+  authModal.mode = 'login'
+  authModal.open = true
 }
 
 function toggleOrganize(): void {
@@ -403,6 +425,7 @@ async function onCardLike(cardId: string): Promise<void> {
 }
 
 async function onLogout(): Promise<void> {
+  profileOpen.value = false
   try {
     await auth.logout()
     toast.push('success', '已退出登录')
@@ -419,7 +442,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
-    if (compose.open || authModal.open) return
+    if (compose.open || authModal.open || profileOpen.value) return
     if (tool.value === 'add') {
       tool.value = 'select'
       return
@@ -427,7 +450,7 @@ function onKeydown(event: KeyboardEvent): void {
     selectedId.value = null
     return
   }
-  if (compose.open || authModal.open) return
+  if (compose.open || authModal.open || profileOpen.value) return
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (isTypingTarget(event.target)) return
   const key = event.key.toLowerCase()
@@ -494,7 +517,12 @@ onBeforeUnmount(() => {
         还没有建议，点击下方的 + 发表第一条想法
       </div>
 
-      <SidebarNav :online-users="onlineUsers" @login="openAuth('login')" @logout="onLogout" />
+      <SidebarNav
+        :online-users="onlineUsers"
+        @login="openAuth('login')"
+        @logout="onLogout"
+        @edit-profile="openProfile"
+      />
       <TopInfo
         :total="wall.meta.total"
         :updated-at="wall.meta.updatedAt"
@@ -529,6 +557,9 @@ onBeforeUnmount(() => {
           @close="closeCompose"
           @submit="submitCompose"
         />
+      </div>
+      <div v-if="profileOpen && auth.user" class="modal-layer" @pointerdown.self="closeProfile">
+        <ProfileModal @close="closeProfile" @expired="onProfileExpired" />
       </div>
 
       <ToastHost />

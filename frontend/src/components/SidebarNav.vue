@@ -11,6 +11,7 @@ const props = defineProps<{ onlineUsers: User[] }>()
 const emit = defineEmits<{
   login: []
   logout: []
+  editProfile: []
 }>()
 
 // Presence comes from the WS snapshot / presence.updated events (M3).
@@ -40,6 +41,11 @@ function toggleAccount(): void {
   }
   showAccount.value = !showAccount.value
   showPeople.value = false
+}
+
+function onEditProfile(): void {
+  showAccount.value = false
+  emit('editProfile')
 }
 
 function onLogout(): void {
@@ -134,6 +140,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       <div v-if="showAccount && auth.user" ref="accountPopRef" class="sidebar-popover account-popover">
         <div class="account-name">{{ auth.user.nickname }}</div>
         <div class="account-username">@{{ auth.user.username }}</div>
+        <button type="button" class="edit-profile-btn" @click.stop="onEditProfile">编辑资料</button>
         <button type="button" class="logout-btn" @click.stop="onLogout">退出登录</button>
       </div>
     </div>
@@ -317,16 +324,26 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.edit-profile-btn,
 .logout-btn {
-  margin-top: 10px;
   width: 100%;
   height: 32px;
   border: 0;
   border-radius: 8px;
   background: var(--color-hover);
-  color: var(--color-danger);
   font-size: 13px;
   cursor: pointer;
+}
+.edit-profile-btn {
+  margin-top: 10px;
+  color: var(--color-primary);
+}
+.edit-profile-btn:hover {
+  background: var(--color-primary-soft);
+}
+.logout-btn {
+  margin-top: 8px;
+  color: var(--color-danger);
 }
 .logout-btn:hover {
   background: #ffeef0;
