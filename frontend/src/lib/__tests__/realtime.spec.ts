@@ -4,10 +4,14 @@ import {
   BACKOFF_STEPS,
   HIDDEN_DISCONNECT_GRACE_MS,
   RealtimeError,
+  WallSocket,
   checkSeq,
+  decodeServerFrame,
   isSessionExpiredError,
   newOpId,
   nextBackoffDelay,
+  parseServerFrames,
+  pinSelfFirst,
   presenceToUser,
   wallSocketUrl,
   watchHiddenGrace,
@@ -79,6 +83,27 @@ describe('presence mapping', () => {
     })
     expect(user.avatarType).toBe('letter')
     expect(user.avatarUrl).toBeNull()
+  })
+})
+
+describe('pinSelfFirst', () => {
+  const users = [1, 2, 3, 4].map((id) => ({
+    id,
+    username: '',
+    nickname: `u${id}`,
+    avatarType: 'letter',
+    avatarValue: '0',
+    avatarUrl: null,
+  }))
+
+  it('moves the viewer to the top while keeping the rest in order', () => {
+    expect(pinSelfFirst(users, 3).map((u) => u.id)).toEqual([3, 1, 2, 4])
+  })
+
+  it('keeps the order when the viewer is already first or absent', () => {
+    expect(pinSelfFirst(users, 1).map((u) => u.id)).toEqual([1, 2, 3, 4])
+    expect(pinSelfFirst(users, 99).map((u) => u.id)).toEqual([1, 2, 3, 4])
+    expect(pinSelfFirst(users, null).map((u) => u.id)).toEqual([1, 2, 3, 4])
   })
 })
 
@@ -167,5 +192,79 @@ describe('hidden-tab grace', () => {
     dispose()
     vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS)
     expect(pause).not.toHaveBeenCalled()
+  })
+})
+
+describe('batched server frames', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('parses a single object as well as an array of objects in order', () => {
+    expect(parseServerFrames('{"type":"card.moved","seq":1}')).toEqual([{ type: 'card.moved', seq: 1 }])
+    expect(parseServerFrames('[{"type":"a"},{"type":"b"}]')).toEqual([{ type: 'a' }, { type: 'b' }])
+  })
+
+  it('drops malformed frames and non-object entries', () => {
+    expect(parseServerFrames('not json')).toEqual([])
+    expect(parseServerFrames('[{"type":"a"},3,null,["x"],{"type":"b"}]')).toEqual([{ type: 'a' }, { type: 'b' }])
+  })
+
+  it('decodes UTF-8 binary frames and rejects unknown payloads', () => {
+    const encoded = new TextEncoder().encode('{"type":"ping"}').buffer
+    expect(decodeServerFrame(encoded)).toBe('{"type":"ping"}')
+    expect(decodeServerFrame('{"type":"pong"}')).toBe('{"type":"pong"}')
+    expect(decodeServerFrame(null)).toBeNull()
+    expect(decodeServerFrame({})).toBeNull()
+  })
+
+  it('dispatches every message of a batched frame and answers pings', async () => {
+    const sent: string[] = []
+    let fake: FakeSocket | null = null
+    class FakeSocket {
+      static OPEN = 1
+      readyState = 1
+      binaryType = 'blob'
+      onopen: (() => void) | null = null
+      onmessage: ((ev: { data: string | ArrayBuffer }) => void) | null = null
+      onclose: (() => void) | null = null
+      onerror: (() => void) | null = null
+      constructor() {
+        fake = this
+      }
+      send(data: string): void {
+        sent.push(data)
+      }
+      close(): void {
+        /* noop */
+      }
+    }
+    vi.stubGlobal('WebSocket', FakeSocket)
+    const events: Array<{ type?: string; seq?: number }> = []
+    const wall = new WallSocket('ws://test/ws', { onEvent: (event) => events.push(event) })
+    wall.connect()
+    expect(fake!.binaryType).toBe('arraybuffer')
+    // Text frame (tolerated) and binary frame (what the server actually sends).
+    fake!.onmessage?.({
+      data: JSON.stringify([
+        { type: 'ping' },
+        { type: 'card.moved', seq: 1 },
+        { type: 'card.like', seq: 2 },
+      ]),
+    })
+    expect(sent.map((s) => JSON.parse(s))).toEqual([{ type: 'pong' }])
+    expect(events.map((e) => e.seq)).toEqual([1, 2])
+
+    const ack = wall.request('op-1', 'card.move', { cardId: 'c1', x: 1, y: 2 })
+    const binary = new TextEncoder().encode(
+      JSON.stringify([
+        { type: 'card.moved', seq: 3 },
+        { type: 'op.ack', opId: 'op-1', opType: 'card.move', result: { type: 'card.moved', seq: 3 } },
+      ]),
+    ).buffer
+    fake!.onmessage?.({ data: binary })
+    await expect(ack).resolves.toMatchObject({ type: 'card.moved', seq: 3 })
+    expect(events.map((e) => e.seq)).toEqual([1, 2, 3])
+    wall.disconnect()
   })
 })

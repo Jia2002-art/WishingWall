@@ -13,6 +13,7 @@ from app.ws.router import origin_allowed
 class FakeWebSocket:
     def __init__(self) -> None:
         self.sent: list[dict] = []
+        self.frames: list[bytes] = []
         self.closed: int | None = None
 
     async def send_json(self, data: dict) -> None:
@@ -20,6 +21,14 @@ class FakeWebSocket:
 
     async def send_text(self, data: str) -> None:
         self.sent.append(json.loads(data))
+
+    async def send_bytes(self, data: bytes) -> None:
+        self.frames.append(data)
+        parsed = json.loads(data.decode("utf-8"))
+        if isinstance(parsed, list):
+            self.sent.extend(parsed)
+        else:
+            self.sent.append(parsed)
 
     async def close(self, code: int = 1000) -> None:
         self.closed = code
@@ -51,6 +60,75 @@ async def test_connection_buffers_broadcasts_until_ready() -> None:
 
     assert [m["type"] for m in ws.sent] == ["sync.snapshot", "card.moved", "card.moved"]
     assert [m.get("seq") for m in ws.sent] == [4, 5, 6]
+
+
+async def test_writer_sends_single_payload_as_plain_object_frame() -> None:
+    ws = FakeWebSocket()
+    conn = Connection(ws, "c-single", None, None)
+    conn.flush_buffered()
+    writer = asyncio.create_task(conn.writer())
+    conn.enqueue({"type": "card.moved", "seq": 1})
+    await asyncio.sleep(0.05)
+    conn.enqueue(None)
+    await writer
+
+    assert len(ws.frames) == 1
+    assert ws.frames[0].startswith(b"{")
+    assert ws.sent == [{"type": "card.moved", "seq": 1}]
+
+
+async def test_writer_coalesces_queued_payloads_into_one_array_frame() -> None:
+    ws = FakeWebSocket()
+    conn = Connection(ws, "c-batch", None, None)
+    conn.flush_buffered()
+    # Queue everything before starting the writer so one drain sees the backlog.
+    conn.enqueue({"type": "card.moved", "seq": 1})
+    conn.enqueue({"type": "card.like", "seq": 2})
+    conn.enqueue({"type": "presence.updated", "seq": 2})
+    conn.enqueue(None)
+    writer = asyncio.create_task(conn.writer())
+    await asyncio.wait_for(writer, timeout=1.0)
+
+    assert len(ws.frames) == 1
+    assert ws.frames[0].startswith(b"[")
+    # UTF-8 bytes on the wire, order preserved, sentinel consumed without a frame.
+    assert [m["type"] for m in ws.sent] == ["card.moved", "card.like", "presence.updated"]
+    assert [m.get("seq") for m in ws.sent] == [1, 2, 2]
+
+
+async def test_writer_batch_respects_max_items(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ws_batch_max", 2)
+    ws = FakeWebSocket()
+    conn = Connection(ws, "c-limit", None, None)
+    conn.flush_buffered()
+    for i in range(5):
+        conn.deliver({"type": "card.moved", "seq": i})
+    conn.enqueue(None)
+    writer = asyncio.create_task(conn.writer())
+    await asyncio.wait_for(writer, timeout=1.0)
+
+    assert len(ws.frames) == 3
+    assert [len(json.loads(frame)) if frame.startswith(b"[") else 1 for frame in ws.frames] == [2, 2, 1]
+    assert [m["seq"] for m in ws.sent] == [0, 1, 2, 3, 4]
+
+
+async def test_writer_batch_respects_max_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ws_batch_max_bytes", 1024)
+    ws = FakeWebSocket()
+    conn = Connection(ws, "c-bytes", None, None)
+    conn.flush_buffered()
+    padding = "x" * 600
+    for i in range(3):
+        conn.deliver({"type": "card.moved", "seq": i, "pad": padding})
+    conn.enqueue(None)
+    writer = asyncio.create_task(conn.writer())
+    await asyncio.wait_for(writer, timeout=1.0)
+
+    # Each event is ~640 bytes; the 1024-byte cap allows at most one per frame
+    # once two would exceed it.
+    assert [m["seq"] for m in ws.sent] == [0, 1, 2]
+    assert all(len(frame) <= 1024 for frame in ws.frames)
+    assert len(ws.frames) == 3
 
 
 async def test_process_op_rejects_bad_frames_without_touching_storage() -> None:

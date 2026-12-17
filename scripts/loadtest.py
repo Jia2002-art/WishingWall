@@ -104,20 +104,19 @@ def describe(values: list[float]) -> dict[str, Any]:
     }
 
 
-def type_hint(raw: str) -> str:
-    """Cheaply read the leading \"type\" field without parsing the whole frame."""
-    head = raw[:80]
-    start = head.find('"type"')
-    if start == -1:
-        return ""
-    colon = head.find(":", start)
-    if colon == -1:
-        return ""
-    rest = head[colon + 1 :].lstrip()
-    if not rest.startswith('"'):
-        return ""
-    end = rest.find('"', 1)
-    return rest[1:end] if end != -1 else ""
+def frame_objects(raw: str) -> list[dict]:
+    """Decode one server frame into message objects.
+
+    The server sends a single JSON object per frame under light load, and a
+    JSON array of objects when its outbound writer coalesces a backlog.
+    """
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return []
+    if isinstance(data, list):
+        return [item for item in data if isinstance(item, dict)]
+    return [data] if isinstance(data, dict) else []
 
 
 def build_card_content(writer_idx: int, seq: int) -> str:
@@ -281,39 +280,39 @@ async def writer_loop(writer: Writer, state: State, stats: Stats) -> None:
     ws = writer.ws
     try:
         async for raw in ws:
-            hint = type_hint(raw)
-            if hint == "ping":
+            if isinstance(raw, (bytes, bytearray)):
+                raw = raw.decode("utf-8")
+            if '"type":"ping"' in raw:
                 async with writer.send_lock:
                     await ws.send(PONG_TEXT)
+            if '"op.ack"' not in raw and '"op.error"' not in raw:
                 continue
-            if hint not in ("op.ack", "op.error"):
-                continue
-            try:
-                msg = json.loads(raw)
-            except (TypeError, ValueError):
-                continue
-            op_id = msg.get("opId")
-            if hint == "op.ack":
-                op = state.pending.pop(op_id, None)
-                if op is None:
+            for msg in frame_objects(raw):
+                hint = msg.get("type")
+                if hint not in ("op.ack", "op.error"):
                     continue
-                if op.future is not None:
-                    if not op.future.done():
-                        op.future.set_result(msg)
-                elif op.phase in stats.ack_ms:
-                    stats.ok[op.phase] += 1
-                    stats.ack_ms[op.phase].append((time.perf_counter() - op.sent) * 1000.0)
-            else:
-                op = state.pending.pop(op_id, None)
-                if op is None:
-                    continue
-                if op.future is not None:
-                    if not op.future.done():
-                        op.future.set_exception(RuntimeError(str(msg.get("message") or msg.get("code"))))
-                elif op.phase in stats.errors:
-                    code = str(msg.get("code") or "ERROR")
-                    stats.errors[op.phase][code] += 1
-                    stats.failed[op.phase] += 1
+                op_id = msg.get("opId")
+                if hint == "op.ack":
+                    op = state.pending.pop(op_id, None)
+                    if op is None:
+                        continue
+                    if op.future is not None:
+                        if not op.future.done():
+                            op.future.set_result(msg)
+                    elif op.phase in stats.ack_ms:
+                        stats.ok[op.phase] += 1
+                        stats.ack_ms[op.phase].append((time.perf_counter() - op.sent) * 1000.0)
+                else:
+                    op = state.pending.pop(op_id, None)
+                    if op is None:
+                        continue
+                    if op.future is not None:
+                        if not op.future.done():
+                            op.future.set_exception(RuntimeError(str(msg.get("message") or msg.get("code"))))
+                    elif op.phase in stats.errors:
+                        code = str(msg.get("code") or "ERROR")
+                        stats.errors[op.phase][code] += 1
+                        stats.failed[op.phase] += 1
     except asyncio.CancelledError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -323,28 +322,27 @@ async def writer_loop(writer: Writer, state: State, stats: Stats) -> None:
 async def observer_loop(ws: Any, state: State, stats: Stats) -> None:
     try:
         async for raw in ws:
-            hint = type_hint(raw)
-            if hint == "ping":
+            if isinstance(raw, (bytes, bytearray)):
+                raw = raw.decode("utf-8")
+            if '"type":"ping"' in raw:
                 await ws.send(PONG_TEXT)
+            if '"type":"card.' not in raw:
                 continue
-            if not hint.startswith("card."):
-                continue
-            stats.observer_card_frames += 1
-            try:
-                msg = json.loads(raw)
-            except (TypeError, ValueError):
-                continue
-            op_id = msg.get("opId")
-            if not op_id or op_id in state.e2e_seen:
-                continue
-            info = state.op_sent.get(op_id)
-            if info is None:
-                continue
-            phase, sent = info
-            if phase not in stats.e2e_ms:
-                continue
-            state.e2e_seen.add(op_id)
-            stats.e2e_ms[phase].append((time.perf_counter() - sent) * 1000.0)
+            for msg in frame_objects(raw):
+                if not str(msg.get("type", "")).startswith("card."):
+                    continue
+                stats.observer_card_frames += 1
+                op_id = msg.get("opId")
+                if not op_id or op_id in state.e2e_seen:
+                    continue
+                info = state.op_sent.get(op_id)
+                if info is None:
+                    continue
+                phase, sent = info
+                if phase not in stats.e2e_ms:
+                    continue
+                state.e2e_seen.add(op_id)
+                stats.e2e_ms[phase].append((time.perf_counter() - sent) * 1000.0)
     except asyncio.CancelledError:
         raise
     except Exception:  # noqa: BLE001
@@ -354,14 +352,26 @@ async def observer_loop(ws: Any, state: State, stats: Stats) -> None:
 async def guest_loop(ws: Any, stats: Stats) -> None:
     try:
         async for raw in ws:
-            hint = type_hint(raw)
-            if hint == "ping":
+            if isinstance(raw, (bytes, bytearray)):
+                raw = raw.decode("utf-8")
+            if '"type":"ping"' in raw:
                 await ws.send(PONG_TEXT)
-                continue
-            stats.guest_all_frames += 1
-            stats.guest_hints[hint or f"raw:{raw[:24]!r}"] += 1
-            if hint.startswith("card."):
-                stats.guest_card_frames += 1
+            # Fast path: the server emits compact JSON (no spaces), so event
+            # types can be counted without decoding every object in Python.
+            # Load-test cards never embed a literal "type":"card. fragment.
+            cards = raw.count('"type":"card.')
+            presence = raw.count('"type":"presence.updated"')
+            snapshots = raw.count('"type":"sync.snapshot"')
+            if cards:
+                stats.guest_card_frames += cards
+                stats.guest_hints["card.*"] += cards
+            if presence:
+                stats.guest_hints["presence.updated"] += presence
+            if snapshots:
+                stats.guest_hints["sync.snapshot"] += snapshots
+            stats.guest_all_frames += cards + presence + snapshots
+            if not (cards or presence or snapshots):
+                stats.guest_hints[f"raw:{raw[:24]!r}"] += 1
     except asyncio.CancelledError:
         raise
     except Exception as exc:  # noqa: BLE001
@@ -381,14 +391,17 @@ async def open_socket(ws_url: str, origin: str, token: str | None) -> Any:
         kwargs["extra_headers"] = {"Cookie": f"ww_session={token}"}
     ws = await websockets.connect(ws_url, **kwargs)
     first = await asyncio.wait_for(ws.recv(), timeout=45)
-    try:
-        msg = json.loads(first)
-    except (TypeError, ValueError) as exc:
+    if isinstance(first, (bytes, bytearray)):
+        first = first.decode("utf-8")
+    msgs = frame_objects(first)
+    if not msgs:
         await ws.close()
-        raise RuntimeError("first WS frame is not JSON") from exc
-    if msg.get("type") != "sync.snapshot":
+        raise RuntimeError("first WS frame is not JSON")
+    # The snapshot is the first message of the first frame (possibly batched
+    # with events buffered before the snapshot was flushed).
+    if msgs[0].get("type") != "sync.snapshot":
         await ws.close()
-        raise RuntimeError(f"first WS frame is {msg.get('type')!r}, expected sync.snapshot")
+        raise RuntimeError(f"first WS frame is {msgs[0].get('type')!r}, expected sync.snapshot")
     return ws
 
 

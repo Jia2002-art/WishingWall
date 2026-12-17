@@ -111,7 +111,7 @@ Redis 键空间（全部可重建，不存业务真相）：
 1. 浏览器加载 SPA，`auth.restore()` 调 `GET /api/auth/me` 确认身份。
 2. `WallSocket` 连接同源 `/ws`（携带会话 Cookie；游客也可连，只读）。服务端校验 Origin 白名单，注册连接，先发 `sync.snapshot`（`epoch/seq/cards/likedCardIds/online/meta`），再开始发送增量。
 3. 客户端 `checkSeq` 检查事件 `seq/epoch`：跳号或 epoch 变化时暂停应用事件、发送 `sync.request` 拉新快照并重放缓冲队列；`seq <= snapshot.seq` 的旧事件忽略。
-4. 服务端每条连接有独立有序发送队列；事件在实例内只序列化一次（紧凑 JSON），随后原样进入各连接队列由每条连接的 writer 发送；`sync.snapshot` 之前到达的广播进入该连接的 buffer，flush 后按序发送，保证快照与增量不交错。队列与 buffer 都有上限（`WS_OUTBOX_MAX`，默认 4096 帧）；超限的慢消费者会被 writer 以 `1013` 关闭并清理，客户端退避重连后用新快照追平，避免延迟与内存无界增长。入站单帧上限 64KB（uvicorn `--ws-max-size`，`WS_MAX_SIZE`），超限由协议层以 `1009` 关闭。
+4. 服务端每条连接有独立有序发送队列；事件在实例内只序列化一次（紧凑 JSON，UTF-8 bytes），随后原样进入各连接队列由每条连接的 writer 以二进制帧 `send_bytes` 发送（免去逐连接 `str.encode`）。writer 不设等待窗口，只在队列已有积压时把至多 `WS_BATCH_MAX` 条 / `WS_BATCH_MAX_BYTES` 字节的已排队消息合并为一个 JSON 数组帧发送（低负载仍是单对象帧）。`sync.snapshot` 之前到达的广播进入该连接的 buffer，flush 后按序发送，保证快照与增量不交错。队列与 buffer 都有上限（`WS_OUTBOX_MAX`，默认 4096 帧）；超限的慢消费者会被 writer 以 `1013` 关闭并清理，客户端退避重连后用新快照追平，避免延迟与内存无界增长。入站单帧上限 64KB（uvicorn `--ws-max-size`，`WS_MAX_SIZE`），超限由协议层以 `1009` 关闭。协议细节见 `PROTOCOL.md` §3「帧格式与批量发送」。
 5. 在线状态：已登录连接写 `presence:conn:{connId}`，断开/登出即删；`PUBLISH wall:presence` 通知所有实例重算在线名单并广播 `presence.updated`；每个实例对短时间内的连接/断开风暴做 0.2s 合并（`ws_presence_debounce`），避免成批登录时把全量在线名单反复广播给所有连接；同一用户多标签按 `userId` 去重。
 6. 心跳：服务端 15s 发应用层 `ping`，60s 未收到 `pong` 以 4001 关闭；客户端 45s 静默看门狗主动重连。
 

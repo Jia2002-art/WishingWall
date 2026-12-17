@@ -26,7 +26,7 @@ import {
   organizeLayout,
 } from '../lib/emotion'
 import { useAuthStore } from '../stores/auth'
-import { isSessionExpiredError, presenceToUser, watchHiddenGrace } from '../lib/realtime'
+import { isSessionExpiredError, pinSelfFirst, presenceToUser, watchHiddenGrace } from '../lib/realtime'
 import { useToastStore } from '../stores/toast'
 import { useWallStore } from '../stores/wall'
 import type { Card, ToolName, User } from '../types'
@@ -66,7 +66,9 @@ const compose = reactive({
 })
 const composeSubmitting = ref(false)
 
-const onlineUsers = computed<User[]>(() => wall.online.map(presenceToUser))
+const onlineUsers = computed<User[]>(() =>
+  pinSelfFirst(wall.online.map(presenceToUser), auth.user?.id),
+)
 const emotionShares = computed(() => computeEmotionShares(wall.cards))
 const organizeSlots = computed(() => (organized.value ? organizeLayout(wall.cards) : null))
 /** Vertical pan offset (logical px) for columns taller than the canvas in organise view. */

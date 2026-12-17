@@ -34,6 +34,13 @@
 
 ## 3. 服务端 → 客户端
 
+### 帧格式与批量发送
+
+- 服务端下行帧是 **UTF-8 JSON 的二进制帧（binary）**：服务端把事件在实例内序列化成 bytes 后直接 `send_bytes`，避免每条连接重复编码。浏览器端设置 `binaryType = 'arraybuffer'` 后用 `TextDecoder` 解码（`frontend/src/lib/realtime.ts` 的 `decodeServerFrame`）；外部/压测客户端需把收到的 `bytes` 按 UTF-8 解码后再 `JSON.parse`（`scripts/loadtest.py` 已适配）。
+- **合帧**：每条连接的出站 writer 在队列已有积压时，会把已经在队列里的多条消息合并成一个 **JSON 数组帧** 一次发送：`[{...},{...},...]`，数组内保持原顺序；队列只有一条时仍发送单个 JSON 对象帧。**不引入等待窗口**（只取当下已经在队列中的消息），因此低负载延迟与之前一致，高负载时发送次数按批大小下降。
+- 客户端必须同时接受**单对象帧**与**数组帧**，按键顺序逐条处理（`parseServerFrames`）；批量不超过 `WS_BATCH_MAX`（默认 64 条）且不超过 `WS_BATCH_MAX_BYTES`（默认 262144 字节，超限的那条顺延到下一帧）。
+- 首帧在连接建立时若已有缓冲事件，可能为 `[sync.snapshot, 后续事件...]`；`sync.snapshot` 始终是数组的第一个元素。
+
 ### 事件信封
 
 业务事件统一带：`type`、`seq`（全局单调递增，仅成功写入分配）、`epoch`（数据集版本）、`opId`（发起操作，REST 触发为 `null`）、`actorId`、以及各自的业务字段。
@@ -91,7 +98,7 @@ WS 帧 → 校验（opType/opId/会话/opId 幂等）→ MySQL 事务（card_ser
 
 `POST /api/cards`、`PATCH /api/cards/{id}`、`POST /api/cards/{id}/move`、`POST /api/cards/{id}/like` 保留用于联调/自动化测试；它们与 WS 共用 `card_service` 的校验、权限、限流与落库逻辑，成功后同样通过 `wall:events` 广播（`opId: null`），因此不会让已连接客户端失步。前端正常交互只用 `GET /api/cards`（可选兜底）与 `/ws`。
 
-个人资料接口仅走 REST（不走 WS 写通道、不占用 `opId` 与写限流配额）：`PATCH /api/auth/profile {nickname}`、`POST /api/auth/avatar`（multipart `file`）、`DELETE /api/auth/avatar`。三者均要求登录，返回 `{user}`；昵称或头像实际发生变化时经 `wall:events` 广播 `user.updated`（`seq` 为当前最新 wall seq，不占用新序号），并刷新该用户的 `presence:conn:*` 后触发 `wall:presence`。修改昵称/头像也会刷新本端与其他端缓存卡片的作者信息。头像文件位于 `/api/static/uploads/avatars/<uuid>.<ext>`（种子头像为 `/api/static/avatars/<hash>.png`）；替换/重置头像时旧上传文件被删除。资料接口错误（HTTP）：未登录 401 `UNAUTHENTICATED`；昵称或图片非法 400 `VALIDATION`（图片仅接受 PNG/JPEG/WebP，按魔数识别，不接受 SVG）；图片超过 `AVATAR_MAX_BYTES`（默认 2MB）返回 413 `FILE_TOO_LARGE`。
+个人资料接口仅走 REST（不走 WS 写通道、不占用 `opId` 与写限流配额）：`PATCH /api/auth/profile {nickname}`、`POST /api/auth/avatar`（multipart `file`）、`DELETE /api/auth/avatar`。三者均要求登录，返回 `{user}`；昵称或头像实际发生变化时经 `wall:events` 广播 `user.updated`（与其他 `wall:events` 事件一样用 `INCR wall:seq` 分配新序号，客户端按 `seq`/`epoch` 顺序应用），并刷新该用户的 `presence:conn:*` 后触发 `wall:presence`。修改昵称/头像也会刷新本端与其他端缓存卡片的作者信息。头像文件位于 `/api/static/uploads/avatars/<uuid>.<ext>`（种子头像为 `/api/static/avatars/<hash>.png`）；替换/重置头像时旧上传文件被删除。资料接口错误（HTTP）：未登录 401 `UNAUTHENTICATED`；昵称或图片非法 400 `VALIDATION`（图片仅接受 PNG/JPEG/WebP，按魔数识别，不接受 SVG）；图片超过 `AVATAR_MAX_BYTES`（默认 2MB）返回 413 `FILE_TOO_LARGE`。
 
 ## 7. 错误码
 

@@ -28,6 +28,10 @@ def encode_event(event: dict) -> str:
     return json.dumps(event, ensure_ascii=False, separators=(",", ":"))
 
 
+def _as_bytes(payload: str | bytes) -> bytes:
+    return payload.encode("utf-8") if isinstance(payload, str) else payload
+
+
 class Connection:
     """One browser socket with an ordered outbound queue and pre-snapshot buffer."""
 
@@ -36,14 +40,15 @@ class Connection:
         self.conn_id = conn_id
         self.user = user
         self.token = token
-        # Queue holds pre-serialized JSON text so each broadcast is encoded once
-        # per instance rather than once per connection. The cap is a safety
-        # valve for stalled consumers (see ``_mark_overflow``).
-        self.queue: asyncio.Queue[str | None] = asyncio.Queue(
+        # Queue holds pre-serialized UTF-8 JSON bytes so each broadcast is encoded
+        # once per instance (not once per connection), and the writer can hand the
+        # bytes straight to ``send_bytes`` without re-encoding per socket. The cap
+        # is a safety valve for stalled consumers (see ``_mark_overflow``).
+        self.queue: asyncio.Queue[bytes | None] = asyncio.Queue(
             maxsize=max(1, settings.ws_outbox_max)
         )
         self.ready = False
-        self.buffer: list[str] = []
+        self.buffer: list[bytes] = []
         self.overflowed = False
         self.last_seen = 0.0
 
@@ -57,30 +62,31 @@ class Connection:
             except asyncio.QueueFull:
                 self._mark_overflow()
             return
-        self.enqueue_raw(encode_event(event))
+        self.enqueue_raw(encode_event(event).encode("utf-8"))
 
-    def enqueue_raw(self, payload: str) -> None:
+    def enqueue_raw(self, payload: str | bytes) -> None:
         if self.overflowed:
             return
         try:
-            self.queue.put_nowait(payload)
+            self.queue.put_nowait(_as_bytes(payload))
         except asyncio.QueueFull:
             self._mark_overflow()
 
     def deliver(self, event: dict) -> None:
-        self.deliver_raw(encode_event(event))
+        self.deliver_raw(encode_event(event).encode("utf-8"))
 
-    def deliver_raw(self, payload: str) -> None:
+    def deliver_raw(self, payload: str | bytes) -> None:
         if self.overflowed:
             return
+        data = _as_bytes(payload)
         if self.ready:
-            self.enqueue_raw(payload)
+            self.enqueue_raw(data)
             return
         if len(self.buffer) >= max(1, settings.ws_outbox_max):
             self.buffer.clear()
             self._mark_overflow()
             return
-        self.buffer.append(payload)
+        self.buffer.append(data)
 
     def flush_buffered(self) -> None:
         self.ready = True
@@ -115,15 +121,55 @@ class Connection:
             pass
 
     async def writer(self) -> None:
+        """Send queued frames in order, coalescing whatever is already waiting.
+
+        A lone queued payload goes out as a single JSON object frame (unchanged
+        behaviour). When the queue has a backlog — i.e. the event loop is the
+        bottleneck — up to ``ws_batch_max`` payloads / ``ws_batch_max_bytes``
+        bytes are joined into one JSON array frame. No waiting is introduced:
+        we only drain items that are already in hand, so latency under light
+        load is unaffected while saturated sends drop by the batch factor.
+        """
+        batch_max = max(1, settings.ws_batch_max)
+        batch_max_bytes = max(1024, settings.ws_batch_max_bytes)
+        carry: bytes | None = None
         try:
             while True:
-                payload = await self.queue.get()
+                if carry is not None:
+                    payload, carry = carry, None
+                else:
+                    payload = await self.queue.get()
                 if self.overflowed:
                     await self._close_overloaded()
                     return
                 if payload is None:
                     return
-                await self.ws.send_text(payload)
+                batch = [payload]
+                total_bytes = len(payload)
+                stop = False
+                while len(batch) < batch_max:
+                    if self.overflowed:
+                        await self._close_overloaded()
+                        return
+                    try:
+                        nxt = self.queue.get_nowait()
+                    except asyncio.QueueEmpty:
+                        break
+                    if nxt is None:
+                        stop = True
+                        break
+                    if total_bytes + len(nxt) > batch_max_bytes:
+                        # Keep order: this payload leads the next frame.
+                        carry = nxt
+                        break
+                    batch.append(nxt)
+                    total_bytes += len(nxt)
+                if len(batch) == 1:
+                    await self.ws.send_bytes(batch[0])
+                else:
+                    await self.ws.send_bytes(b"[" + b",".join(batch) + b"]")
+                if stop:
+                    return
         except asyncio.CancelledError:
             raise
         except Exception:
@@ -187,11 +233,14 @@ class Hub:
         return len(self.conns)
 
     def broadcast(self, event: dict) -> None:
-        self.broadcast_raw(encode_event(event))
+        self.broadcast_raw(encode_event(event).encode("utf-8"))
 
-    def broadcast_raw(self, payload: str) -> None:
+    def broadcast_raw(self, payload: str | bytes) -> None:
+        # Encode once for the whole instance; each connection receives the same
+        # immutable bytes (UTF-8, no per-socket str.encode inside send_text).
+        data = _as_bytes(payload)
         for conn in list(self.conns.values()):
-            conn.deliver_raw(payload)
+            conn.deliver_raw(data)
 
     def apply_user_update(self, event: dict) -> None:
         """Refresh cached handshake users so later WS writes carry the new profile."""

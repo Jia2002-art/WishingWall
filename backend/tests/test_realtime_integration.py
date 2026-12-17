@@ -38,6 +38,7 @@ pytestmark = pytest.mark.skipif(
 class FakeWebSocket:
     def __init__(self) -> None:
         self.sent: list[dict] = []
+        self.frames: list[bytes] = []
         self.closed: int | None = None
 
     async def send_json(self, data: dict) -> None:
@@ -45,6 +46,14 @@ class FakeWebSocket:
 
     async def send_text(self, data: str) -> None:
         self.sent.append(json.loads(data))
+
+    async def send_bytes(self, data: bytes) -> None:
+        self.frames.append(data)
+        parsed = json.loads(data.decode("utf-8"))
+        if isinstance(parsed, list):
+            self.sent.extend(parsed)
+        else:
+            self.sent.append(parsed)
 
     async def close(self, code: int = 1000) -> None:
         self.closed = code

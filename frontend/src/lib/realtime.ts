@@ -58,9 +58,57 @@ export function presenceToUser(entry: PresenceEntry): User {
   }
 }
 
+/**
+ * Pin the viewer's own presence entry to the top of the online list. Guests
+ * (no selfId) or viewers not listed yet keep the server's connection order.
+ */
+export function pinSelfFirst(users: User[], selfId: number | null | undefined): User[] {
+  if (selfId == null) return users
+  const index = users.findIndex((u) => u.id === selfId)
+  if (index <= 0) return users
+  return [users[index], ...users.slice(0, index), ...users.slice(index + 1)]
+}
+
 export function wallSocketUrl(locationLike: Pick<Location, 'protocol' | 'host'> = window.location): string {
   const scheme = locationLike.protocol === 'https:' ? 'wss' : 'ws'
   return `${scheme}://${locationLike.host}/ws`
+}
+
+/**
+ * Decode one server frame into message objects. The server sends either a
+ * single JSON object or, when its outbound queue has a backlog, a JSON array
+ * of objects batched into one frame (order preserved). Unknown / non-object
+ * entries are dropped.
+ */
+export function parseServerFrames(raw: string): Array<Record<string, unknown>> {
+  let data: unknown
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return []
+  }
+  const items = Array.isArray(data) ? data : [data]
+  const messages: Array<Record<string, unknown>> = []
+  for (const item of items) {
+    if (item && typeof item === 'object' && !Array.isArray(item)) {
+      messages.push(item as Record<string, unknown>)
+    }
+  }
+  return messages
+}
+
+/** Server frames arrive as UTF-8 binary (ArrayBuffer); tolerate text too. */
+export function decodeServerFrame(data: unknown): string | null {
+  if (typeof data === 'string') return data
+  // Avoid `instanceof ArrayBuffer` alone: it fails across JS realms (iframes,
+  // some test environments). Tag + view checks work for both realms.
+  if (
+    Object.prototype.toString.call(data) === '[object ArrayBuffer]' ||
+    ArrayBuffer.isView(data)
+  ) {
+    return new TextDecoder().decode(data as ArrayBuffer)
+  }
+  return null
 }
 
 interface PendingRequest {
@@ -247,6 +295,9 @@ export class WallSocket {
       return
     }
     this.socket = socket
+    // The server sends UTF-8 JSON as binary frames (pre-encoded bytes straight
+    // from its outbound queue), so read them as ArrayBuffer + TextDecoder.
+    socket.binaryType = 'arraybuffer'
     this.lastMessageAt = Date.now()
 
     socket.onopen = () => {
@@ -259,35 +310,11 @@ export class WallSocket {
     socket.onmessage = (message: MessageEvent) => {
       if (this.socket !== socket) return
       this.lastMessageAt = Date.now()
-      let data: unknown
-      try {
-        data = JSON.parse(String(message.data))
-      } catch {
-        return
+      const raw = decodeServerFrame(message.data)
+      if (raw === null) return
+      for (const event of parseServerFrames(raw)) {
+        this.dispatch(event as unknown as WallEvent)
       }
-      if (!data || typeof data !== 'object') return
-      const event = data as WallEvent
-      if (event.type === 'ping') {
-        this.sendRaw({ type: 'pong' })
-        return
-      }
-      if (event.type === 'pong') return
-      if (event.type === 'op.ack' || event.type === 'op.error') {
-        const opId = typeof event.opId === 'string' ? event.opId : null
-        const pending = opId ? this.pending.get(opId) : undefined
-        if (!pending || !opId) return
-        this.pending.delete(opId)
-        window.clearTimeout(pending.timer)
-        if (event.type === 'op.ack') {
-          pending.resolve((event.result as WallEvent) ?? event)
-        } else {
-          const code = typeof event.code === 'string' ? event.code : 'ERROR'
-          const msg = typeof event.message === 'string' ? event.message : '操作失败，请稍后重试'
-          pending.reject(new RealtimeError(code, msg))
-        }
-        return
-      }
-      this.handlers.onEvent?.(event)
     }
     socket.onerror = () => {
       // onclose always follows; nothing to do here.
@@ -304,6 +331,31 @@ export class WallSocket {
       this.setStatus('offline')
       this.scheduleReconnect()
     }
+  }
+
+  /** Handle one message object decoded from a single or batched server frame. */
+  private dispatch(event: WallEvent): void {
+    if (event.type === 'ping') {
+      this.sendRaw({ type: 'pong' })
+      return
+    }
+    if (event.type === 'pong') return
+    if (event.type === 'op.ack' || event.type === 'op.error') {
+      const opId = typeof event.opId === 'string' ? event.opId : null
+      const pending = opId ? this.pending.get(opId) : undefined
+      if (!pending || !opId) return
+      this.pending.delete(opId)
+      window.clearTimeout(pending.timer)
+      if (event.type === 'op.ack') {
+        pending.resolve((event.result as WallEvent) ?? event)
+      } else {
+        const code = typeof event.code === 'string' ? event.code : 'ERROR'
+        const msg = typeof event.message === 'string' ? event.message : '操作失败，请稍后重试'
+        pending.reject(new RealtimeError(code, msg))
+      }
+      return
+    }
+    this.handlers.onEvent?.(event)
   }
 
   private scheduleReconnect(): void {
