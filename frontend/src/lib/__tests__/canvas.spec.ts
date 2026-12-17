@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
+  CARD_EDGE_MARGIN,
   CARD_WIDTH,
+  SIDEBAR_WIDTH,
   clampCardPosition,
   clientToLogical,
   estimateCardHeight,
@@ -72,8 +74,11 @@ describe('card geometry parity with backend', () => {
     expect(estimateLines('')).toBe(1)
   })
 
-  it('clamps card centers inside the logical canvas', () => {
-    expect(clampCardPosition(0, 0, 204)).toEqual({ x: CARD_WIDTH / 2, y: 102 })
+  it('clamps card centers inside the visible logical canvas (clear of the sidebar)', () => {
+    expect(clampCardPosition(0, 0, 204)).toEqual({
+      x: SIDEBAR_WIDTH + CARD_EDGE_MARGIN + CARD_WIDTH / 2,
+      y: 102,
+    })
     expect(clampCardPosition(5000, 5000, 204)).toEqual({ x: 1820 - 150, y: 1010 - 102 })
     expect(clampCardPosition(600.5, 400.25, 204)).toEqual({ x: 600.5, y: 400.25 })
   })

@@ -13,6 +13,12 @@ export const CARD_MAX_LINES = 10
 export const CARD_CHROME_HEIGHT = CARD_PADDING * 2 + CARD_FOOTER_HEIGHT + CARD_FOOTER_GAP
 export const CARD_UNITS_PER_LINE = CARD_TEXT_WIDTH / CARD_FONT_SIZE
 
+/** Fixed left sidebar inside the logical stage; cards must never sit underneath it. */
+export const SIDEBAR_WIDTH = 72
+/** Small breathing room so the rotated edge of a card also clears the sidebar. */
+export const CARD_EDGE_MARGIN = 12
+export const CARD_SAFE_LEFT = SIDEBAR_WIDTH + CARD_EDGE_MARGIN
+
 export interface Viewport {
   scale: number
   offsetX: number
@@ -70,12 +76,12 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100
 }
 
-/** Clamp the card center so the whole body stays inside the logical canvas. */
+/** Clamp the card center so the whole body stays inside the visible logical canvas. */
 export function clampCardPosition(x: number, y: number, cardHeight: number) {
   const halfW = CARD_WIDTH / 2
   const halfH = Math.min(Math.max(cardHeight, 0), CANVAS_HEIGHT) / 2
   return {
-    x: round2(Math.min(Math.max(x, halfW), CANVAS_WIDTH - halfW)),
+    x: round2(Math.min(Math.max(x, CARD_SAFE_LEFT + halfW), CANVAS_WIDTH - halfW)),
     y: round2(Math.min(Math.max(y, halfH), CANVAS_HEIGHT - halfH)),
   }
 }

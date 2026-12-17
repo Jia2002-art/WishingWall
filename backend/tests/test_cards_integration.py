@@ -101,7 +101,7 @@ async def test_card_create_update_move_like_permissions() -> None:
         assert card["author"]["id"] == user_a["id"]
         assert card["likeCount"] == 0 and card["likedByMe"] is False
         expected_x, expected_y = clamp_card_position(0, 0, estimate_card_height("测试"))
-        assert card["x"] == expected_x == 150.0 and card["y"] == expected_y
+        assert card["x"] == expected_x == 234.0 and card["y"] == expected_y
         assert card["y"] >= estimate_card_height("测试") / 2  # clamped inside canvas
         assert -4.0 <= card["rotation"] <= 4.0
         assert card["emotion"] == "neutral"

@@ -89,7 +89,8 @@ def test_estimate_height_caps_at_ten_lines() -> None:
 
 def test_clamp_card_position() -> None:
     x, y = card_rules.clamp_card_position(0, 0, 204.0)
-    assert (x, y) == (150.0, 102.0)
+    assert (x, y) == (card_rules.CARD_SAFE_LEFT + card_rules.CARD_WIDTH / 2, 102.0)
+    assert x == 234.0  # left edge stays clear of the 72px sidebar + 12px margin
     x, y = card_rules.clamp_card_position(5000, 5000, 204.0)
     assert (x, y) == (1670.0, 908.0)
     x, y = card_rules.clamp_card_position(600.5, 400.25, 204.0)

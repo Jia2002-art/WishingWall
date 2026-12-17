@@ -267,3 +267,9 @@ M5 验收通过后继续追加的一轮低风险加固（按提交拆分）：
 - `9263625` **备份恢复纳入上传头像**：`backup.sh` 追加 `wishingwall-uploads-<STAMP>.tar.gz` 并分别按 `BACKUP_KEEP` 轮转；`restore.sh` 按 SQL 归档同名时间戳配对恢复（缺失仅告警保留现状）；实测备份→删除→恢复往返成功（`restored uploads from ...`、`restore ok`、计数 8/10/31）。
 - 文档同步：README / SPEC / PROTOCOL / ARCHITECTURE / OPERATIONS / PLAN 与 `.workbuddy/memory` 记录新接口、`user.updated`、共享卷、`AVATAR_MAX_BYTES` 与测试基线（56 / 63）。
 - 回归：`sh scripts/verify.sh`、`reset_demo.sh` 后 `m5.mjs` 走查，数据恢复 8/10/31、上传目录清空、容器 1 api × 1 worker 全部 healthy。
+
+### 交付后修复（2026-12-17）：卡片不再被左侧在线栏遮挡
+
+- **现象**：卡片可被点击创建或拖动到画布最左缘（中心 x 最小 150、左边缘 0），而 72px 宽的在线成员栏以 `z-index:30` 浮在卡片层（`z-index:10`）之上，导致卡片左侧内容被侧栏盖住。
+- **修复**：前后端几何规则同步引入左侧安全区——`SIDEBAR_WIDTH=72`、`CARD_EDGE_MARGIN=12`（覆盖卡片 ±4° 旋转的最大约 11px 外扩），`clampCardPosition` / `clamp_card_position` 的最小中心 x 由 150 改为 `72+12+150=234`；更新对应单测与集成测试断言。新增数据迁移 `0002_sidebar_clamp`：把历史上 `x < 234` 的卡片一次性归一到 234，其余坐标不变。
+- **验证**：后端 `RUN_INTEGRATION=1 pytest -q` → 56 passed；前端 `npm test` → 63 passed + `npm run build` 通过；Chrome E2E 验证在最左可点区域新建卡片与把卡片拖到最左后，卡片左边缘均在侧栏右侧且无覆盖；`reset_demo.sh` 后演示数据 8/10/31。

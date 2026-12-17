@@ -16,6 +16,12 @@ CARD_MAX_LINES = 10
 CARD_CHROME_HEIGHT = CARD_PADDING * 2 + CARD_FOOTER_HEIGHT + CARD_FOOTER_GAP  # 94
 CARD_UNITS_PER_LINE = CARD_TEXT_WIDTH / CARD_FONT_SIZE  # 18
 
+# Fixed left sidebar inside the logical stage; cards must never sit underneath it.
+SIDEBAR_WIDTH = 72.0
+# Small breathing room so the rotated edge of a card also clears the sidebar.
+CARD_EDGE_MARGIN = 12.0
+CARD_SAFE_LEFT = SIDEBAR_WIDTH + CARD_EDGE_MARGIN  # 84
+
 
 def rotation_for(card_id: str) -> float:
     """Deterministic sticker tilt in [-4.0, 4.0] derived from the card id."""
@@ -45,10 +51,10 @@ def estimate_card_height(text: str) -> float:
 
 
 def clamp_card_position(x: float, y: float, card_height: float) -> tuple[float, float]:
-    """Clamp the card center so the whole body stays inside the logical canvas."""
+    """Clamp the card center so the whole body stays inside the visible logical canvas."""
     half_w = CARD_WIDTH / 2
     half_h = min(max(card_height, 0.0), CANVAS_HEIGHT) / 2
     return (
-        round(min(max(x, half_w), CANVAS_WIDTH - half_w), 2),
+        round(min(max(x, CARD_SAFE_LEFT + half_w), CANVAS_WIDTH - half_w), 2),
         round(min(max(y, half_h), CANVAS_HEIGHT - half_h), 2),
     )
