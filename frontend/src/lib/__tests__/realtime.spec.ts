@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   BACKOFF_STEPS,
+  HIDDEN_DISCONNECT_GRACE_MS,
   RealtimeError,
   checkSeq,
   isSessionExpiredError,
@@ -9,6 +10,7 @@ import {
   nextBackoffDelay,
   presenceToUser,
   wallSocketUrl,
+  watchHiddenGrace,
 } from '../realtime'
 
 describe('realtime backoff', () => {
@@ -98,5 +100,72 @@ describe('helpers', () => {
     expect(isSessionExpiredError(new RealtimeError('FORBIDDEN', '只能操作自己的评论'))).toBe(false)
     expect(isSessionExpiredError(new Error('UNAUTHENTICATED'))).toBe(false)
     expect(isSessionExpiredError(null)).toBe(false)
+  })
+})
+
+describe('hidden-tab grace', () => {
+  let hidden = false
+  const setHidden = (next: boolean): void => {
+    hidden = next
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  beforeEach(() => {
+    hidden = false
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    delete (document as { hidden?: boolean }).hidden
+  })
+
+  it('uses a 10 minute grace period', () => {
+    expect(HIDDEN_DISCONNECT_GRACE_MS).toBe(10 * 60 * 1000)
+  })
+
+  it('keeps the socket for brief tab switches and resumes without reconnecting', () => {
+    vi.useFakeTimers()
+    const pause = vi.fn()
+    const resume = vi.fn()
+    const dispose = watchHiddenGrace(pause, resume)
+    setHidden(true)
+    vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS - 1)
+    expect(pause).not.toHaveBeenCalled()
+    setHidden(false)
+    vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS)
+    expect(pause).not.toHaveBeenCalled()
+    expect(resume).not.toHaveBeenCalled()
+    dispose()
+  })
+
+  it('pauses after 10 minutes hidden and resumes exactly once on return', () => {
+    vi.useFakeTimers()
+    const pause = vi.fn()
+    const resume = vi.fn()
+    const dispose = watchHiddenGrace(pause, resume)
+    setHidden(true)
+    vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS)
+    expect(pause).toHaveBeenCalledTimes(1)
+    setHidden(true)
+    expect(pause).toHaveBeenCalledTimes(1)
+    setHidden(false)
+    expect(resume).toHaveBeenCalledTimes(1)
+    // Hide again to ensure the controller re-arms after a resume.
+    setHidden(true)
+    vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS)
+    expect(pause).toHaveBeenCalledTimes(2)
+    dispose()
+    setHidden(false)
+    expect(resume).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears a pending timer when disposed', () => {
+    vi.useFakeTimers()
+    const pause = vi.fn()
+    const dispose = watchHiddenGrace(pause, vi.fn())
+    setHidden(true)
+    dispose()
+    vi.advanceTimersByTime(HIDDEN_DISCONNECT_GRACE_MS)
+    expect(pause).not.toHaveBeenCalled()
   })
 })

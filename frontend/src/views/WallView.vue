@@ -26,7 +26,7 @@ import {
   organizeLayout,
 } from '../lib/emotion'
 import { useAuthStore } from '../stores/auth'
-import { isSessionExpiredError, presenceToUser } from '../lib/realtime'
+import { isSessionExpiredError, presenceToUser, watchHiddenGrace } from '../lib/realtime'
 import { useToastStore } from '../stores/toast'
 import { useWallStore } from '../stores/wall'
 import type { Card, ToolName, User } from '../types'
@@ -126,6 +126,10 @@ interface DragState {
 }
 let dragState: DragState | null = null
 
+// True while the socket was released because the tab stayed hidden past the
+// grace period; the visibility handler resumes it (with a fresh snapshot).
+let pausedForHidden = false
+
 // The realtime stream is authenticated by the session cookie, so every identity
 // change (initial restore / login / register / logout) reopens it to get a fresh
 // snapshot (likedCardIds, presence) for the new viewer.
@@ -133,6 +137,8 @@ watch(
   () => [auth.ready, auth.user?.id] as const,
   ([ready]) => {
     if (!ready) return
+    // A hidden-paused tab resumes with whatever identity is current on return.
+    if (pausedForHidden) return
     wall.reconnect()
   },
   { immediate: true },
@@ -464,12 +470,24 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+let stopHiddenGrace: (() => void) | null = null
+
 onMounted(() => {
   window.addEventListener('resize', onResize)
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('pointermove', onRootPointerMove)
   window.addEventListener('pointerup', onRootPointerUp)
   window.addEventListener('pointercancel', onRootPointerUp)
+  stopHiddenGrace = watchHiddenGrace(
+    () => {
+      pausedForHidden = true
+      wall.disconnect()
+    },
+    () => {
+      pausedForHidden = false
+      wall.reconnect()
+    },
+  )
   void auth.restore()
 })
 
@@ -479,6 +497,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', onRootPointerMove)
   window.removeEventListener('pointerup', onRootPointerUp)
   window.removeEventListener('pointercancel', onRootPointerUp)
+  stopHiddenGrace?.()
+  stopHiddenGrace = null
   wall.disconnect()
 })
 </script>

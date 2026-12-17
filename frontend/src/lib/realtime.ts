@@ -77,6 +77,52 @@ export interface WallSocketHandlers {
 const MONITOR_INTERVAL = 5000
 const DEAD_AFTER_MS = 45000
 
+/** Hidden tabs keep the socket for this long before releasing it (10 min). */
+export const HIDDEN_DISCONNECT_GRACE_MS = 10 * 60 * 1000
+
+/**
+ * Release the wall stream once the tab has been hidden for the grace period and
+ * reopen it as soon as the tab is visible again. Brief tab switches stay
+ * connected (no reconnect churn); long background stays give the slot back.
+ * Returns a dispose function.
+ */
+export function watchHiddenGrace(
+  onPause: () => void,
+  onResume: () => void,
+  graceMs: number = HIDDEN_DISCONNECT_GRACE_MS,
+): () => void {
+  let timer: number | null = null
+  let paused = false
+
+  const sync = (): void => {
+    if (document.hidden) {
+      if (paused || timer !== null) return
+      timer = window.setTimeout(() => {
+        timer = null
+        if (!document.hidden) return
+        paused = true
+        onPause()
+      }, graceMs)
+      return
+    }
+    if (timer !== null) {
+      window.clearTimeout(timer)
+      timer = null
+    }
+    if (paused) {
+      paused = false
+      onResume()
+    }
+  }
+
+  document.addEventListener('visibilitychange', sync)
+  return () => {
+    document.removeEventListener('visibilitychange', sync)
+    if (timer !== null) window.clearTimeout(timer)
+    timer = null
+  }
+}
+
 export class WallSocket {
   private readonly url: string
   private readonly handlers: WallSocketHandlers
