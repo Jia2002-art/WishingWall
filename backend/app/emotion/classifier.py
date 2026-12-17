@@ -6,11 +6,15 @@ five rules:
 
 1. weighted sentiment words from ``lexicon.py`` (longest match wins);
 2. negation window: an odd number of negations in the 3 characters before a
-   sentiment word flips its polarity and dampens the weight;
+   sentiment word flips its polarity and dampens the weight (the window never
+   reaches back past the previous sentiment word);
 3. degree adverbs in the same window scale the weight (the nearest one wins);
 4. exclamation marks / tildes slightly amplify the magnitude of the total;
 5. contrast clauses ("但", "不过", "却", ...): the clause after the marker has
    more weight than the clauses before it.
+
+Polarity characters inside ``lexicon.NEUTRAL_COMPOUNDS`` ("负责人", "说好的")
+are masked before scoring so they never count as sentiment words.
 
 The public surface is the ``EmotionClassifier`` protocol plus ``classify_text``;
 replacing the rules with an ML model / LLM later only requires implementing the
@@ -45,6 +49,9 @@ _DEGREES_LONGEST_FIRST = tuple(
 # Strings that contain "不/没/别" but are not negations; masked before counting
 # so "特别" does not count "别" and "不少" does not flip the following word.
 _NON_NEGATING_COMPOUNDS = ("不少", "不错", "不断", "不过", "不仅", "不只", "不但", "不论", "不管")
+_NEUTRAL_COMPOUNDS_LONGEST_FIRST = tuple(
+    sorted(lexicon.NEUTRAL_COMPOUNDS, key=len, reverse=True)
+)
 _CONTRAST_RE = re.compile(
     "(?<!不)(?<!非)(" + "|".join(sorted(lexicon.CONTRAST_MARKERS, key=len, reverse=True)) + ")"
 )
@@ -104,6 +111,7 @@ def _score_clause(clause: str) -> float:
     score = 0.0
     index = 0
     length = len(clause)
+    last_match_end = 0
     while index < length:
         matched: tuple[float, int] | None = None
         max_len = min(_MAX_WORD_LEN, length - index)
@@ -116,13 +124,26 @@ def _score_clause(clause: str) -> float:
             index += 1
             continue
         weight, size = matched
-        prefix = clause[max(0, index - 3) : index]
+        # The modifier window never reaches back past the previous sentiment
+        # word, so a negation already consumed by it ("不难解决") cannot flip
+        # the next word twice.
+        prefix = clause[max(last_match_end, index - 3) : index]
         value = weight * _degree_factor(prefix)
         if _count_negations(prefix) % 2 == 1:
             value *= -lexicon.NEGATION_DAMPEN
         score += value
         index += size
+        last_match_end = index
     return score
+
+
+def _mask_neutral_compounds(text: str) -> str:
+    """Mask polarity characters inside neutral compounds ("负责人", "说好的")."""
+    cleaned = text
+    for token in _NEUTRAL_COMPOUNDS_LONGEST_FIRST:
+        if token in cleaned:
+            cleaned = cleaned.replace(token, "\u25a1" * len(token))
+    return cleaned
 
 
 def _split_clauses(text: str) -> list[str]:
@@ -145,6 +166,7 @@ class RuleBasedEmotionClassifier:
         # NFKC folds full-width punctuation and compatibility forms; whitespace
         # never carries sentiment.
         normalized = unicodedata.normalize("NFKC", text or "")
+        normalized = _mask_neutral_compounds(normalized)
         clauses = _split_clauses(normalized)
         if not clauses:
             return EmotionResult("neutral", 0.0)

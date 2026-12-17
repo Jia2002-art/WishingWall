@@ -1,6 +1,6 @@
 {
-  "description": "AC-21 emotion sample set: >=20 labeled short comments covering positive/negative/neutral, negation, contrast ('但/不过') and pure emoji/symbols.",
-  "version": 1,
+  "description": "AC-21 emotion sample set: labeled short comments covering positive/negative/neutral, negation, contrast, neutral compounds, slang and pure emoji/symbols (v2 adds reviewed lexicon additions and masking cases).",
+  "version": 2,
   "samples": [
     {
       "text": "这次的新功能非常棒，用起来特别顺畅！",
@@ -362,6 +362,346 @@
       "tags": [
         "neutral",
         "punctuation"
+      ]
+    },
+    {
+      "text": "公司的人性化政策很贴心，大家干劲十足",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "新同事很热情，入职引导安排得很周到",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "保洁阿姨打扫得很干净，办公区整洁多了",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这次培训安排得很用心，大家听得很尽兴",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "领导回复很及时，问题很快解决了",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "审批流程清晰明了，办事省心多了",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "终于不用再排队报销了，爽！",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个功能设计得很顺手，用起来很省心",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "下午茶选品很赞，同事们都喜欢吃",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "slang"
+      ]
+    },
+    {
+      "text": "新系统升级很稳定，没有出现故障",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "加薪方案让大家很有信心",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个方案很靠谱，落地效果也不错",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个问题不难解决",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "negation"
+      ]
+    },
+    {
+      "text": "会议室预约系统经常卡死，点了半天没反应",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "系统频繁闪退，写的东西经常丢失",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个需求改来改去，最后又回到第一版，纯属折腾",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "部门之间互相推诿，一个问题踢了一个星期的皮球",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "培训内容都是套话，听着真的很无聊",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "审批流程层层加码，一个简单的报销要等两个星期",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个政策一刀切，完全不考虑一线员工的实际情况",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "卫生间又脏又臭，物业的卫生标准太差了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "反馈了很多次都没人真正处理，感觉完全被无视",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "新来的领导很傲慢，听不进不同意见",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "说好的福利又缩水了，大家怨声载道",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "compound",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "服务不太热情，问题也一直没解决",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "negation",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "这个方案不靠谱，完全不专业",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "早高峰地铁太挤了，挤得人很难受",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "又踩雷了，食堂新窗口难吃还贵",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "slang"
+      ]
+    },
+    {
+      "text": "真下头，开会两小时啥结论都没有",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "slang"
+      ]
+    },
+    {
+      "text": "无语了，系统又崩了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "slang"
+      ]
+    },
+    {
+      "text": "加班到凌晨还有人说风凉话，真的破防了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "slang"
+      ]
+    },
+    {
+      "text": "请各部门负责人于下周一下午提交本季度总结",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "compound"
+      ]
+    },
+    {
+      "text": "这份文件已经请负责人确认过了",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "compound"
+      ]
+    },
+    {
+      "text": "好像下周三要开会，具体时间等通知",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "compound"
+      ]
+    },
+    {
+      "text": "会议室正好在五楼，电梯口右转",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "compound"
+      ]
+    },
+    {
+      "text": "好多同事都报名了周末的羽毛球活动",
+      "label": "neutral",
+      "tags": [
+        "neutral",
+        "compound"
+      ]
+    },
+    {
+      "text": "今天下班前记得提交周报",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "新的考勤规则从下个月开始执行",
+      "label": "neutral",
+      "tags": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "界面做得不错，但用起来实在太卡了",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "contrast",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "虽然涨了点工资，但还是觉得不值",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "contrast",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "环境很干净，但空调太冷，坐着不舒服",
+      "label": "negative",
+      "tags": [
+        "negative",
+        "contrast",
+        "lexicon"
+      ]
+    },
+    {
+      "text": "虽然食堂味道一般，但阿姨服务态度很热情",
+      "label": "positive",
+      "tags": [
+        "positive",
+        "contrast",
+        "lexicon"
       ]
     }
   ]

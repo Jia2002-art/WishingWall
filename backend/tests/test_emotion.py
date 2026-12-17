@@ -81,6 +81,29 @@ def test_negation_flips_and_dampens() -> None:
     assert classify_text("并不难用").label == "positive"
 
 
+def test_neutral_compounds_are_masked() -> None:
+    # "负责人" is a role, not a positive "负责" evaluation.
+    assert classify_text("请各部门负责人于下周一下午提交本季度总结") == EmotionResult(
+        "neutral", 0.0
+    )
+    assert classify_text("这份文件已经请负责人确认过了") == EmotionResult("neutral", 0.0)
+    # "说好的" must not count as "好"; the dropout in "缩水" decides.
+    assert classify_text("说好的福利又缩水了，大家怨声载道").label == "negative"
+    # Other "好" compounds that carry no sentiment.
+    assert classify_text("会议室正好在五楼，电梯口右转").label == "neutral"
+    assert classify_text("好像下周三要开会，具体时间等通知").label == "neutral"
+
+
+def test_longest_match_and_negation_boundary() -> None:
+    # "热情" must win over the negative substring "热".
+    warm = classify_text("服务态度很热情")
+    assert warm.label == "positive" and warm.score > 0
+    # Negation consumed by "难" must not flip the following "解决" again.
+    assert classify_text("这个问题不难解决").label == "positive"
+    # Explicit "不X" lexicon entries and contrast still work together.
+    assert classify_text("界面做得不错，但用起来实在太卡了").label == "negative"
+
+
 def test_degree_adverbs_scale_score() -> None:
     base = classify_text("满意").score
     strong = classify_text("非常满意").score

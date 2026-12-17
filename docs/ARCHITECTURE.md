@@ -150,7 +150,7 @@ WS frame card.create/update/move/like(opId, payload)
 
 ### 4.5 情绪引擎与拓展视图
 
-- `emotion/classifier.py`：`RuleBasedEmotionClassifier` 实现 `EmotionClassifier` Protocol；词典独立在 `lexicon.py`。最长匹配词典 → 否定窗口（前 3 字，奇数翻转并 ×0.7、屏蔽「特别/不错/不但」等复合词）→ 紧邻程度副词（「有点/稍微」降权）→ 感叹号/波浪号放大绝对值 → 转折分句权重（前 0.8/末 1.2，「不但」不切分）→ 阈值（默认 0.5，可 `EMOTION_THRESHOLD` 覆盖）；无情感词/纯表情/纯符号 → `neutral, 0`。创建/编辑时入库 `emotion` 与 `emotion_score`。
+- `emotion/classifier.py`：`RuleBasedEmotionClassifier` 实现 `EmotionClassifier` Protocol；词典独立在 `lexicon.py`（当前正面 149、负面 185，2026-12-17 对照 HowNet / 大连理工情感词表筛选补齐）。先屏蔽无情感复合词（`NEUTRAL_COMPOUNDS`：负责人 / 说好的 / 好像 / 好多 / 只好 / 正好 / 刚好 / 好不容易 等 11 项）→ 按转折词分句 → 最长匹配词典 → 否定窗口（前 3 字，奇数翻转并 ×0.7、偶数抵消；屏蔽「特别/不错/不但」等复合词；窗口不跨越前一个已匹配情感词，避免「不难解决」双重计数）→ 紧邻程度副词（「有点/稍微」降权）→ 感叹号/波浪号放大绝对值 → 转折分句权重（前 0.8/末 1.2，「不但」不切分）→ 阈值（默认 0.5，可 `EMOTION_THRESHOLD` 覆盖）；无情感词/纯表情/纯符号 → `neutral, 0`。创建/编辑时入库 `emotion` 与 `emotion_score`。
 - 卡片底色三色 token：正面 `#E1FCE4` / 中性 `#F2F3F7` / 负面 `#FFE9EE`，编辑翻转时 240ms 过渡。
 - 占比条：前端由当前卡片集合计算，`computeEmotionShares` 用最大余数法保证三段之和恒为 100；段宽 <68px 省略段内文字保留 tooltip；空数据灰条「暂无反馈」。
 - 智能整理：`organizeLayout` 纯函数把卡片按情绪排三列（列中心 578/910/1242、列宽 300、间距 32、列内按原始 y 升序、间距 24、旋转 0）；只是派生视图，不写库、不产生 WS 写帧；列超画布高度时滚轮平移并自动定位新增/编辑卡。
@@ -184,7 +184,7 @@ WS frame card.create/update/move/like(opId, payload)
 
 ## 7. 测试与可观测性
 
-- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 56 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压/Hub 用户缓存刷新）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、资料接口集成（昵称/头像生命周期、presence 刷新、类型与体积校验）、情绪引擎 49 条样例集与种子一致性。
+- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 58 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压/Hub 用户缓存刷新）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、资料接口集成（昵称/头像生命周期、presence 刷新、类型与体积校验）、情绪引擎 91 条样例集、无情感复合词屏蔽、最长匹配与否定边界及种子一致性。
 - 前端测试（Vitest + jsdom，当前 63 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色、卡片键盘操作与无障碍标签、资料弹窗与 store 资料同步。
 - 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；CI `.github/workflows/ci.yml` 在 push/PR 时执行等价检查；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
 - 浏览器走查：用本机 Chrome headless + CDP 驱动完整用户路径（临时脚本不入库），覆盖 AC-06~24 与真实双实例/断网场景。
