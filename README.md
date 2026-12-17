@@ -5,6 +5,17 @@
 > 当前进度：**最终交付（2026-12-17）**，M1~M5 全部完成：基础设施、静态墙与交互、实时同步与多实例、情绪引擎/着色/占比条/智能整理、视觉与错误/空态打磨、备份恢复脚本、出站合帧优化、压测实测与文档；另提供一键部署与部署后冒烟脚本。
 > 文档索引：[部署手册](docs/DEPLOY.md) · [需求与验收 AC-01~32](docs/SPEC.md) · [执行计划与完成记录](docs/PLAN.md) · [架构说明](docs/ARCHITECTURE.md) · [实时协议](docs/PROTOCOL.md) · [运维与容量手册（含压测实测）](docs/OPERATIONS.md)。
 
+## 源码交付包
+
+`release/wishingwall-0.1.0-20261217.zip` 是本项目的源码交付包，解开即得 `wishingwall/` 目录（内容与仓库 HEAD 的 git 跟踪文件逐字节一致，已做 CRC 校验）：
+
+```bash
+unzip wishingwall-0.1.0-20261217.zip    # 解压出 wishingwall/
+cd wishingwall && sh scripts/deploy.sh  # 一键部署，见下
+```
+
+不含 `.git`、本地 `.env`、构建产物、临时评估目录与设计稿原件（Figma/PDF）；需要重新打包时运行 `python scripts/package.py`（按 git 跟踪文件生成并自动校验）。
+
 ## 一键部署
 
 前置：Docker Desktop / Docker Engine 24+（Docker Compose v2），无需安装 Python、Node.js、MySQL、Redis。完整部署说明与生产建议见 [`docs/DEPLOY.md`](docs/DEPLOY.md)。
@@ -177,7 +188,7 @@ npm test           # Vitest（jsdom）73 passed：坐标换算、配色、净化
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **69 passed**；前端 `npm test` → **73 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
+当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **72 passed**；前端 `npm test` → **73 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 
@@ -185,7 +196,7 @@ npm run build      # vue-tsc 类型检查 + 生产构建
 backend/            FastAPI 应用、Alembic 迁移、测试
 frontend/           Vue 3 + TypeScript + Vite
 deploy/             nginx 配置、api 容器入口脚本
-scripts/            deploy.sh（一键部署）、smoke.sh（部署后冒烟）、reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）、emotion/（模型重训/导出脚本与训练、评测数据）
+scripts/            deploy.sh（一键部署）、smoke.sh（部署后冒烟）、reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）、package.py（源码交付打包）、emotion/（模型重训/导出脚本与训练、评测数据）
 docs/               DEPLOY.md（部署手册）、SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
 backend/app/emotion/    线性模型（linear.py + data/emotion_linear_v5.bin.gz，默认；v4 保留回退）、词典规则回退（classifier.py + lexicon.py）、EmotionClassifier 协议
 ```
