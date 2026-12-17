@@ -55,9 +55,9 @@ sh scripts/reset_demo.sh
 ## 运维：备份、恢复与压测
 
 ```bash
-# 逻辑备份（mysqldump --single-transaction + gzip，默认保留 ./backups 最新 7 份）
+# 逻辑备份（mysqldump --single-transaction + gzip + 上传头像归档 tar.gz，默认各保留 ./backups 最新 7 份）
 sh scripts/backup.sh
-# 从最新归档恢复（重建库 -> 导入 -> 清 Redis 易失状态 -> 重启 api -> 等 /api/health 恢复）
+# 从最新归档恢复（重建库 -> 导入 -> 恢复上传头像 -> 清 Redis 易失状态 -> 重启 api -> 等 /api/health 恢复）
 sh scripts/restore.sh
 # 压测（需系统 Python 3.11+ 与 websockets==13.1；1,000 连接 / 100 写/秒×5 分钟 / 300 写/秒×10 秒）
 python -m pip install "websockets==13.1"
@@ -70,7 +70,7 @@ python scripts/bench_snapshot.py --cards 5000 --rounds 20 --json-out snapshot-re
 sh scripts/verify.sh
 ```
 
-备份/恢复已实测「备份 → 清空 → 恢复」前后行数与内容校验一致；压测实跑数据、各容器 CPU/RSS、未达标项与瓶颈分析见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)；5,000 卡快照实测游客 P95 285ms / 登录 304ms（目标 <1s，见 OPERATIONS §5.9）。压测会写入大量临时账号与卡片，跑完请执行 `sh scripts/reset_demo.sh`。
+备份/恢复已实测「备份 → 清空 → 恢复」前后行数与内容校验一致（含上传头像归档配对恢复）；压测实跑数据、各容器 CPU/RSS、未达标项与瓶颈分析见 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)；5,000 卡快照实测游客 P95 285ms / 登录 304ms（目标 <1s，见 OPERATIONS §5.9）。压测会写入大量临时账号与卡片，跑完请执行 `sh scripts/reset_demo.sh`。
 
 ## 服务与端口
 
@@ -81,15 +81,18 @@ sh scripts/verify.sh
 | mysql | MySQL 8.0，数据卷 `mysql_data` | 仅内网 |
 | redis | Redis 7，AOF 持久化，数据卷 `redis_data` | 仅内网 |
 
-## 已实现接口（M1–M3；M4 复用同一接口）
+## 已实现接口（M1–M5 + 个人资料）
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/health` | 检查 MySQL / Redis 连通性，返回实例主机名与延迟；异常返回 503 |
-| POST | `/api/auth/register` | 注册（账号 3–20 位字母/数字/下划线/中文，密码 6–30 位），成功后自动登录 |
+| POST | `/api/auth/register` | 注册（账号 3–20 位字母/数字/下划线/中文，密码 6–30 位，昵称 1–20 字选填、默认同账号），成功后自动登录 |
 | POST | `/api/auth/login` | 登录（`remember: true` 时 Cookie 30 天有效，否则浏览器会话级）；错误统一提示「账号密码错误！」 |
 | POST | `/api/auth/logout` | 登出，服务端会话立即失效 |
 | GET | `/api/auth/me` | 当前登录用户；未登录返回 401 |
+| PATCH | `/api/auth/profile` | 修改昵称（登录；1–20 字，首尾空白去除；返回 `{user}`；广播 `user.updated`） |
+| POST | `/api/auth/avatar` | 上传头像（登录；multipart `file`；仅 PNG/JPEG/WebP、按魔数识别、默认上限 2MB，可用 `AVATAR_MAX_BYTES` 调整；413 `FILE_TOO_LARGE` / 400 `VALIDATION`；返回 `{user}`；广播 `user.updated`） |
+| DELETE | `/api/auth/avatar` | 重置为默认字母头像（登录；删除旧上传文件；返回 `{user}`；广播 `user.updated`） |
 | GET | `/api/cards` | 卡片快照 `{cards,total,updatedAt,likedCardIds}`（匿名可读） |
 | GET | `/api/cards/{id}` | 单张卡片（匿名可读） |
 | POST | `/api/cards` | 发表卡片（登录；内容白名单净化、1–500 字、坐标钳制、情绪引擎计算 label/score；201） |
@@ -103,6 +106,7 @@ sh scripts/verify.sh
 
 - 前端通过同源 WebSocket `/ws` 连接（游客只读、登录后进入在线名单）；所有写操作（发表/编辑/拖动/点赞）都走 WS 的 `card.create/update/move/like`，带 `opId` 幂等键。
 - 写路径：实例校验会话/权限/限流/opId → MySQL 事务提交 → `INCR wall:seq` → `PUBLISH wall:events`；**所有实例（含发起实例）** 的订阅端收到后扇出给各自本地连接，另向发起连接回 `op.ack` / `op.error`。
+- 修改昵称/头像后广播 `user.updated`：各端把缓存卡片作者、在线名单与当前登录用户同步为新资料；同时该用户所有 `presence:conn:*` 与各实例 WS 连接缓存的用户信息一并刷新，后续写入回包不会带旧资料。
 - 连接建立后首帧为 `sync.snapshot`（含 `epoch/seq/cards/likedCardIds/online/meta`）；客户端检测 seq 跳号或 epoch 变化会 `sync.request` 拉快照对齐；断线按 `0.5→1→2→4→5s` 指数退避重连并整表替换。
 - 在线状态在 Redis `presence:conn:{connId}`（TTL 30s，10s 续期，断开即删，5s 兜底对账）；同一用户多标签按人去重；>8 人折叠 `+N`。
 - 心跳：服务端 15s ping、60s 无 pong 断开；浏览器离线时右上角显示「连接已断开，正在重连…」，恢复后自动补齐离线期间的操作。
@@ -141,6 +145,7 @@ sh scripts/verify.sh
 - 多人在线：左侧在线栏实时显示当前在线成员（同一账号多标签只算一人）；任一端发表、编辑、拖动、点赞，其他浏览器无需刷新即时同步；右上角时间随每次成功写入更新（本端保存显示「已保存」，远端写入显示「已更新」）。
 - 会话过期处理：写操作（发表/编辑/拖动/点赞）若遇到会话已失效（他处登出、会话被清理等），乐观更新自动回滚，toast 提示「登录已失效，请重新登录」并弹出登录框；若此时正在发表弹窗中，登录层盖在弹窗之上、草稿内容保留，重新登录后可直接再次提交。
 - 智能整理：点工具栏右侧「智能整理」进入三列情绪视图，再点「恢复布局」还原原始坐标与旋转；选中任意卡片可看到右上角情绪小标签。
+- 个人资料：注册时可填昵称（选填，默认同账号）；登录后点左下角头像打开账户菜单 →「编辑资料」，可改昵称（1–20 字）、上传头像（PNG/JPG/WebP，≤2MB，本地即时预览）或恢复默认字母头像。保存后自己的卡片、在线栏与其他在线浏览器中的显示实时更新，刷新后保持；头像文件持久化在 `avatar_uploads` 卷并随备份/恢复一并处理。
 
 ## 开发与测试
 
@@ -161,11 +166,11 @@ docker compose exec -e RUN_INTEGRATION=1 api pytest -q
 cd frontend
 npm install
 npm run dev        # http://localhost:5173，/api 与 /ws 代理到 localhost:8000
-npm test           # Vitest（jsdom）58 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/toast 组件
+npm test           # Vitest（jsdom）63 passed：坐标换算、配色、净化、实时退避/seq 判定/会话过期判定、情绪占比/智能整理算法、占比条/卡片/工具栏/侧栏/资料弹窗/toast 组件与 wall store 资料同步
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-16）：后端 `RUN_INTEGRATION=1 pytest -q` → **53 passed**；前端 `npm test` → **58 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
+当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **56 passed**；前端 `npm test` → **63 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 

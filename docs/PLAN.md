@@ -250,3 +250,20 @@ M5 验收通过后继续追加的一轮低风险加固（按提交拆分）：
 - `5e90140` **CI**：新增 `.github/workflows/ci.yml`——后端 job 启动 compose 的 mysql/redis/api 并等待 `/api/health` 后在容器内跑 `RUN_INTEGRATION=1 pytest`，前端 job 用 Node 22 `npm ci` + `npm test` + `npm run build`，与 `scripts/verify.sh` 等价。
 - 排查记录：曾为 `likes.user_id` 添加显式索引迁移，验证时发现 InnoDB 外键 `likes_ibfk_2` 已自动创建 `user_id` 索引（`EXPLAIN` 命中 `Using index`），为避免冗余索引已回滚迁移并恢复 `0001_initial` 单迁移基线。
 - 回归：`sh scripts/verify.sh` → 后端 **53 passed**、前端 **58 passed** + 构建通过；Chrome 走查（`m5.mjs` 与卡片键盘检查）全部通过、无 console 错误；演示数据 8 用户 / 10 卡 / 31 赞，容器默认 1 api × 1 worker，全部 healthy。
+
+### 交付后增量加固（三，2026-12-17）：头像上传与昵称
+
+- `af1adb8` **后端资料能力**：
+  - 新增 `services/avatar_service.py`：种子头像（`static/avatars/<hash>.png`，`avatar_value` 无扩展名）与用户上传（`static/uploads/avatars/<uuid>.<ext>`，`avatar_value` 含 `.`）统一经 `avatar_url()` 生成 URL；`sniff_image_extension` 按魔数识别 PNG/JPEG/WebP（拒绝 SVG）；原子写入；`delete_uploaded_avatar` 仅删上传目录内文件；`clear_uploaded_avatars` 供重置演示数据清理。
+  - 新增接口：`PATCH /api/auth/profile {nickname}`（trim 后 1–20 字）、`POST /api/auth/avatar`（multipart `file`，读取 `AVATAR_MAX_BYTES+1`，默认 2MB，超限 413 `FILE_TOO_LARGE`，非法 400 `VALIDATION`）、`DELETE /api/auth/avatar`（重置为字母头像 `str(user.id % 6)`）；均需登录并返回 `{user}`，仅在实际变更时广播。新增依赖 `python-multipart==0.0.20`、配置 `AVATAR_MAX_BYTES`。
+  - 实时传播：新事件 `user.updated {userId, nickname, avatar, seq, epoch, actorId}`；`realtime.refresh_user_presence` 重写该用户所有 `presence:conn:*` 的昵称/头像（保留 TTL）并触发 `wall:presence`；`Hub.apply_user_update` 在订阅循环刷新本实例连接缓存的用户信息（新增单测验证后续 `card.create` ack 的 author 为新昵称）。
+  - 存储与网关：compose 增加命名卷 `avatar_uploads:/app/app/static/uploads`；Nginx `client_max_body_size 3m`、CSP `img-src` 增加 `blob:` 以支持前端本地预览；`.gitignore`/`.dockerignore` 忽略 `backend/app/static/uploads/`；`seed --reset` 清理上传目录。
+  - 测试：`test_profile_nickname_and_avatar_lifecycle`（未登录 401、昵称 trim/校验、presence 刷新且保留 TTL、SVG/伪 PNG 拒绝、上传可访问、替换后旧文件 404、重置与旧文件删除）与 `test_avatar_upload_size_limit`（monkeypatch 64B → 413）；`test_ws_unit` 增 Hub 用户缓存刷新用例；后端 **56 passed**。
+- `631f8d0` **前端资料交互**：
+  - `api/http.ts` 支持 `DELETE` 与 `FormData`；`api/auth.ts`、`stores/auth.ts` 增注册昵称与 `updateProfile/uploadAvatar/resetAvatar`；注册弹窗新增选填昵称（默认同账号）。
+  - 新增 `ProfileModal.vue`：改昵称（1–20 字）、选图（类型/大小前置校验、blob 预览、卸载释放）、恢复默认头像、保存（先传头像再改昵称）、401 回落登录；`SidebarNav` 账户菜单新增「编辑资料」；`WallView` 接入弹窗管理、Esc/快捷键拦截与过期回落。
+  - 同步：`stores/wall.ts` 新增 `applyUserProfile` 并处理 `user.updated`（更新缓存卡片 author、在线名单与 `auth.user`）；新增 `ProfileModal.spec.ts` 3 项与 `wall.spec.ts` 资料同步用例，`SidebarNav.spec.ts` 增菜单项用例；前端 **63 passed** + `npm run build` 通过。
+  - 浏览器 E2E（`.tmp_e2e/profile.mjs`，不提交）：两个 Chrome 页面验证上传/预览/保存后游客页实时看到新昵称与头像、重载持久、重置后旧文件 404、注册带昵称；`ws_profile_probe.py` 验证 WS 缓存用户刷新后回包作者为新昵称；全程无 console 错误。
+- `9263625` **备份恢复纳入上传头像**：`backup.sh` 追加 `wishingwall-uploads-<STAMP>.tar.gz` 并分别按 `BACKUP_KEEP` 轮转；`restore.sh` 按 SQL 归档同名时间戳配对恢复（缺失仅告警保留现状）；实测备份→删除→恢复往返成功（`restored uploads from ...`、`restore ok`、计数 8/10/31）。
+- 文档同步：README / SPEC / PROTOCOL / ARCHITECTURE / OPERATIONS / PLAN 与 `.workbuddy/memory` 记录新接口、`user.updated`、共享卷、`AVATAR_MAX_BYTES` 与测试基线（56 / 63）。
+- 回归：`sh scripts/verify.sh`、`reset_demo.sh` 后 `m5.mjs` 走查，数据恢复 8/10/31、上传目录清空、容器 1 api × 1 worker 全部 healthy。

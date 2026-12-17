@@ -11,7 +11,7 @@
 | 服务 | 镜像/版本 | 宿主端口 | 数据卷 | 说明 |
 |---|---|---|---|---|
 | nginx | `frontend/Dockerfile`（多阶段构建 Vue 产物） | `${WEB_PORT:-8088}` → 80 | — | 静态资源 + `/api`、`/ws` 反代；`resolver 127.0.0.11` 使 `--scale api` 生效；健康检查 `GET /healthz` |
-| api | `backend/Dockerfile`（FastAPI + uvicorn） | 不暴露 | — | 入口脚本：等 MySQL → Alembic → 幂等 seed → uvicorn；健康检查 `/api/health` |
+| api | `backend/Dockerfile`（FastAPI + uvicorn） | 不暴露 | `avatar_uploads`（挂到 `/app/app/static/uploads`） | 入口脚本：等 MySQL → Alembic → 幂等 seed → uvicorn；健康检查 `/api/health`；上传头像持久化在命名卷中，多副本共享 |
 | mysql | `mysql:8.0` | 不暴露 | `mysql_data` | utf8mb4；`--max-connections=500`（为多 worker 的连接池留余量） |
 | redis | `redis:7-alpine` | 不暴露 | `redis_data` | 会话、presence、seq/epoch、opId 幂等、限流、Pub/Sub；AOF 开启 |
 
@@ -26,6 +26,7 @@
 | `API_WORKERS` | `1` | 每个 api 容器的 uvicorn 进程数。广播扇出是 CPU 密集型，可按容器 CPU 核数调到 2–4 |
 | `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | `10` / `20` | 每个 worker 独立连接池；**连接预算**：`api 实例数 × API_WORKERS × (DB_POOL_SIZE + DB_MAX_OVERFLOW) < MySQL max_connections(500)`。默认 1×1×30=30；2 实例 × 4 worker × 30=240 |
 | `EMOTION_THRESHOLD` | `0.5` | 情绪正/负判定阈值 |
+| `AVATAR_MAX_BYTES` | `2097152` | 用户上传头像的字节上限（默认 2MB）；超过返回 413 `FILE_TOO_LARGE`。Nginx `client_max_body_size` 为 `3m`，调大该值时需同步调大 Nginx 限制 |
 | `WS_OUTBOX_MAX` | `4096` | 单连接出站队列/快照前 buffer 的帧数上限；超过后以 `1013` 关闭慢消费者（客户端自动重连 + 快照恢复），防止极端过载时积压无界 |
 | `WS_MAX_SIZE` | `65536` | 入站 WS 单帧字节上限（uvicorn `--ws-max-size`），超限由协议层以 `1009` 关闭 |
 
@@ -58,8 +59,8 @@ docker compose down -v                             # 连同 MySQL/Redis 数据�
   MySQL 或 Redis 不可用时返回 `503`，`deps` 中对应项 `ok=false`；Nginx 自身健康检查为 `GET /healthz`（返回 `ok`）。
 - 容器状态：`docker compose ps`（mysql/redis/api/nginx 均带 healthcheck）。
 - 日志：`docker compose logs -f api`，每行 JSON，包含 `ts/level/logger/msg/event` 及上下文（`requestId`、`connId`、`userId`、`latencyMs` 等）；日志驱动限制为单文件 10MB × 3 份轮转。
-  - 排障常用事件：`card_created/card_updated/card_moved/card_liked`（写操作）、`ws_connected/ws_disconnected/ws_pong_timeout`（连接）、`ws_snapshot_failed/ws_subscribe_error/presence_broadcast_failed/event_publish_failed`（异常）、`login_failed/login_rate_limited`、`card_emotion_changed`、`seed_reset`、慢请求（`latencyMs > 200` 记 WARNING）。
-- 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10；最近一份 `backups/wishingwall-*.sql.gz` 时间在 24h 内且 `gzip -t` 通过；关注 `ws_outbox_overflow`（慢消费者被关闭）频次。
+  - 排障常用事件：`card_created/card_updated/card_moved/card_liked`（写操作）、`ws_connected/ws_disconnected/ws_pong_timeout`（连接）、`ws_snapshot_failed/ws_subscribe_error/presence_broadcast_failed/event_publish_failed/presence_refresh_failed`（异常）、`login_failed/login_rate_limited`、`card_emotion_changed`、`seed_reset`、慢请求（`latencyMs > 200` 记 WARNING）。
+- 巡检建议（每日）：`docker compose ps` 全部 healthy；`/api/health` 依赖延迟正常；`docker compose logs --since 24h api | grep -iE '"level": "ERROR"|traceback'` 无持续报错；磁盘剩余空间 > 备份体积 × 10（含 `avatar_uploads` 卷中用户上传头像）；最近一份 `backups/wishingwall-*.sql.gz` 及同名 `wishingwall-uploads-*.tar.gz` 时间在 24h 内且 `gzip -t` 通过；关注 `ws_outbox_overflow`（慢消费者被关闭）频次。
 - 一键回归：`sh scripts/verify.sh`（需栈已启动、`frontend/node_modules` 已安装），依次执行容器内 `RUN_INTEGRATION=1 pytest -q`、前端 `npm test` 与 `npm run build`。
 
 ---
@@ -73,7 +74,7 @@ sh scripts/backup.sh
 # 可选环境变量：BACKUP_DIR=./backups（默认）、BACKUP_KEEP=7（默认保留份数）
 ```
 
-流程：`mysqldump --single-transaction --quick --routines --triggers --hex-blob --set-gtid-purged=OFF`（一致性快照，不锁业务表）→ `gzip -9` → 写入 `.tmp` → 校验 gzip 完整性且末尾包含 `Dump completed` → 原子 `mv` 为 `backups/wishingwall-YYYYmmdd-HHMMSS.sql.gz` → 按修改时间只保留最新 `BACKUP_KEEP` 份。任何一步失败都非零退出且不会留下半截归档。
+流程：`mysqldump --single-transaction --quick --routines --triggers --hex-blob --set-gtid-purged=OFF`（一致性快照，不锁业务表）→ `gzip -9` → 写入 `.tmp` → 校验 gzip 完整性且末尾包含 `Dump completed` → 原子 `mv` 为 `backups/wishingwall-YYYYmmdd-HHMMSS.sql.gz`；随后从 api 容器把 `/app/app/static/uploads`（用户上传头像）打包为同名时间戳的 `wishingwall-uploads-YYYYmmdd-HHMMSS.tar.gz` 并校验 gzip → 两类归档分别只保留最新 `BACKUP_KEEP` 份。任何一步失败都非零退出且不会留下半截归档（SQL 已生成但 uploads 失败时脚本会报错退出，重跑即可）。
 
 定时备份示例（宿主 crontab，每天 03:17）：
 
@@ -88,7 +89,7 @@ sh scripts/restore.sh                       # 默认取 $BACKUP_DIR 下最新归
 sh scripts/restore.sh backups/wishingwall-20261216-231514.sql.gz
 ```
 
-流程：校验 gzip → `DROP DATABASE`/`CREATE DATABASE`（清掉归档之后新增的表/列）→ 导入 SQL → `redis-cli FLUSHDB`（会话、presence、seq/epoch、幂等键、限流计数均为易失状态）→ `docker compose restart api`（断开旧 WS，重建 epoch/seq）→ 轮询 `/api/health` 至返回 `"status":"ok"` 才打印 `restore ok`。恢复会使所有已登录会话失效，客户端重连后以游客身份重新登录即可。
+流程：校验 gzip → `DROP DATABASE`/`CREATE DATABASE`（清掉归档之后新增的表/列）→ 导入 SQL → 若存在同名时间戳的 `wishingwall-uploads-<STAMP>.tar.gz` 则校验后清空并解包到 `/app/app/static/uploads`（无配对归档时打印 warning 并保留现有文件）→ `redis-cli FLUSHDB`（会话、presence、seq/epoch、幂等键、限流计数均为易失状态）→ `docker compose restart api`（断开旧 WS，重建 epoch/seq）→ 轮询 `/api/health` 至返回 `"status":"ok"` 才打印 `restore ok`。恢复会使所有已登录会话失效，客户端重连后以游客身份重新登录即可。
 
 ### 3.3 实测记录（2026-12-16）
 
@@ -101,7 +102,9 @@ sh scripts/restore.sh backups/wishingwall-20261216-231514.sql.gz
 | 恢复后业务数据 | `users=8 / cards=10 / likes=31`，MD5 `dc18a0fe597ceed33bddd895009c1e2e`（与恢复前一致） |
 | 保留策略 | 归档超过 7 份时旧文件被自动清理，`backups/` 只保留最新 7 份 |
 
-**边界**：逻辑备份，RPO = 备份间隔，RTO ≈ 导入耗时 + api 重启（本地演示数据秒级）；MySQL binlog 时间点恢复、异地容灾为演进项（见 §7）。
+**上传头像归档（2026-12-17 实测）**：`backup.sh` 生成 `wishingwall-20261217-101207.sql.gz` 与 `wishingwall-uploads-20261217-101207.tar.gz`；删除上传头像并清空业务表后执行 `restore.sh`，输出 `restored uploads from backups/wishingwall-uploads-20261217-101207.tar.gz` 与 `restore ok`，头像文件恢复可访问、业务数据仍为 8 users / 10 cards / 31 likes。`seed --reset`（`reset_demo.sh`）会清空上传头像目录。
+
+**边界**：逻辑备份，RPO = 备份间隔，RTO ≈ 导入耗时 + 上传头像解包 + api 重启（本地演示数据秒级）；MySQL binlog 时间点恢复、异地容灾、头像对象存储为演进项（见 §7）。
 
 ---
 
@@ -111,7 +114,7 @@ sh scripts/restore.sh backups/wishingwall-20261216-231514.sql.gz
 sh scripts/reset_demo.sh
 ```
 
-执行 `python -m app.seed --reset`：清空业务表并重新写入 8 个演示账号、10 条示例卡片、31 个点赞，轮换 `wall:epoch` 并清理相关 Redis 状态；演示账号密码统一 `demo123456`。压测或走查之后用它恢复干净的演示状态（压测产生的 `lt*` 账号、卡片与点赞都会被清掉）。
+执行 `python -m app.seed --reset`：清空业务表并重新写入 8 个演示账号、10 条示例卡片、31 个点赞，同时清空 `static/uploads` 下用户上传头像，轮换 `wall:epoch` 并清理相关 Redis 状态；演示账号密码统一 `demo123456`。压测或走查之后用它恢复干净的演示状态（压测产生的 `lt*` 账号、卡片、点赞与上传头像都会被清掉）。
 
 ---
 
@@ -289,6 +292,9 @@ python scripts/bench_snapshot.py --cards 5000 --rounds 20 --json-out snapshot-re
 | 压测后页面很慢/数据杂乱 | 执行 `sh scripts/reset_demo.sh` 清除 `lt*` 账号与压测卡片/点赞，并 `docker compose exec redis redis-cli FLUSHDB`（可选） |
 | 日志出现 `ws_outbox_overflow` / 客户端有规律断线重连 | 慢消费者保护：该连接积压超过 `WS_OUTBOX_MAX` 帧被 `1013` 关闭，客户端自动重连并以快照恢复。偶发属正常；频繁触发说明扇出过载，按 §5.8 扩容，或评估调大 `WS_OUTBOX_MAX`（内存与延迟会同步上升） |
 | WS 被 `1009` 关闭 | 入站消息超过 `WS_MAX_SIZE`（默认 64KB）：检查客户端版本或异常请求；正常卡片内容上限 500 字，远小于该阈值 |
+| 上传头像提示「图片大小不能超过 2MB」/ 413 | 素材超过 `AVATAR_MAX_BYTES`（默认 2MB）：压缩图片或调大该变量（同时把 Nginx `client_max_body_size` 调大并重建 nginx）；接口返回 413 `FILE_TOO_LARGE` |
+| 上传头像提示「仅支持 PNG、JPG、WebP 格式的图片」/ 400 | 文件魔数不是受支持的图片格式（SVG/HEIC/改扩展名的伪装文件等）；请转成 PNG/JPEG/WebP 后重试 |
+| 多副本下头像偶发 404 | 确认 compose 中 `avatar_uploads` 卷挂到所有 api 容器（`/app/app/static/uploads`）；若刚换过文件，旧上传文件按设计已被删除，应显示新文件名 |
 | 恢复备份后旧会话仍能操作 | 恢复后 Redis 已 FLUSH 且 api 已重启；若手动操作数据库未执行这两步，按 `restore.sh` 流程补做 |
 | 备份脚本失败 | 看 stderr（gzip/`Dump completed` 校验）；确认 mysql 容器健康、`backups/` 可写、磁盘空间充足；失败不会覆盖旧归档 |
 

@@ -48,7 +48,7 @@
 
 ### 1.3 本期不做（Out of Scope）
 
-评论删除、回复/楼中楼、@提醒、图片/表情上传、多画板/多房间、画布缩放、历史版本、找回密码/邮箱验证、国际化、移动端专门适配（桌面优先，800px 以下不保证）。
+评论删除、回复/楼中楼、@提醒、卡片图片/表情上传、多画板/多房间、画布缩放、历史版本、找回密码/邮箱验证、国际化、移动端专门适配（桌面优先，800px 以下不保证）。（注：用户头像上传与昵称修改已在交付后增量实现，见 §2；卡片内容仍为纯文本富文本，不含图片。）
 
 ---
 
@@ -69,9 +69,10 @@
 - 登录错误统一提示"账号密码错误！"（不暴露账号是否存在）；成功提示"登录成功！"。
 - "自动登录"：勾选后会话 30 天，不勾选为浏览器会话级 cookie。
 - 演示账号：昵称与设计稿一致（如 赵欣、崔晓琳、吴昌硕、董其昌、王美丽、刘… 、Z…、C…），统一密码 `demo123456`，写入 README。
-- ***头像：演示账号用原型中的人物图（已导出）；新注册用户用"主题色圆形 + 昵称首字"的字母头像（颜色按用户 id 稳定取模），与设计稿一致。***
+- ***头像：演示账号用原型中的人物图（已导出）；新注册用户用"主题色圆形 + 昵称首字"的字母头像（颜色按用户 id 稳定取模），与设计稿一致。*** 登录后可在「编辑资料」中上传自己的头像（PNG / JPEG / WebP，按文件魔数识别，默认上限 2MB，可用 `AVATAR_MAX_BYTES` 调整；不接受 SVG）或恢复默认字母头像；上传文件存于服务端共享卷并经 `/api/static/uploads/avatars/` 访问。
+- 昵称：注册时可选填（1–20 字，留空默认同账号）；登录后可在「编辑资料」中修改（去首尾空白，1–20 字）。资料修改后经 `user.updated` 广播，所有在线端的卡片作者、在线名单与本人登录态实时同步并持久化。
 - 在线判定：WebSocket 已连接且已登录的用户；同一用户多标签页去重；连接关闭/心跳超时（30s，每 15s ping）即移除；超过 8 人时折叠为 "+N"，悬浮显示全部名单。
-- 左侧栏底部固定显示当前登录用户头像 + 绿色在线点；未登录显示默认占位/登录入口。
+- 左侧栏底部固定显示当前登录用户头像 + 绿色在线点；未登录显示默认占位/登录入口；点击头像弹出账户菜单（「编辑资料」「退出登录」）。
 
 ---
 
@@ -231,6 +232,7 @@
 | `card.moved` | `{id, x, y, updatedAt, meta, seq}` | 所有人（拖动中不广播，松手后一次） |
 | `card.like` | `{cardId, count, actorId, liked, seq}` | 所有人；各端据 `actorId === me` 更新自己的已赞态 |
 | `presence.updated` | `{online: [{userId, nickname, avatar}], seq}` | 所有人（在线成员变化时） |
+| `user.updated` | `{userId, nickname, avatar:{type,value,url}, seq, epoch, actorId}` | 所有人（资料修改/头像上传或重置时；REST 资料接口触发） |
 | `meta.updated` | `{total, updatedAt, seq}` | 随各业务事件携带，或独立发送 |
 
 一致性规则：
@@ -474,11 +476,11 @@ WishingWall/
 ### F. 工程与交付
 - [x] AC-25 全新环境按 README 执行 `docker compose up -d --build` 即可启动全栈（nginx + api + mysql + redis；`--scale api=2` 可扩多实例），打开浏览器即可用。
 - [x] AC-26 演示账号可登录；首次启动有 10 条示例评论；`reset` 脚本可恢复初始数据。
-- [x] AC-27 后端测试与前端测试全部通过；测试命令写入 README。*（2026-12-16：后端 RUN_INTEGRATION=1 53 passed；前端 Vitest 58 passed + build 通过；一键回归 `sh scripts/verify.sh`；CI `.github/workflows/ci.yml`。）*
+- [x] AC-27 后端测试与前端测试全部通过；测试命令写入 README。*（2026-12-17：后端 RUN_INTEGRATION=1 56 passed；前端 Vitest 63 passed + build 通过；一键回归 `sh scripts/verify.sh`；CI `.github/workflows/ci.yml`。）*
 - [x] AC-28 文档齐全：README（启动、账号、功能、验收路径）+ 架构说明 + WS/API 协议 + 技术取舍。
 - [x] AC-29 代码无硬编码密钥；.env.example 完整；依赖锁文件提交。*（仅保留本地 compose 演示默认口令，可用 .env 覆盖，生产必须覆盖，见 OPERATIONS §1.2；frontend/package-lock.json 已提交，后端 requirements 锁定版本。Nginx 已配 CSP + Permissions-Policy + X-Frame-Options 等安全头；WS 入站单帧上限 64KB、单连接出站积压上限 4096 帧。）*
 - [x] AC-30 多实例互通：A 连 API 实例 1、B 连实例 2，新增/拖动/点赞/在线成员实时互通（验证 Redis Pub/Sub 广播）。
-- [x] AC-31 备份恢复：`backup.sh` 导出成功 → 清空数据 → `restore.sh` 恢复后数据与恢复前一致。*（2026-12-16 实测：8 users/10 cards/31 likes，恢复前后行内容 MD5 一致；保留最新 7 份已验证。）*
+- [x] AC-31 备份恢复：`backup.sh` 导出成功 → 清空数据 → `restore.sh` 恢复后数据与恢复前一致。*（2026-12-16 实测：8 users/10 cards/31 likes，恢复前后行内容 MD5 一致；保留最新 7 份已验证。2026-12-17 起 `backup.sh` 同时归档上传头像目录为 `wishingwall-uploads-<时间戳>.tar.gz`，`restore.sh` 自动配对恢复，已实测往返。）*
 - [x] AC-32 压测报告：`scripts/loadtest.py` 在参考机实测 5.5 的持续/突发负载，结果（P95/P99/错误率）写入 `OPERATIONS.md`，未达标项如实记录差距与瓶颈。*（2026-12-16 实测 1,000 连接 / 100 写/秒×300s / 300 写/秒×10s：0 失败、扇出覆盖 100%，但延迟未达 5.5 的 P95 目标；宿主为 16 核同机压测而非 4C8G，差距、瓶颈与优化路线见 OPERATIONS §5。5,000 卡快照 P95 已专项验证：游客 285ms / 登录 304ms，见 OPERATIONS §5.9。）*
 
 ---

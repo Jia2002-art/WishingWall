@@ -46,6 +46,7 @@
 | `card.moved` | `{id, x, y, updatedAt, meta, seq, epoch, opId, actorId}` | 所有人；`x/y` 为钳制后的最终值 |
 | `card.like` | `{cardId, count, actorId, liked, meta, seq, epoch, opId}` | 所有人；各端按 `actorId === me` 决定是否更新自己的已赞态 |
 | `presence.updated` | `{online: [{userId, nickname, avatar:{type,value,url}}], seq, epoch}` | 在线成员变化时（`seq` 为当前最新 wall seq，仅作参考，不占用新序号） |
+| `user.updated` | `{userId, nickname, avatar:{type,value,url}, seq, epoch, actorId}` | 所有人；用户修改昵称/上传或重置头像时经 REST 资料接口触发广播。各端据此更新缓存卡片作者、在线名单与本人登录态；各实例同步刷新该用户在本机连接上的用户缓存，`presence:conn:*` 中该用户所有连接的 nickname/avatar 也一并重写（保留 TTL） |
 | `op.ack` | `{opId, opType, result}` | **仅发起连接**；`result` 与该操作的广播事件同构（`card.created`/`card.updated`/`card.moved`/`card.like`） |
 | `op.error` | `{opId, opType, code, message}` | **仅发起连接** |
 | `error` | `{code, message}` | 未知消息类型等协议级错误 |
@@ -86,9 +87,11 @@ WS 帧 → 校验（opType/opId/会话/opId 幂等）→ MySQL 事务（card_ser
 - 兜底对账：每个实例每 5s 重新计算在线名单，若与上次广播不同则广播 `presence.updated`（覆盖实例崩溃来不及删除、key 到期自动消失的情况）。
 - 实例重启/被 `docker stop` 时：原本连在该实例上的客户端自动重连（Nginx 会路由到存活实例）并收到新快照；若客户端自身断网（浏览器离线），重连失败期间显示「连接已断开，正在重连…」，恢复后自动补齐期间他人操作。
 
-## 6. REST 写接口（M2 兼容）
+## 6. REST 写接口（M2 兼容）与资料接口
 
 `POST /api/cards`、`PATCH /api/cards/{id}`、`POST /api/cards/{id}/move`、`POST /api/cards/{id}/like` 保留用于联调/自动化测试；它们与 WS 共用 `card_service` 的校验、权限、限流与落库逻辑，成功后同样通过 `wall:events` 广播（`opId: null`），因此不会让已连接客户端失步。前端正常交互只用 `GET /api/cards`（可选兜底）与 `/ws`。
+
+个人资料接口仅走 REST（不走 WS 写通道、不占用 `opId` 与写限流配额）：`PATCH /api/auth/profile {nickname}`、`POST /api/auth/avatar`（multipart `file`）、`DELETE /api/auth/avatar`。三者均要求登录，返回 `{user}`；昵称或头像实际发生变化时经 `wall:events` 广播 `user.updated`（`seq` 为当前最新 wall seq，不占用新序号），并刷新该用户的 `presence:conn:*` 后触发 `wall:presence`。修改昵称/头像也会刷新本端与其他端缓存卡片的作者信息。头像文件位于 `/api/static/uploads/avatars/<uuid>.<ext>`（种子头像为 `/api/static/avatars/<hash>.png`）；替换/重置头像时旧上传文件被删除。资料接口错误（HTTP）：未登录 401 `UNAUTHENTICATED`；昵称或图片非法 400 `VALIDATION`（图片仅接受 PNG/JPEG/WebP，按魔数识别，不接受 SVG）；图片超过 `AVATAR_MAX_BYTES`（默认 2MB）返回 413 `FILE_TOO_LARGE`。
 
 ## 7. 错误码
 

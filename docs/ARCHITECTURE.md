@@ -59,16 +59,17 @@ backend/app/
   ws/                    router.py（握手/Origin/快照/心跳/帧分发）
                          hub.py（本实例连接表、有序发送队列、Redis 订阅扇出、presence 对账）
                          ops.py（WS 写路径：会话复核/幂等/事务/广播/ack）
-  services/              auth_service.py / card_service.py / card_rules.py / richtext.py / realtime.py
+  services/              auth_service.py / avatar_service.py / card_service.py / card_rules.py / richtext.py / realtime.py
   emotion/               lexicon.py（词典） / classifier.py（规则引擎 + Protocol 接口）
   models/                user.py / card.py / like.py
-  seed.py                幂等种子（8 演示账号 + 10 卡片）；--reset 清数据并轮换 epoch
+  seed.py                幂等种子（8 演示账号 + 10 卡片）；--reset 清数据、清理上传头像并轮换 epoch
   static/avatars/        种子头像（来自原型导出）
+  static/uploads/        用户上传头像（运行期写入，命名卷 avatar_uploads，已 gitignore）
 backend/alembic/         Alembic 迁移
 backend/tests/           pytest 单测 + 集成（MySQL/Redis/双 Hub/双实例模拟）
 frontend/src/
   views/WallView.vue     画布舞台、工具、选中/拖拽、整理态、弹窗编排、写错误处理
-  components/            StickerCard / EmotionRatioBar / WallToolbar / SidebarNav / TopInfo / 弹窗 / Toast / 图标
+  components/            StickerCard / EmotionRatioBar / WallToolbar / SidebarNav / TopInfo / AuthModal / ComposeModal / ProfileModal / Toast / 图标
   stores/                wall.ts（WS 快照/广播/乐观点赞/重连状态）、auth.ts、toast.ts
   lib/                   canvas.ts（坐标/钳制）、realtime.ts（WallSocket/退避/seq 判定）、
                          emotion.ts（占比最大余数法/三列整理布局）、richtext/sanitize/format/content
@@ -84,7 +85,7 @@ scripts/                 reset_demo.sh / backup.sh / restore.sh / loadtest.py
 
 | 表 | 关键字段 | 说明 |
 |---|---|---|
-| `users` | `id, username(unique), nickname, password_hash, avatar_type, avatar_value, is_demo, created_at` | 密码仅存 `scrypt` 加盐哈希；头像为种子图片或字母头像 |
+| `users` | `id, username(unique), nickname, password_hash, avatar_type, avatar_value, is_demo, created_at` | 密码仅存 `scrypt` 加盐哈希；头像为种子图片（`image` 且 value 为无扩展名 hash）、用户上传图片（`image` 且 value 含 `.`，指向 `static/uploads/avatars/`）或字母头像（`letter` + 颜色序号）；昵称可改（1–20 字） |
 | `cards` | `id(char36), author_id(FK), content_html, content_text, x, y, rotation, emotion, emotion_score, created_at, updated_at` | `emotion ∈ positive/neutral/negative`；`rotation` 由 `sha256(id)` 决定 ±4°；坐标为中心锚点逻辑坐标 |
 | `likes` | `id, card_id, user_id, created_at`，唯一约束 `(card_id, user_id)` | 点赞去重与取消的数据库保证 |
 | `alembic_version` | 版本号 | 表结构迁移由容器入口自动执行 |
@@ -154,11 +155,18 @@ WS frame card.create/update/move/like(opId, payload)
 - 占比条：前端由当前卡片集合计算，`computeEmotionShares` 用最大余数法保证三段之和恒为 100；段宽 <68px 省略段内文字保留 tooltip；空数据灰条「暂无反馈」。
 - 智能整理：`organizeLayout` 纯函数把卡片按情绪排三列（列中心 578/910/1242、列宽 300、间距 32、列内按原始 y 升序、间距 24、旋转 0）；只是派生视图，不写库、不产生 WS 写帧；列超画布高度时滚轮平移并自动定位新增/编辑卡。
 
+### 4.6 个人资料与头像
+
+- **资料接口**：`PATCH /api/auth/profile {nickname}`（trim 后 1–20 字）、`POST /api/auth/avatar`（multipart `file`）、`DELETE /api/auth/avatar`（重置为 `letter` 头像 `str(user.id % 6)`），均需登录并返回 `{user}`；仅在值真正变化时广播。
+- **头像存储**（`services/avatar_service.py`）：`avatar_value` 无 `.` 为种子图 `/api/static/avatars/<hash>.png`，含 `.` 为用户上传 `/api/static/uploads/avatars/<uuid>.<ext>`（落盘到 `static/uploads/avatars/`，由命名卷 `avatar_uploads` 在多副本/重建间共享；`seed --reset` 会清空上传目录）。上传读取 `avatar_max_bytes+1` 字节（`AVATAR_MAX_BYTES`，默认 2MB），按魔数嗅探 PNG/JPEG/WebP（不接受 SVG），超限 413 `FILE_TOO_LARGE`、非法 400 `VALIDATION`；原子写入，替换/重置时删除旧上传文件（种子文件不删）。
+- **实时传播**：广播事件 `user.updated {userId, nickname, avatar, seq, epoch, actorId}`。`realtime.refresh_user_presence(user)` 扫描并重写该用户所有 `presence:conn:*` 的昵称/头像（保留 TTL）后触发 `wall:presence`；`Hub.apply_user_update(event)` 在订阅循环收到事件时刷新本实例各连接缓存的用户信息，避免该连接后续 WS 写回包（如 `card.create` 的 author）带旧资料。前端 `wall.applyUserProfile`/`applyCardEvent('user.updated')` 同步缓存卡片作者、在线名单与 `auth.user`。
+- **前端交互**：注册可填昵称（选填，默认同账号）；`SidebarNav` 账户菜单「编辑资料」打开 `ProfileModal`，支持改昵称、选择图片（本地 `URL.createObjectURL` 预览、类型与大小前置校验）、恢复默认头像，保存后 toast「资料已更新」；401 时回落到登录流程。CSP `img-src` 允许 `blob:` 以支持本地预览。
+
 ## 5. 前端结构
 
 - **状态**：`stores/wall.ts` 持有卡片、meta、在线列表、连接状态与 WS 客户端；`stores/auth.ts` 持有当前用户；`stores/toast.ts` 提示队列。
 - **渲染**：`WallView.vue` 负责等比缩放舞台（`fitViewport`）、工具状态（选择/新增/手型）、选中与拖拽（3px 阈值，松手提交一次 `card.move`，失败回滚）、整理态派生布局与滚动、写错误统一处理（含会话失效重登）、弹窗编排与快捷键（`N` 新增、`V` 选择、`H` 拖动、`Esc` 取消/关闭）。
-- **组件**：`StickerCard`（三色底、胶带、旋转、10 行折叠/展开、情绪标签、编辑、点赞、选中置顶）；`EmotionRatioBar`；`WallToolbar`（+ / 选择 / 小手 / 智能整理）；`SidebarNav`（在线名单、>8 折叠 +N、账户菜单）；`TopInfo`（计数、写入时间、连接/离线文案）；`AuthModal` / `ComposeModal` / `ToastHost`。
+- **组件**：`StickerCard`（三色底、胶带、旋转、10 行折叠/展开、情绪标签、编辑、点赞、选中置顶）；`EmotionRatioBar`；`WallToolbar`（+ / 选择 / 小手 / 智能整理）；`SidebarNav`（在线名单、>8 折叠 +N、账户菜单含「编辑资料」）；`TopInfo`（计数、写入时间、连接/离线文案）；`AuthModal`（注册可选昵称）/ `ComposeModal` / `ProfileModal`（资料编辑）/ `ToastHost`。
 - **样式**：设计 token 集中在 `styles/tokens.css`（主色 `#1677ff`、文字层级、线色、赞红 `#ff266f`、错误 `#ff264a`、成功 `#32c95a`、卡片圆角 24/阴影、弹窗/工具栏尺寸等），不含 UI 组件库；图标全部内联 SVG（`AppIcon.vue`）；`base.css` 含 `prefers-reduced-motion` 降级（关闭过渡/动画）。
 - **可访问性**：弹窗 `role=dialog + aria-modal`，打开自动聚焦（登录框聚焦账号输入框、发表框聚焦编辑器），关闭后归还焦点给触发元素；toast 容器 `aria-live=polite`，错误类提示单独 `role=alert`；卡片为可聚焦的 `role=article`（`tabindex=0` + `aria-label` 作者/内容摘要/选中态），`Enter` 选中、自己的已选卡片再按 `Enter` 编辑、`Space` 选中、`Esc` 取消选中，键盘焦点使用 `:focus-visible` 高亮。
 - **类型**：`types.ts` 定义 `Card/User/WallMeta/SyncSnapshot/WallEvent/ToolName` 等，严格 TS（`vue-tsc` 通过）。
@@ -168,6 +176,7 @@ WS frame card.create/update/move/like(opId, payload)
 - 密码 `scrypt(n=16384,r=8,p=1)` 加盐哈希；会话 token 32 字节随机，Redis 键只存 token 的 SHA-256，Cookie `HttpOnly + SameSite=Lax`（HTTPS 时 `Secure` 可配）。
 - 所有写操作服务端鉴权与归属校验（不只靠前端隐藏按钮）；WS 握手强制 Origin 白名单；写接口二次校验会话，他处登出即时失效。
 - 富文本白名单净化 + 长度/坐标范围校验；参数化 SQL（SQLAlchemy）；统一错误体不暴露堆栈；写限流 30 次/10s、登录失败限流 5 次/分钟。
+- 头像上传：仅接受 PNG/JPEG/WebP（按魔数判定，不接受 SVG/HTML 等可执行内容），读取 `AVATAR_MAX_BYTES+1` 字节即判超限（默认 2MB，Nginx `client_max_body_size 3m`），文件名由服务端生成 UUID + 嗅探扩展名，不信任客户端文件名/类型；种子头像与上传文件分目录，删除旧文件时只允许操作上传目录内已知格式文件。
 - API 所有 `/api/` 响应带 `Cache-Control: no-store`（避免浏览器/代理缓存含 `likedByMe` 与个人会话信息的响应）与 `X-Request-Id`（请求追踪）。
 - Nginx 设置 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Content-Security-Policy`（`default-src 'self'`，仅允许同源脚本/图片/接口与 `ws:` 连接，样式因卡片定位与 CSS 变量需 `'unsafe-inline'`）、`Permissions-Policy`（关闭摄像头/麦克风/定位/支付）；API/WS 不直接暴露宿主端口；MySQL/Redis 仅在 compose 内网。
 - WebSocket 入站帧上限 64KB（防超大 JSON 解析 DoS），超限 `1009`；出站单连接积压上限 `WS_OUTBOX_MAX` 帧，超限以 `1013` 断开慢消费者，靠重连快照恢复（日志事件 `ws_outbox_overflow`）。
@@ -175,8 +184,8 @@ WS frame card.create/update/move/like(opId, payload)
 
 ## 7. 测试与可观测性
 
-- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 53 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、情绪引擎 49 条样例集与种子一致性。
-- 前端测试（Vitest + jsdom，当前 58 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色、卡片键盘操作与无障碍标签。
+- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 56 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压/Hub 用户缓存刷新）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、资料接口集成（昵称/头像生命周期、presence 刷新、类型与体积校验）、情绪引擎 49 条样例集与种子一致性。
+- 前端测试（Vitest + jsdom，当前 63 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色、卡片键盘操作与无障碍标签、资料弹窗与 store 资料同步。
 - 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；CI `.github/workflows/ci.yml` 在 push/PR 时执行等价检查；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
 - 浏览器走查：用本机 Chrome headless + CDP 驱动完整用户路径（临时脚本不入库），覆盖 AC-06~24 与真实双实例/断网场景。
 - 日志：JSON 结构化日志（`requestId/connId/userId/event/耗时`），慢请求 >200ms 记 warning；关键事件（登录、越权拒绝、限流、ws_connect/ws_disconnect、情绪翻转、seed）都有独立 event 字段；`/api/health` 输出 MySQL/Redis 延迟与实例主机名。
