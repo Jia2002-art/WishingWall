@@ -34,6 +34,23 @@ gzip -dc "$FILE" | docker compose exec -T mysql sh -c \
 # Volatile shared state: sessions, presence, seq/epoch, op idempotency, limits.
 docker compose exec -T redis redis-cli FLUSHDB >/dev/null
 
+# Restore uploaded avatars from the archive created alongside this dump.
+STAMP="$(basename "$FILE")"
+STAMP="${STAMP#wishingwall-}"
+STAMP="${STAMP%.sql.gz}"
+UPLOADS_FILE="$(dirname "$FILE")/wishingwall-uploads-$STAMP.tar.gz"
+if [ -f "$UPLOADS_FILE" ]; then
+  if ! gzip -t "$UPLOADS_FILE" 2>/dev/null; then
+    echo "restore failed: $UPLOADS_FILE is not a valid gzip archive" >&2
+    exit 1
+  fi
+  gzip -dc "$UPLOADS_FILE" | docker compose exec -T api sh -c \
+    'rm -rf /app/app/static/uploads/* /app/app/static/uploads/.[!.]* /app/app/static/uploads/..?* 2>/dev/null || true; mkdir -p /app/app/static/uploads; tar -xf - -C /app/app/static/uploads'
+  echo "restored uploads from $UPLOADS_FILE"
+else
+  echo "warning: no matching uploads archive ($UPLOADS_FILE); avatar files left unchanged" >&2
+fi
+
 # Drop existing websocket connections and let the API rebuild epoch/seq.
 docker compose restart api >/dev/null
 
