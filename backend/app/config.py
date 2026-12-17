@@ -37,7 +37,10 @@ class Settings(BaseSettings):
     write_rate_limit: int = 30
     write_rate_window: int = 10
 
-    # Emotion rules (SPEC §6.1): |score| must exceed the threshold to be polar.
+    # Emotion engine (SPEC §6.1): "model" = packaged char n-gram linear model
+    # (default); "rule" = lexicon rules kept as an emergency fallback.
+    emotion_engine: str = "model"
+    # Rule engine only: |score| must exceed the threshold to be polar.
     emotion_threshold: float = 0.5
 
     # WebSocket / realtime
@@ -51,6 +54,11 @@ class Settings(BaseSettings):
     # falls this far behind is closed with 1013 so it reconnects and catches
     # up from a fresh snapshot instead of growing stale state without bound.
     ws_outbox_max: int = 4096
+    # Outbound batching: the writer coalesces payloads already waiting in its
+    # queue into one JSON array frame, bounded by item count and byte size.
+    # No delay is introduced — a single queued payload is still sent alone.
+    ws_batch_max: int = 64
+    ws_batch_max_bytes: int = 262144
     # Extra allowed Origin values besides WEB_ORIGIN (comma separated; local dev server + 127.0.0.1 alias).
     ws_extra_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8088"
 

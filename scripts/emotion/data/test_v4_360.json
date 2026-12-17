@@ -1,0 +1,2527 @@
+{
+ "version": 1,
+ "created": "2026-12-17",
+ "note": "Fresh hand-written test set v4 (labels LLM-authored, pending human review). Not used in training, data supplementation, or model selection. Deduped against train_all_v3/blind_300/fresh_holdout_180.",
+ "samples": [
+  {
+   "id": "n001",
+   "text": "新报销系统太省事了，拍照上传就行",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n002",
+   "text": "这次入职指引写得清楚，第一天就没抓瞎",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n003",
+   "text": "食堂新开的窗口味道不错，分量也足",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n004",
+   "text": "会议室换了新投影，亮度高了不少",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n005",
+   "text": "班车准点率最近高了很多，早上不用提前半小时等",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n006",
+   "text": "打印机终于换成双面默认了，省纸又省事",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n007",
+   "text": "培训讲师的案例很贴实际，听完就能用",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n008",
+   "text": "工位调整后离茶水间近了，接水方便",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n009",
+   "text": "这次体检项目比去年全，安排得也顺",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n010",
+   "text": "前台小姐姐帮我找回了丢失的快递，特别感谢",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n011",
+   "text": "新车棚带遮阳棚，夏天停车不挨晒了",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n012",
+   "text": "公司给配了双屏显示器，干活效率确实不一样",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n013",
+   "text": "这次转岗的交接安排得很细，心里有底",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n014",
+   "text": "节假日值班的补休能自主选日期，很人性化",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n015",
+   "text": "餐厅今天的清蒸鱼还挺嫩的",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n016",
+   "text": "新换的键盘手感比之前舒服一点",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n017",
+   "text": "这周会议比上周少，节奏舒服多了",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n018",
+   "text": "卫生间的纸巾最近补得挺及时",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n019",
+   "text": "今天班车司机开得挺稳的",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n020",
+   "text": "楼下的停车位比上个月好找一些",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n021",
+   "text": "空调温度调得刚刚好，下午不困了",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n022",
+   "text": "这次培训的资料排版看着挺清爽",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n023",
+   "text": "周五下午茶有我爱吃的千层，还不错",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n024",
+   "text": "新来的同事交接做得挺到位",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n025",
+   "text": "今天食堂的紫菜蛋花汤味道挺正的",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n026",
+   "text": "公司的自动门换了感应器，反应快了",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n027",
+   "text": "年会的场地比去年宽敞一些",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n028",
+   "text": "图书角新买了几本技术书，挺对路的",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n029",
+   "text": "这波团建安排绝了，yyds",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n030",
+   "text": "新食堂窗口的牛肉面香迷糊了",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n031",
+   "text": "拖了两个月的报销终于到账，爽到飞起",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n032",
+   "text": "新版客户端更新完，丝滑得不像话",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n033",
+   "text": "这个自动考勤补卡的功能太懂了，爱了",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n034",
+   "text": "年会节目这水平，必须给行政加鸡腿",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n035",
+   "text": "终于不用手写请假条了，直接起飞",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n036",
+   "text": "办公楼的咖啡机升级了，豆子好喝到哭",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n037",
+   "text": "充电桩新增了六个车位，真香",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n038",
+   "text": "这次的团队小游戏笑到肚子疼，绝绝子",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n039",
+   "text": "新上的移动端页面快得飞起，好评",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n040",
+   "text": "行政这次把退换货流程做成了三步，真的绝",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n041",
+   "text": "夜班班车直接开到小区门口，太顶了",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n042",
+   "text": "会议室的投屏终于不用插线了，好评到爆",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n043",
+   "text": "新系统没有之前听说的那么难上手，摸索一下就会了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n044",
+   "text": "这次团建也没有花多少钱，大家却玩得挺开心",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n045",
+   "text": "食堂换了承包商之后，饭菜倒没有变差，还便宜了两块",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n046",
+   "text": "加班餐不再是冷掉的外卖了，现在第二天也照常发放",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n047",
+   "text": "上午交的维修单，午饭前就有人来处理了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n048",
+   "text": "空调调试以后并不觉得燥热，午休踏实多了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n049",
+   "text": "新的考勤规则没那么苛刻，迟到五分钟内不扣钱",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n050",
+   "text": "这次装修没怎么耽误办公，两周就弄完了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n051",
+   "text": "本来没抱什么期待，结果年会办得比想的好",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n052",
+   "text": "请假没原先听说的那么绕，在手机上填完当天就通过了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n053",
+   "text": "这次调休没有扣掉全勤奖，还多给了一天",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n054",
+   "text": "新换的保洁阿姨并没有敷衍，卫生间收拾得很干净",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n055",
+   "text": "跨部门协作也没想象中那样互相推，一周就把接口对完了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n056",
+   "text": "新食堂开业到现在没涨过价，菜量还挺实在",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n057",
+   "text": "有免费早餐的早晨，谁还会赖床啊？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n058",
+   "text": "这么好的带教老师，上哪儿找去？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n059",
+   "text": "年会抽到了手机，这运气还能再好点吗！",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n060",
+   "text": "这样的弹性考勤，谁能不爱呢",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n061",
+   "text": "班车直接开到地铁口，还有比这更省心的吗？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n062",
+   "text": "平时哪见过这么快的报修速度，上午报中午就好",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n063",
+   "text": "涨了补贴还加了下午茶，这波行政值得夸吧？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n064",
+   "text": "有母婴室的办公楼，带娃上班的同事能不高兴吗",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n065",
+   "text": "导师每周都抽时间带我们复盘，这样的安排哪里找",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n066",
+   "text": "我这种拖延症竟能按时下班，新流程有多顺可想而知",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n067",
+   "text": "报销三天就到账，这么快的效率谁不夸？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n068",
+   "text": "天天有人帮忙清理工位垃圾，还有比这更省心的吗？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n069",
+   "text": "这样的带教安排，新同事能不快速上手吗？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n070",
+   "text": "免费班车加免费早餐，这待遇上哪儿找？",
+   "label": "positive",
+   "cat": "rhetoric",
+   "band": "stress"
+  },
+  {
+   "id": "n071",
+   "text": "虽然新系统刚开始容易懵，但用顺了确实省事",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n072",
+   "text": "食堂排队是有点久，好在味道对得起这份等待",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n073",
+   "text": "培训内容有点密，不过干货多，没白来",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n074",
+   "text": "装修这几天吵是吵，但新茶水间真不错",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n075",
+   "text": "班车路线绕了点，坐起来倒挺安稳的",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n076",
+   "text": "报销手续看着复杂，其实照着提示填一遍就过",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n077",
+   "text": "工位小了一点，好在采光好了太多",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n078",
+   "text": "入职集训排了两周，带教老师倒是手把手教得很细",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n079",
+   "text": "桌面端界面朴素了些，功能是真的好用",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n080",
+   "text": "这次团建赶上下雨，室内活动安排得也挺精彩",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n081",
+   "text": "楼层是高了点，好在电梯现在快了不少",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n082",
+   "text": "申请单要填的项是多了些，审批速度确实上来了",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n083",
+   "text": "价格比外面略贵，胜在干净又不用排队",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n084",
+   "text": "流程是走得慢一点，但财务审核完直接到账，省心",
+   "label": "positive",
+   "cat": "mixedpos",
+   "band": "stress"
+  },
+  {
+   "id": "n085",
+   "text": "新咖啡☕真的绝了☺️",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n086",
+   "text": "今天食堂的糖醋排骨👍👍",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n087",
+   "text": "报销到账了～✨（等了三天，算快）",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n088",
+   "text": "新椅子坐一下午腰不疼了🥹",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n089",
+   "text": "前台小姐姐人美心善🥰快递帮我收了",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n090",
+   "text": "网络终于不卡顿了😆",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n091",
+   "text": "年会抽中耳机🎧开心到飞起🎉🎉",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n092",
+   "text": "班车今天提前十分钟到了，好评(o^^o)",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n093",
+   "text": "楼下新开的沙拉店不错吃，减脂友好🥗👏",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n094",
+   "text": "项目验收一次过，撒花🎉🎉一切顺利",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n095",
+   "text": "新换的显示器太清晰了👏👏",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n096",
+   "text": "今天的汤面香喷喷🍜(≧▽≦)",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n097",
+   "text": "下午茶有草莓蛋糕🍰幸福🥰",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n098",
+   "text": "终于抢到靠窗的工位啦☀️开心",
+   "label": "positive",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n099",
+   "text": "本次系统升级过程平稳，前端响应速度较此前有明显提升",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n100",
+   "text": "建议后续继续保留线上培训回放，覆盖面更广，员工反馈积极",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n101",
+   "text": "新的差旅标准对一线员工更合理，出差成本控制得也不错",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n102",
+   "text": "行政团队在本次活动中响应迅速，现场秩序井然",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n103",
+   "text": "新版门户的导航层级清晰，新员工上手成本显著降低",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n104",
+   "text": "经实际使用，电子发票验真功能稳定可靠，值得推广",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n105",
+   "text": "弹性工时制度实施以来，团队出勤率与满意度同步上升",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n106",
+   "text": "本次消防演练组织到位，各楼层疏散路线标示明确",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n107",
+   "text": "数据导出功能上线后，报表汇总耗时从两小时缩短到十分钟，效率提升明显",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n108",
+   "text": "物业对卫生间设施的维护频率有所提高，整体环境改善可见",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n109",
+   "text": "新的差旅报销标准公布后，办理流程公开透明，员工反映良好",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n110",
+   "text": "培训平台改版后课程检索更方便，学习记录查询也更及时",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n111",
+   "text": "食堂引入明厨亮灶以来，菜品质量和卫生状况持续向好",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n112",
+   "text": "办公区照明改造完成后，工位照度均匀，长时间工作不易疲劳",
+   "label": "positive",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n113",
+   "text": "这次供应商谈判财务全程跟进，合同条款清楚了很多",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n114",
+   "text": "新装的净水器出水没有异味了",
+   "label": "positive",
+   "cat": "praise",
+   "band": "common"
+  },
+  {
+   "id": "n115",
+   "text": "今天中午的例汤是冬瓜排骨，味道还行",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n116",
+   "text": "会议室的椅子换了以后，坐久了没那么累",
+   "label": "positive",
+   "cat": "mild",
+   "band": "common"
+  },
+  {
+   "id": "n117",
+   "text": "食堂的烤鸡腿太香了，直接炫了两个",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n118",
+   "text": "新版报表导出快得离谱，一键搞定",
+   "label": "positive",
+   "cat": "slang",
+   "band": "common"
+  },
+  {
+   "id": "n119",
+   "text": "这次改革也没有一刀切，不同岗位分开执行，挺合理",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n120",
+   "text": "行政这次没让人等太久，报修第二天就上门了",
+   "label": "positive",
+   "cat": "negpos",
+   "band": "stress"
+  },
+  {
+   "id": "n121",
+   "text": "食堂今天的菜咸得没法吃",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n122",
+   "text": "报销提交一周了还在审核，太慢了",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n123",
+   "text": "会议室投影又坏了，约好的评审只能取消",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n124",
+   "text": "班车停在离门口两百米的地方，下雨天特别不方便",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n125",
+   "text": "打印机三天两头卡纸，没人修",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n126",
+   "text": "空调开得跟冷库一样，坐窗边的都穿外套",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n127",
+   "text": "工位旁边过道堆满纸箱，走路都得侧身",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n128",
+   "text": "加班到十点，夜宵还是凉透的",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n129",
+   "text": "卫生间味道太重了，保洁明显没打扫",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n130",
+   "text": "新系统登录老是转圈，输完验证码还要再等半分钟",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n131",
+   "text": "食堂今天的米饭夹生",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n132",
+   "text": "会议室预约系统把同一间约给了两个人，开会开到一半被赶出来",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n133",
+   "text": "停车场的闸机老识别不出车牌，每天都要倒车重进",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n134",
+   "text": "快递堆在门口没人分，找自己的件像淘宝藏",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n135",
+   "text": "下午会议室的网速有点一言难尽",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n136",
+   "text": "这次培训内容听着有点空，能再具体点就好了",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n137",
+   "text": "快递架越堆越乱，找件得翻半天",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n138",
+   "text": "茶水间的咖啡豆好像放挺久了",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n139",
+   "text": "季度绩效反馈就三句话，有点敷衍",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n140",
+   "text": "地下车库的灯坏了快两周还没人换",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n141",
+   "text": "新发的工服尺码不太对，换起来也麻烦",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n142",
+   "text": "团建的日期定得太赶，好多人都调不开",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n143",
+   "text": "报销单的必填项也太多了，一张票填十几栏",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n144",
+   "text": "工位换到角落之后，信号一直不太好",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n145",
+   "text": "茶水间的茶叶补得有点慢",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n146",
+   "text": "新发的电脑包太薄了，装电脑不太放心",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n147",
+   "text": "今天的培训音频有点听不清",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n148",
+   "text": "公司后门的门禁修过一回，现在又不太灵了",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n149",
+   "text": "好家伙，报修系统上线半年了还在报错，真稳",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n150",
+   "text": "行政效率真高，一个灯泡修了三年还没修到",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n151",
+   "text": "感谢领导安排的加班餐，冷掉的汉堡格外香",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n152",
+   "text": "空调温度控制得真好，七月里冻得手指发麻",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n153",
+   "text": "审批流程真是精简，足足盖了八个章才走完",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n154",
+   "text": "食堂的钱没少花，菜量倒是越来越惊人了，三口就吃完",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n155",
+   "text": "团建占用周末真是体贴，休息时间给得真大方",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n156",
+   "text": "这培训排得满满当当，连喝水的时间都替我们省了",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n157",
+   "text": "班车又晚点了，司机时间观念真强",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n158",
+   "text": "新来的同事做事真利索，工牌拖了两个月还没办下来",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n159",
+   "text": "考勤系统真智能，加班时长一分不许多算，早退一分钟倒是记得清清楚楚",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n160",
+   "text": "电梯这速度真感人，从一楼到八楼够我泡完一杯茶",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n161",
+   "text": "说好的双休，真是落实得一丝不苟——除了每个月两个周六",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n162",
+   "text": "公司WiFi真好用，连上半天都加载不出一张图",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n163",
+   "text": "报销单都交上去一个月了，怎么还没动静？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n164",
+   "text": "会议室空调报修半个月了，到底还修不修？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n165",
+   "text": "食堂这价格涨了三次，菜怎么还越打越少？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n166",
+   "text": "班车天天提前五分钟发车，有没有考虑过我们？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n167",
+   "text": "打印机坏了报修了六回，是没人管吗？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n168",
+   "text": "加班到这个点，连口热水都喝不上？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n169",
+   "text": "同样的活凭什么隔壁奖金比我们多？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n170",
+   "text": "考勤系统天天抽风，迟到几秒就这么扣钱？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n171",
+   "text": "团建自费去那么远的地方，凭什么还强制参加？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n172",
+   "text": "空调修好了又坏，到底有没有认真修过？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n173",
+   "text": "请假审批挂在主管那儿三天了，能不能给个说法？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n174",
+   "text": "车位画得那么窄，这是让人停还是让人蹭？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n175",
+   "text": "同一个表格填三遍，到底是谁想出来的？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n176",
+   "text": "食堂开饭时间跟着会议表走，散会晚的就不配吃饭？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n177",
+   "text": "新版系统并没有比老的快多少，该卡的地方还是卡",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n178",
+   "text": "这次升级没解决什么实际问题，搜索照样搜不到",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n179",
+   "text": "新食堂的菜不便宜，味道却一点也没进步",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n180",
+   "text": "带教老师人挺客气，讲的东西也不太用得上",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n181",
+   "text": "说是优化了流程，可我没觉得省了什么步骤",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n182",
+   "text": "培训搞得热热闹闹，听完却不太记得讲了啥",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n183",
+   "text": "弹性打卡实行之后，我反而没觉得下班能早走多久",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n184",
+   "text": "这次团建没有什么真正的安排，去了也是各玩各的手机",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n185",
+   "text": "新的报销标准看着改了，实际上也没多报回来多少钱",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n186",
+   "text": "员工手册修订了一大本，真正对大家有用的部分并不多",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n187",
+   "text": "新换的办公椅没有想象中舒服，坐久了照样腰酸",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n188",
+   "text": "虽说多了个休息区，实际也没多少人愿意过去，吵得很",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n189",
+   "text": "这次调整并没有照顾到大多数人，很多组都搬到了角落",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n190",
+   "text": "公司的咖啡机换了三次，也没换出个能喝的来",
+   "label": "negative",
+   "cat": "longneg",
+   "band": "stress"
+  },
+  {
+   "id": "n191",
+   "text": "宣传的时候说得天花乱坠，上线后一堆功能点不动",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n192",
+   "text": "界面漂亮了不少，用起来还是得要人教",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n193",
+   "text": "开头还算顺利，后面越改越离谱",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n194",
+   "text": "培训讲师说得挺好听，一到实操全是问题",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n195",
+   "text": "早餐恢复供应是好事，可惜种类比之前少了一半",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n196",
+   "text": "抽奖奖品看着挺多，抽完才发现全是小玩意",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n197",
+   "text": "系统刚上线那两天挺顺，用到现在越来越慢",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n198",
+   "text": "空调终于修好了，结果没两天又停了",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n199",
+   "text": "说好的班车首发日提前，结果第一天就迟到了二十分钟",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n200",
+   "text": "预算批得挺痛快，后面垫付的钱到现在没报",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n201",
+   "text": "新功能倒是加了不少，常用的几个反而更难找了",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n202",
+   "text": "大会开得挺隆重，散会以后该解决的问题一个没动",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n203",
+   "text": "年终奖数字听着体面，扣完税到手少了一截",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n204",
+   "text": "第一天用着还挺顺畅，第二天开始就频繁闪退",
+   "label": "negative",
+   "cat": "contrast",
+   "band": "stress"
+  },
+  {
+   "id": "n205",
+   "text": "打印机又又又卡纸了🙃",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n206",
+   "text": "加班到十一点😅真的谢谢",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n207",
+   "text": "食堂这份青菜🥬只有两根😂",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n208",
+   "text": "班车等了一个小时还没来吗😤",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n209",
+   "text": "报销？一年了🤡",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n210",
+   "text": "这也算团建🥶",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n211",
+   "text": "会议室冷得像冰窖❄️🥶",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n212",
+   "text": "新系统登录失败第5次了😡",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n213",
+   "text": "又被临时通知加班，呵🙂",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n214",
+   "text": "电脑蓝屏第三次了🙃🙃",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n215",
+   "text": "食堂的汤淡得像白开水😑",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n216",
+   "text": "WiFi又断了📶❌",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n217",
+   "text": "排队四十分钟就为这一口饭😮‍💨",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n218",
+   "text": "快递又被别人拿走了🙄",
+   "label": "negative",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n219",
+   "text": "近期报销审批平均时长超过七个工作日，明显偏离此前承诺的时限",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n220",
+   "text": "会议室设备故障频发，近两周已出现三次临时取消的情况",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n221",
+   "text": "食堂菜品价格上调后，分量未做相应调整，员工意见较大",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n222",
+   "text": "班车时刻表与实际发车时间存在出入，早班车多次提前离站",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n223",
+   "text": "办公区空调温控长期偏低，靠窗工位员工已多次反映不适",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n224",
+   "text": "新系统上线后，登录失败与页面超时问题仍未得到有效解决",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n225",
+   "text": "部分工位网络信号弱，线上会议期间频繁掉线，影响正常工作",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n226",
+   "text": "保洁频次近期有所下降，卫生间卫生状况不如以往",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n227",
+   "text": "培训安排缺乏需求调研，内容与实际岗位需求脱节",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n228",
+   "text": "团建经费使用明细未公示，员工对费用分摊方式存有疑问",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n229",
+   "text": "打印设备长期缺乏维护，故障报修后平均三天以上才能恢复使用",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n230",
+   "text": "部分楼层饮水机水温不稳定，冬季供应热水时段难以保障",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n231",
+   "text": "会议室预约规则调整后未充分征求意见，多次出现时段冲突",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n232",
+   "text": "工位调整方案公布时间过短，多数员工在搬迁前未收到明确通知",
+   "label": "negative",
+   "cat": "formal",
+   "band": "stress"
+  },
+  {
+   "id": "n233",
+   "text": "新换的打卡机指纹识别特别慢，早上堵成一团",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n234",
+   "text": "楼下食堂的汤越来越稀，跟刷锅水似的",
+   "label": "negative",
+   "cat": "complaint",
+   "band": "common"
+  },
+  {
+   "id": "n235",
+   "text": "团建的照片过了两周还没发群里",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n236",
+   "text": "新工位的抽屉有点卡，开关费劲",
+   "label": "negative",
+   "cat": "mildneg",
+   "band": "stress"
+  },
+  {
+   "id": "n237",
+   "text": "食堂真是节约，一份青菜能数出几片叶子",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n238",
+   "text": "公司流程真规范，买个鼠标要过五道审批",
+   "label": "negative",
+   "cat": "sarcasm",
+   "band": "stress"
+  },
+  {
+   "id": "n239",
+   "text": "同样的报销单别人三天到账，我的怎么一个月了还没审？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n240",
+   "text": "这排班表排得乱七八糟，周末休息到底算不算数？",
+   "label": "negative",
+   "cat": "question",
+   "band": "stress"
+  },
+  {
+   "id": "n241",
+   "text": "周五下午三点消防演练，请各楼层按时参加",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n242",
+   "text": "周六早上八点起全楼停电检修，预计中午恢复供电",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n243",
+   "text": "新的报销入口已迁至企业微信工作台",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n244",
+   "text": "请各位在本周五前更新个人紧急联系人信息",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n245",
+   "text": "下周一班车路线调整，乘车点改到北门停车场",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n246",
+   "text": "三楼会议室从明天起需要提前一天在系统预约",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n247",
+   "text": "体检报告已发放至个人邮箱，请注意查收",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n248",
+   "text": "工会将组织春季羽毛球赛，报名截止到下周三",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n249",
+   "text": "食堂夜宵窗口自本周起营业至晚上九点",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n250",
+   "text": "请还没领取工牌的同事到前台登记补办",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n251",
+   "text": "本周四下午两点在二楼报告厅召开全员大会",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n252",
+   "text": "请各位查收新版的员工通讯录",
+   "label": "neutral",
+   "cat": "notice",
+   "band": "common"
+  },
+  {
+   "id": "n253",
+   "text": "这栋楼一共十二层，其中三层是会议室",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n254",
+   "text": "上周总共收到四十三条反馈，其中二十条关于食堂",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n255",
+   "text": "新的考勤机支持刷脸和工牌两种方式",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n256",
+   "text": "食堂营业时间是早上七点到晚上八点",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n257",
+   "text": "我们部门这周有三位同事出差",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n258",
+   "text": "今年的年假可以分两次休",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n259",
+   "text": "班车一共有两条线路，平均四十分钟到公司",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n260",
+   "text": "提交报销需要上传发票照片和审批单",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n261",
+   "text": "会议室最多容纳二十个人",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n262",
+   "text": "打印机在五楼走廊尽头，支持彩色打印",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n263",
+   "text": "办公楼一共两部电梯，货梯在东侧",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n264",
+   "text": "公司食堂每天供应早中晚三餐",
+   "label": "neutral",
+   "cat": "fact",
+   "band": "common"
+  },
+  {
+   "id": "n265",
+   "text": "请问新的报销截止日期是哪天？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n266",
+   "text": "会议室投影的遥控器放在哪儿？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n267",
+   "text": "班车周末还正常发车吗？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n268",
+   "text": "体检能改约到下周吗？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n269",
+   "text": "新系统的账号需要重新申请吗？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n270",
+   "text": "年会大概定在什么时候？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n271",
+   "text": "请问停车证是在物业办还是前台办？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n272",
+   "text": "打印机的纸张要到哪里领？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n273",
+   "text": "培训的录屏会上传吗？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n274",
+   "text": "工位的插座坏了找谁报修？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n275",
+   "text": "新同事的工牌什么时候能办好？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n276",
+   "text": "这个月的考勤什么时候出结果？",
+   "label": "neutral",
+   "cat": "questionN",
+   "band": "common"
+  },
+  {
+   "id": "n277",
+   "text": "早上好，今天又有暴雨预警，大家出门带伞",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n278",
+   "text": "周末愉快，下周见",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n279",
+   "text": "欢迎新同事小周加入我们组",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n280",
+   "text": "祝大家元旦快乐",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n281",
+   "text": "下雨路滑，上下班注意安全",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n282",
+   "text": "今天降温，记得加衣服",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n283",
+   "text": "欢迎回来，假期过得怎么样",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n284",
+   "text": "大家都辛苦啦，早点休息",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n285",
+   "text": "端午安康，粽子在前台自取",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n286",
+   "text": "恭喜小李升级当爸爸",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n287",
+   "text": "祝本月过生日的同事生日快乐",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n288",
+   "text": "年终总结季到了，各位辛苦了",
+   "label": "neutral",
+   "cat": "greet",
+   "band": "common"
+  },
+  {
+   "id": "n289",
+   "text": "麻烦帮忙看一下三楼会议室投影是不是接触不良，谢谢",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n290",
+   "text": "请问能否把明天上午的会议改到下午，感谢配合",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n291",
+   "text": "能不能把空调温度稍微调高一点，我有点偏头痛，谢谢",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n292",
+   "text": "有哪位同事看到我的工牌了吗，落在茶水间了",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n293",
+   "text": "请帮忙转发一下会议纪要，辛苦了",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n294",
+   "text": "请问谁有班车时刻表的电子版，麻烦发我一份",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n295",
+   "text": "劳驾把打印机里的废纸清一下，谢谢",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n296",
+   "text": "麻烦行政老师帮我留一份体检表，明天去取",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n297",
+   "text": "各位同事，谁能借用一下投影转换头，用完就还",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n298",
+   "text": "帮忙把会议室门带一下，空调一直开着",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n299",
+   "text": "能否帮忙把这份文件捎到五楼前台，谢谢",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n300",
+   "text": "谁方便的时候把会议室的灯关一下，感谢",
+   "label": "neutral",
+   "cat": "polite",
+   "band": "stress"
+  },
+  {
+   "id": "n301",
+   "text": "食堂今天有红烧肉和清炒时蔬，我排了十分钟队",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n302",
+   "text": "新系统昨天上线，上午收到五条反馈，下午开始处理",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n303",
+   "text": "上午开完季度会，下午部门接着讨论预算调整",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n304",
+   "text": "班车今天比平时晚了五分钟，到公司刚好八点半",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n305",
+   "text": "报销材料交上去了，行政说三个工作日内审核",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n306",
+   "text": "明天有客户来访，前台会提前布置",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n307",
+   "text": "打印机刚换完墨盒，现在可以正常使用",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n308",
+   "text": "这次培训采取自愿报名，每组出两个人参加",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n309",
+   "text": "空调开到二十六度，屋里几个人穿短袖，有几个披着外套",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n310",
+   "text": "团建费用每人两百，先从部门经费里出，多退少补",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n311",
+   "text": "食堂这周换了新菜谱，有辣的也有清淡的",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n312",
+   "text": "下个月的团建有两个方案，一个是爬山，一个是看展",
+   "label": "neutral",
+   "cat": "mixed",
+   "band": "stress"
+  },
+  {
+   "id": "n313",
+   "text": "收到～👌",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n314",
+   "text": "明天准时参加✅",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n315",
+   "text": "已提交，请查收📮",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n316",
+   "text": "好的，谢谢🙏",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n317",
+   "text": "会议室在三楼307📍",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n318",
+   "text": "明天见👋",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n319",
+   "text": "☕️已放到茶水间，自取",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n320",
+   "text": "今晚加班的人记得填餐🍱",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n321",
+   "text": "发票已上传📄",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n322",
+   "text": "收到，马上处理👉",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n323",
+   "text": "文件已发你邮箱📧",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n324",
+   "text": "下午两点开会⏰",
+   "label": "neutral",
+   "cat": "emoji",
+   "band": "stress"
+  },
+  {
+   "id": "n325",
+   "text": "这周五前请各位把本季度培训需求填进表格，结果会汇总给人力资源部",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n326",
+   "text": "从下个月开始，报销单需要先经部门负责人审批，再提交到财务",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n327",
+   "text": "会议室的预约规则从原来的先到先得到了现在的提前一天申请制",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n328",
+   "text": "班车时刻表会在本月做一次调整，具体方案出来后会另行通知",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n329",
+   "text": "办公楼晚上九点关闭空调，加班同事可以到二楼的小会议室办公",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n330",
+   "text": "新的数据导出功能可以按日期、部门、情绪三类条件筛选",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n331",
+   "text": "行政部门正在统计各办公室的工位数量，为下一步调整做准备",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n332",
+   "text": "培训平台更换新网址后，原有账号需要在首次登录时重新绑定",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n333",
+   "text": "新员工入职后前两周由带教老师带着熟悉业务，第三周开始独立接任务",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n334",
+   "text": "本次问卷调查采用匿名方式，结果只用于改进后勤服务，不记入个人考核",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n335",
+   "text": "食堂供应商每季度更换一次菜单，员工可以在每月最后一个周五提交建议",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n336",
+   "text": "下月中旬的团建地点还在选，费用方案定了会发群里",
+   "label": "neutral",
+   "cat": "long",
+   "band": "stress"
+  },
+  {
+   "id": "n337",
+   "text": "三楼饮水机今天下午更换滤芯，期间暂停使用",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n338",
+   "text": "新工牌已制作完成，明天起可到前台领取",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n339",
+   "text": "上周反馈的食堂问题已转交后勤组，正在核实",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n340",
+   "text": "电脑采购申请已提交，预计下周到货",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n341",
+   "text": "本周五的培训改到下周二上午十点",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n342",
+   "text": "四楼网络故障已上报运营商，等待处理",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n343",
+   "text": "这个月的考勤数据已经导出",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n344",
+   "text": "新一批劳保用品到货，请各班组长按名单领取",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n345",
+   "text": "班车司机已更换，新的车牌号稍后发群里",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n346",
+   "text": "年度体检名单已经确认，共八十六人",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n347",
+   "text": "会议室音箱的维修单已经提交，等待供应商上门",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n348",
+   "text": "办公区绿植养护改为每两周一次，由物业负责",
+   "label": "neutral",
+   "cat": "status",
+   "band": "stress"
+  },
+  {
+   "id": "n349",
+   "text": "这个功能是去年上线的，当时招了三个月的标",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n350",
+   "text": "食堂的菜谱由后勤部统一制定，每周五公示",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n351",
+   "text": "新系统的价格比老系统贵了不少，采购合同还没签",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n352",
+   "text": "这次培训的老师是从总部请来的，讲的东西比较基础",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n353",
+   "text": "会议室装修花了两个月，桌椅都是新买的",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n354",
+   "text": "班车晚点的时候，大家一般会看看手机",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n355",
+   "text": "打印机旁边贴了操作说明，写得比较详细",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n356",
+   "text": "部门里对这条新规定有不同看法，具体意见会在会上讨论",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n357",
+   "text": "年终评优的名单还在讨论中，没有最终定下来",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n358",
+   "text": "今天食堂的豆浆是纯的，没有放糖",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n359",
+   "text": "这次系统升级涉及三个模块，测试环境已经跑了两轮",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  },
+  {
+   "id": "n360",
+   "text": "季度总结会的材料准备了三份，分别交给不同部门",
+   "label": "neutral",
+   "cat": "ambiguous",
+   "band": "stress"
+  }
+ ]
+}

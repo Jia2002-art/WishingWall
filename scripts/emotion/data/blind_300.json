@@ -1,0 +1,1807 @@
+{
+ "version": 1,
+ "created": "2026-12-17",
+ "note": "Pilot blind eval set for WishingWall emotion rules; LLM-authored labels pending human spot-check",
+ "samples": [
+  {
+   "id": "b001",
+   "text": "新的报销系统太方便了，几分钟就能提交完",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b002",
+   "text": "线上请假流程比以前快多了，点赞",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b003",
+   "text": "这次升级后页面加载流畅不少，体验很好",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b004",
+   "text": "新加的搜索功能很实用，找卡片省了不少时间",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b005",
+   "text": "新版排班表清晰明了，一眼就能看懂",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b006",
+   "text": "食堂最近换了菜单，菜品种类丰富了很多",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b007",
+   "text": "班车改线后我通勤时间少了二十分钟，太贴心了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b008",
+   "text": "行政这次组织的体检安排得很周到",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b009",
+   "text": "培训讲得很清楚，案例也贴近实际工作",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b010",
+   "text": "这次的导师带教很用心，我收获特别大",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b011",
+   "text": "团队氛围很融洽，大家配合起来很顺畅",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b012",
+   "text": "同事帮我排查了半天问题，非常耐心，感谢",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b013",
+   "text": "项目组这次响应很及时，问题当天就解决了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b014",
+   "text": "新会议室设备很齐全，开会体验舒服多了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b015",
+   "text": "信息化小组的效率真高，提的需求两周就上线了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b016",
+   "text": "这次绩效沟通得很坦诚，方向也清楚了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b017",
+   "text": "公司调整了下午茶时间，还很贴心地加了水果，好评",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b018",
+   "text": "办公区重新布置后采光好了很多，心情都舒畅了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b019",
+   "text": "新员工手册写得通俗易懂，上手快多了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b020",
+   "text": "这次团建安排得轻松有趣，大家玩得很开心",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b021",
+   "text": "总体用下来挺顺手的，没什么大问题",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b022",
+   "text": "比以前好多了，至少不用反复跑签字",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b023",
+   "text": "这个改动还算合理，大家接受度挺高",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b024",
+   "text": "目前运行得比较稳定，暂时没发现什么毛病",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b025",
+   "text": "流程虽然简单，但该有的提醒都有，够用了",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b026",
+   "text": "这次回复得挺快，态度也不错",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b027",
+   "text": "新同事上手很快，靠得住",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b028",
+   "text": "食堂今天的汤味道不错",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b029",
+   "text": "这个问题处理得比我预想的顺利",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b030",
+   "text": "总体满意，小瑕疵可以接受",
+   "label": "positive",
+   "cat": "mild"
+  },
+  {
+   "id": "b031",
+   "text": "这个新系统不难用，半天就熟悉了",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b032",
+   "text": "报销流程没有以前那么麻烦了",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b033",
+   "text": "升级之后不卡了，打开速度很快",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b034",
+   "text": "并不觉得新规有什么不方便，反而更清楚了",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b035",
+   "text": "没有想象中那么复杂，跟着提示点几下就好",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b036",
+   "text": "这次改动也没有大家说的那么糟，实际体验挺好的",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b037",
+   "text": "用下来没遇到什么障碍，挺省心的",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b038",
+   "text": "不会像旧版那样动不动就闪退，稳定多了",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b039",
+   "text": "不用再跑好几个窗口盖章了，方便不少",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b040",
+   "text": "没有人觉得这个流程麻烦，大家都说顺畅",
+   "label": "positive",
+   "cat": "negpos"
+  },
+  {
+   "id": "b041",
+   "text": "虽然刚开始有点不习惯，但用熟了真的很方便",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b042",
+   "text": "界面虽然朴素了点，不过功能很实用",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b043",
+   "text": "前面审批是慢了一点，但最后结果很满意",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b044",
+   "text": "培训时间有点长，不过内容确实干货满满",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b045",
+   "text": "系统偶尔有小 bug，但整体体验还是不错的",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b046",
+   "text": "排队等了会儿，好在工作人员态度很好，问题顺利解决",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b047",
+   "text": "流程比以前复杂，可安全性提高了不少，值得",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b048",
+   "text": "这次改动争议不少，但落地后效果确实好",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b049",
+   "text": "食堂价格涨了一点，不过菜量也大了，还能接受，味道好",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b050",
+   "text": "虽然位置偏了点，但环境很安静，适合专注做事",
+   "label": "positive",
+   "cat": "contrast"
+  },
+  {
+   "id": "b051",
+   "text": "谢谢行政同学帮忙协调，场地问题很快就解决了",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b052",
+   "text": "感谢信息部周末加班处理故障，辛苦大家了",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b053",
+   "text": "特别感谢前台小姐姐，帮我找回落在会议室的电脑",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b054",
+   "text": "感谢领导认真听了我们的建议，还给出了具体反馈",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b055",
+   "text": "谢谢同事分享的模板，省了我一下午时间",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b056",
+   "text": "这次人资回复很及时，手续办得很顺利，谢谢",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b057",
+   "text": "辛苦食堂师傅们准备加班餐，大家吃得很暖",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b058",
+   "text": "感谢保洁阿姨把茶水间收拾得干干净净",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b059",
+   "text": "感谢财务老师耐心解释报销规则，终于搞明白了",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b060",
+   "text": "给负责搬迁的同事点个赞，安排得很细致",
+   "label": "positive",
+   "cat": "gratitude"
+  },
+  {
+   "id": "b061",
+   "text": "yyds，新报销系统真的绝绝子",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b062",
+   "text": "这次福利安排太给力了，nice！",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b063",
+   "text": "新版客户端用起来很丝滑，好评",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b064",
+   "text": "新功能很香，推荐大家试试",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b065",
+   "text": "食堂新窗口的拌面太顶了，必须点赞",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b066",
+   "text": "这次活动安排得真棒，给组织者加鸡腿",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b067",
+   "text": "新系统真省心，必须夸一波",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b068",
+   "text": "这个效率我服，太靠谱了",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b069",
+   "text": "今天的培训干货满满，👍",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b070",
+   "text": "班车准点到站，司机师傅还很热心，❤️",
+   "label": "positive",
+   "cat": "slang"
+  },
+  {
+   "id": "b071",
+   "text": "这么贴心的安排，谁不喜欢呢？",
+   "label": "positive",
+   "cat": "rhetoric"
+  },
+  {
+   "id": "b072",
+   "text": "能准时下班的福利，谁能不心动？",
+   "label": "positive",
+   "cat": "rhetoric"
+  },
+  {
+   "id": "b073",
+   "text": "这种支持一线的好政策，有什么理由不点赞？",
+   "label": "positive",
+   "cat": "rhetoric"
+  },
+  {
+   "id": "b074",
+   "text": "系统还有点小问题，但客服响应很快，总体还是很满意",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b075",
+   "text": "虽然培训内容有点多，但讲师讲得生动，收获很大",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b076",
+   "text": "搬工位折腾了一天，不过新位置采光好，大家心情都不错",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b077",
+   "text": "报销步骤多了一步，好在线上就能办完，比原来省事",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b078",
+   "text": "上线第一天有点小拥堵，第二天就顺畅了，进步很明显",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b079",
+   "text": "流程是严格了些，但确实规范了，长远看是好事",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b080",
+   "text": "食堂排队时间长了点，但菜品质量和价格都很良心，值得等",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b081",
+   "text": "这次调整通知发得晚了点，不过内容很实在，大家还是支持的",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b082",
+   "text": "新增的打卡方式一开始不习惯，用两天发现挺方便",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b083",
+   "text": "虽然有点小插曲，但活动整体办得很成功，期待下次",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b084",
+   "text": "需求评审多花了半小时，但把问题提前说清楚了，省得返工",
+   "label": "positive",
+   "cat": "mixed"
+  },
+  {
+   "id": "b085",
+   "text": "新的门禁系统刷脸很快，不用再掏工牌了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b086",
+   "text": "这次的值班安排很人性化，考虑到了大家的困难",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b087",
+   "text": "培训资料整理得很齐全，回看复习特别方便",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b088",
+   "text": "这个审批流加得合理，责任也更清楚了",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b089",
+   "text": "打印机终于修好了，而且打印速度也快了不少",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b090",
+   "text": "这次工位调整很照顾新人，安排得挺周到",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b091",
+   "text": "新食堂窗口出餐很快，味道也不错",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b092",
+   "text": "健身房的器械更新了，环境比以前干净很多",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b093",
+   "text": "团建分组很合理，大家都能参与进来，体验很好",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b094",
+   "text": "请假审批现在能看到进度了，这点做得很透明",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b095",
+   "text": "这次系统迁移比计划提前完成，团队执行力的确强",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b096",
+   "text": "新上的知识库很好用，常见问题一搜就有答案",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b097",
+   "text": "工资条明细展示得更清楚了，看起来很省心",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b098",
+   "text": "这次安全培训讲得很有针对性，学到的都能用上",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b099",
+   "text": "聊天机器人能直接帮着查制度，回复又快又准，真不错",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b100",
+   "text": "厕所翻新后干净明亮多了，细节处能看出用心",
+   "label": "positive",
+   "cat": "praise"
+  },
+  {
+   "id": "b101",
+   "text": "新系统太卡了，点一下要等半天",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b102",
+   "text": "报销流程太繁琐，来回跑了三趟还没办完",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b103",
+   "text": "审批速度太慢，一个单子压了一周",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b104",
+   "text": "食堂排队时间越来越长，饭菜还凉了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b105",
+   "text": "班车今天又晚点了，害我差点迟到",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b106",
+   "text": "会议室预约系统很难用，经常约不上",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b107",
+   "text": "空调温度调得太低，冻得人受不了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b108",
+   "text": "办公区网络极不稳定，视频会一直掉线",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b109",
+   "text": "打印机又坏了，报修一周也没人来修",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b110",
+   "text": "工位太挤了，转身都困难",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b111",
+   "text": "新的打卡规则太不合理，大家怨声载道",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b112",
+   "text": "培训内容太水了，浪费了一下午",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b113",
+   "text": "需求评审拖了三个小时，效率太低",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b114",
+   "text": "客服回复太敷衍，问题根本没解决",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b115",
+   "text": "厕所卫生太差了，味道特别大",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b116",
+   "text": "电梯三天两头出故障，爬楼爬得腿软",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b117",
+   "text": "食堂菜价涨了不少，分量却缩水了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b118",
+   "text": "绩效标准太模糊，根本不知道自己该怎么努力",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b119",
+   "text": "团建安排在周末，太占用休息时间了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b120",
+   "text": "加班越来越频繁，身体真的扛不住了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b121",
+   "text": "新来的领导风格太强势，大家压力都很大",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b122",
+   "text": "邮件通知发得太晚，根本来不及准备",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b123",
+   "text": "申请表格式改来改去，烦死了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b124",
+   "text": "停车位太少，早上找车位要找二十分钟",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b125",
+   "text": "系统权限申请走了一堆流程，结果还是没批下来",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b126",
+   "text": "项目排期太紧了，天天都在赶工",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b127",
+   "text": "厕所的纸巾经常没有，细节管理太差",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b128",
+   "text": "群消息一天几百条，重要的通知都淹没了",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b129",
+   "text": "新版界面改得太难看了，图标也看不懂",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b130",
+   "text": "班车路线绕来绕去，比原路线多花了半小时",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b131",
+   "text": "报销系统上传发票老是失败，浪费时间",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b132",
+   "text": "加班餐越来越敷衍，就两个冷菜",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b133",
+   "text": "值班安排不公平，总是固定几个人",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b134",
+   "text": "交接文档写得太乱，完全看不懂",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b135",
+   "text": "会议太多，一天到晚都在开会，正事没时间做",
+   "label": "negative",
+   "cat": "plain"
+  },
+  {
+   "id": "b136",
+   "text": "这次改版远没有想象中那么给力",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b137",
+   "text": "新系统没有大家说的那么方便",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b138",
+   "text": "并没有觉得新版好用多少",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b139",
+   "text": "这个方案不是那么好用",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b140",
+   "text": "没有想象中那么顺畅，经常要刷新",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b141",
+   "text": "新流程远没有宣传的那么省事",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b142",
+   "text": "这个功能没有看上去那么好用",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b143",
+   "text": "实际情况并没有描述得那么顺利",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b144",
+   "text": "我觉得这次升级并没有带来多少方便",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b145",
+   "text": "这个工具没有传说中那么靠谱",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b146",
+   "text": "新的排班方式并不像说的那样人性化",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b147",
+   "text": "这次培训没有期待中那么有收获",
+   "label": "negative",
+   "cat": "longneg"
+  },
+  {
+   "id": "b148",
+   "text": "界面是挺好看的，但是卡得根本没法用",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b149",
+   "text": "虽然流程简化了，但审核反而更拖沓了",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b150",
+   "text": "功能挺多，不过大部分都很鸡肋",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b151",
+   "text": "价格不贵，可惜质量太差",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b152",
+   "text": "上次问题解决得还行，这次却完全没人管",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b153",
+   "text": "培训讲得挺热闹，只是没什么实际内容",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b154",
+   "text": "系统刚上线时体验挺好，现在越来越卡了",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b155",
+   "text": "会议室装修得不错，就是椅子太不舒服了",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b156",
+   "text": "表格模板挺全，但填写说明太乱了",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b157",
+   "text": "前期沟通挺积极，到了执行阶段就掉链子",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b158",
+   "text": "班车座位挺宽敞，就是司机经常急刹，坐得很不舒服",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b159",
+   "text": "食堂新窗口看着不错，结果又贵又难吃",
+   "label": "negative",
+   "cat": "contrast"
+  },
+  {
+   "id": "b160",
+   "text": "呵呵，真棒，又改需求了",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b161",
+   "text": "真是太好了，又加班到十点",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b162",
+   "text": "好一个智能系统，每次都要手动重填",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b163",
+   "text": "感谢领导又给我们加了一个报表，真是体贴",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b164",
+   "text": "这优化做得真好，改完反而更卡了",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b165",
+   "text": "真是辛苦我了，一个人干三个人的活",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b166",
+   "text": "优秀，报修三次都没人理",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b167",
+   "text": "太棒了，刚写完的方案又要推翻重来",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b168",
+   "text": "你们可真体贴，周五下班前才通知周一交",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b169",
+   "text": "不愧是专业团队，这么低级的错误也能犯",
+   "label": "negative",
+   "cat": "sarcasm"
+  },
+  {
+   "id": "b170",
+   "text": "为什么系统又崩了？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b171",
+   "text": "这流程谁能受得了？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b172",
+   "text": "为什么报销要等这么久？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b173",
+   "text": "凭什么又让我们周末加班？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b174",
+   "text": "这样的安排合理吗？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b175",
+   "text": "会议开了半天，到底解决了什么问题？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b176",
+   "text": "什么时候才能不卡？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b177",
+   "text": "天天改需求，这谁顶得住？",
+   "label": "negative",
+   "cat": "question"
+  },
+  {
+   "id": "b178",
+   "text": "这个破系统太下头了",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b179",
+   "text": "新功能全是 bug，服了",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b180",
+   "text": "气死了，又闪退",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b181",
+   "text": "这体验真是让人无语",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b182",
+   "text": "完全破防了，辛苦做的方案被一句话否了",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b183",
+   "text": "这波操作太离谱了，彻底踩雷",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b184",
+   "text": "又是无效加班，真的会谢",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b185",
+   "text": "这个 app 卡得我怀疑人生",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b186",
+   "text": "审批流程简直是噩梦，气得我 😤",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b187",
+   "text": "唉，又是内耗的一天，心累",
+   "label": "negative",
+   "cat": "slang"
+  },
+  {
+   "id": "b188",
+   "text": "有点卡，用起来不太顺",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b189",
+   "text": "总体一般般，没什么惊喜",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b190",
+   "text": "这个设计不太方便",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b191",
+   "text": "食堂最近的菜有点油，吃多了腻",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b192",
+   "text": "流程比之前麻烦了一点",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b193",
+   "text": "感觉有点敷衍，细节没做好",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b194",
+   "text": "速度一般，勉强能用",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b195",
+   "text": "新规定有点不近人情",
+   "label": "negative",
+   "cat": "mild"
+  },
+  {
+   "id": "b196",
+   "text": "态度倒挺好，但流程太麻烦，来回折腾了好几天",
+   "label": "negative",
+   "cat": "mixed"
+  },
+  {
+   "id": "b197",
+   "text": "功能是加了不少，但稳定性太差，经常报错",
+   "label": "negative",
+   "cat": "mixed"
+  },
+  {
+   "id": "b198",
+   "text": "环境挺干净，可惜饭菜又贵又难吃",
+   "label": "negative",
+   "cat": "mixed"
+  },
+  {
+   "id": "b199",
+   "text": "会议内容有点用，不过拖了两个小时，效率太低",
+   "label": "negative",
+   "cat": "mixed"
+  },
+  {
+   "id": "b200",
+   "text": "培训资料很全，就是讲师照着念了两小时，听得犯困",
+   "label": "negative",
+   "cat": "mixed"
+  },
+  {
+   "id": "b201",
+   "text": "明天上午九点在二楼会议室开季度总结会",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b202",
+   "text": "本周五下午三点进行消防演练，请各部门准时参加",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b203",
+   "text": "食堂五一期间营业时间调整为上午十一点到下午一点",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b204",
+   "text": "新的访客证已经做好，请到前台签收",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b205",
+   "text": "下周一上午十点在三楼培训室安排新员工入职培训",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b206",
+   "text": "请各部门负责人于本周四下班前提交季度总结",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b207",
+   "text": "地下车库 B 区本周三进行照明维修，暂停使用",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b208",
+   "text": "公司班车从下月起改为早上七点四十发车",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b209",
+   "text": "会议室 302 的设备已经更新，投影仪支持无线投屏",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b210",
+   "text": "本周六上午九点至十二点进行园区停电检修",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b211",
+   "text": "六楼茶水间新增了一台饮水机",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b212",
+   "text": "财务部本月报销截止时间为二十五日下午五点",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b213",
+   "text": "年会定于十二月三十日晚上六点在酒店宴会厅举行",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b214",
+   "text": "下周三下午两点有消防知识讲座，地点在多功能厅",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b215",
+   "text": "新的门禁系统已经启用，请各位重新录入指纹",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b216",
+   "text": "本周的下午茶改到周四三点半，地点不变",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b217",
+   "text": "请需要办理停车证的同事在本周内到行政部登记",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b218",
+   "text": "各楼层消防通道已经清理完毕",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b219",
+   "text": "新员工手册电子版已上传至知识库",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b220",
+   "text": "因系统升级，周六晚八点到十点报销系统暂停服务",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b221",
+   "text": "请在系统里确认一下下个月的项目排期",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b222",
+   "text": "本次体检安排在十一月十八日上午，地点是市一医院",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b223",
+   "text": "部门周会时间改为每周二上午十点半",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b224",
+   "text": "打印机已经搬到三楼走廊尽头",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b225",
+   "text": "请各位检查一下工位上的资产标签是否完整",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b226",
+   "text": "下周五下午举行年度优秀员工表彰会",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b227",
+   "text": "会议室预约需提前一天在系统里提交申请",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b228",
+   "text": "电梯维保定于周四上午，期间请使用货梯",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b229",
+   "text": "请在本周五之前把培训签到表交到人事部",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b230",
+   "text": "十一假期值班表已经发到群里，请留意查收",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b231",
+   "text": "公司邮箱容量将于下月扩容到五十个 G",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b232",
+   "text": "前台代收快递的时间是工作日早上九点到下午五点",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b233",
+   "text": "各团队请于月底前完成档案归档",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b234",
+   "text": "下周二上午九点进行消防设备检查，届时会有警报声",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b235",
+   "text": "办公楼东侧入口下周一起封闭施工，请从南门进出",
+   "label": "neutral",
+   "cat": "notice"
+  },
+  {
+   "id": "b236",
+   "text": "请问会议室怎么申请？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b237",
+   "text": "有人知道班车几点发车吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b238",
+   "text": "请问报销单在哪里下载？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b239",
+   "text": "周五的团建地点定在哪里了？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b240",
+   "text": "有人知道食堂几点开饭吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b241",
+   "text": "请问停车证去哪里办？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b242",
+   "text": "有谁知道打印机为什么连不上？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b243",
+   "text": "请问新员工培训需要带什么材料？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b244",
+   "text": "请问年假怎么在系统里申请？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b245",
+   "text": "有人知道会议室投影仪的密码吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b246",
+   "text": "请问健康证需要重新办吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b247",
+   "text": "请问社保转移的流程是什么？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b248",
+   "text": "有人知道这次体检的报告什么时候出吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b249",
+   "text": "请问工牌丢了去哪里补办？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b250",
+   "text": "请问加班餐怎么预订？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b251",
+   "text": "请问打印机墨盒找谁换？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b252",
+   "text": "有人知道本周五的会议改到几点了吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b253",
+   "text": "请问新系统的登录地址是什么？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b254",
+   "text": "请问值班表出来了吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b255",
+   "text": "请问年终总结有模板吗？",
+   "label": "neutral",
+   "cat": "question"
+  },
+  {
+   "id": "b256",
+   "text": "麻烦帮我确认一下明天会议室的使用时间",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b257",
+   "text": "麻烦把最新的排班表发我一份",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b258",
+   "text": "麻烦大家今天下班前把表格填好",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b259",
+   "text": "请尽快处理一下这个报修单，谢谢配合",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b260",
+   "text": "麻烦行政部帮忙订一下周五的会议室",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b261",
+   "text": "麻烦各位同事查收一下邮件通知",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b262",
+   "text": "请帮忙确认一下参加培训的名单",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b263",
+   "text": "麻烦把报销材料交到财务部窗口",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b264",
+   "text": "请各位在周五前完成培训反馈表",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b265",
+   "text": "麻烦帮我登记一下访客信息",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b266",
+   "text": "请把会议纪要发到部门群里",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b267",
+   "text": "麻烦前台帮忙收一下快递",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b268",
+   "text": "请需要参加消防演练的同事提前到南门集合",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b269",
+   "text": "麻烦大家把桌上的个人物品收拾一下",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b270",
+   "text": "请各部门报送下月的培训需求",
+   "label": "neutral",
+   "cat": "polite"
+  },
+  {
+   "id": "b271",
+   "text": "三个会议室分别在五楼、六楼和七楼",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b272",
+   "text": "今天下午的会议改到两点半开始",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b273",
+   "text": "新的报销制度从下月一号开始执行",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b274",
+   "text": "食堂目前由两家供应商轮流供餐",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b275",
+   "text": "公司目前有两辆班车，早晚各发一趟",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b276",
+   "text": "新系统目前开放了请假和报销两个模块",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b277",
+   "text": "这次调整覆盖华东和华南两个大区，细则下周发布",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b278",
+   "text": "今年的体检套餐分为基础版和加强版",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b279",
+   "text": "项目组目前共有十二名成员",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b280",
+   "text": "周报需要包含本周进展和下周计划两部分",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b281",
+   "text": "目前办公楼共有六部电梯",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b282",
+   "text": "培训地点在三楼，时间改到下午两点",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b283",
+   "text": "新的打印系统需要刷卡才能取件",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b284",
+   "text": "下午茶每周二和周四提供",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b285",
+   "text": "门禁卡补办需要三个工作日",
+   "label": "neutral",
+   "cat": "statement"
+  },
+  {
+   "id": "b286",
+   "text": "负责人明天上午出差，相关事项请找副手",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b287",
+   "text": "说好的福利制度今天正式发布在公告栏",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b288",
+   "text": "好像是下周一交材料，具体再确认一下",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b289",
+   "text": "好多同事都收到了会议通知",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b290",
+   "text": "只好先按原来的流程走，新的还没上线",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b291",
+   "text": "正好周五下午有空，可以安排评审",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b292",
+   "text": "刚好多出来两张培训券，放在前台了",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b293",
+   "text": "好不容易借到的投影仪放在三楼了",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b294",
+   "text": "不好意思，请问茶水间在哪里？",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b295",
+   "text": "这事先放一放，等下周二再讨论",
+   "label": "neutral",
+   "cat": "compound"
+  },
+  {
+   "id": "b296",
+   "text": "据说食堂下个月要换承包商",
+   "label": "neutral",
+   "cat": "uncertain"
+  },
+  {
+   "id": "b297",
+   "text": "下周可能调整班车路线，到时另行通知",
+   "label": "neutral",
+   "cat": "uncertain"
+  },
+  {
+   "id": "b298",
+   "text": "新的考勤规则目前还在征求意见",
+   "label": "neutral",
+   "cat": "uncertain"
+  },
+  {
+   "id": "b299",
+   "text": "听说这次培训会安排线上直播",
+   "label": "neutral",
+   "cat": "uncertain"
+  },
+  {
+   "id": "b300",
+   "text": "调整方案还在讨论中，暂时没有定稿",
+   "label": "neutral",
+   "cat": "uncertain"
+  }
+ ]
+}

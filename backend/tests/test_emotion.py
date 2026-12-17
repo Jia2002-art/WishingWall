@@ -1,4 +1,8 @@
-"""Unit tests for the rule-based emotion engine (SPEC §6.1, AC-21)."""
+"""Unit tests for the emotion classifiers (SPEC §6.1, AC-21).
+
+The default engine is the packaged char n-gram linear model; the lexicon rule
+engine is still tested on its own as the emergency fallback.
+"""
 import json
 import time
 from pathlib import Path
@@ -8,18 +12,30 @@ import pytest
 from app.emotion import (
     EmotionClassifier,
     EmotionResult,
+    LinearEmotionClassifier,
     RuleBasedEmotionClassifier,
     classify_text,
     get_classifier,
 )
-from app.seed import SEED_CARDS
+from app.seed import SEED_CARDS, SEED_EMOTION_SCORES
 
 SAMPLES_PATH = Path(__file__).parent / "data" / "emotion_samples.json"
+PARITY_PATH = Path(__file__).parent / "data" / "emotion_model_parity.json"
 
 
 def _load_samples() -> list[dict]:
     data = json.loads(SAMPLES_PATH.read_text(encoding="utf-8"))
     return data["samples"]
+
+
+@pytest.fixture(scope="module")
+def rule() -> RuleBasedEmotionClassifier:
+    return RuleBasedEmotionClassifier(threshold=0.5)
+
+
+@pytest.fixture(scope="module")
+def model() -> LinearEmotionClassifier:
+    return LinearEmotionClassifier()
 
 
 def test_sample_set_shape_covers_required_categories() -> None:
@@ -35,25 +51,38 @@ def test_sample_set_shape_covers_required_categories() -> None:
     assert any("不过" in text for text in contrast_texts)
 
 
-def test_sample_set_accuracy_target_90_percent() -> None:
-    clf = RuleBasedEmotionClassifier(threshold=0.5)
+def test_rule_engine_sample_set_accuracy_target_90_percent(rule: RuleBasedEmotionClassifier) -> None:
     samples = _load_samples()
     misses = []
     for item in samples:
-        result = clf.classify(item["text"])
+        result = rule.classify(item["text"])
         if result.label != item["label"]:
             misses.append((item["text"], item["label"], result.label, result.score))
     accuracy = (len(samples) - len(misses)) / len(samples)
     # AC-21 target is >= 90% (solidified here; failures would list the misses).
     assert accuracy >= 0.90, f"accuracy={accuracy:.2%} misses={misses}"
-    # Current lexicon classifies the whole curated set; keep it strict so
+    # The lexicon classifies the whole curated set; keep it strict so
     # regressions are caught early.
     assert accuracy == 1.0, f"misses={misses}"
 
 
-def test_seed_labels_agree_with_engine() -> None:
+def test_model_fits_curated_sample_set(model: LinearEmotionClassifier) -> None:
+    samples = _load_samples()
+    misses = [
+        (item["text"], item["label"], model.classify(item["text"]).label)
+        for item in samples
+        if model.classify(item["text"]).label != item["label"]
+    ]
+    accuracy = (len(samples) - len(misses)) / len(samples)
+    # These short curated sentences were part of the model's training mix, so
+    # the model must reproduce them (same-distribution regression check only —
+    # independent test_v4 accuracy is 75%, see scripts/emotion/export_model.py).
+    assert accuracy == 1.0, f"misses={misses}"
+
+
+def test_seed_labels_agree_with_rule_engine(rule: RuleBasedEmotionClassifier) -> None:
     for spec in SEED_CARDS:
-        result = classify_text(spec["text"])
+        result = rule.classify(spec["text"])
         assert result.label == spec["emotion"], (
             f"{spec['author']} {spec['text'][:20]}... predicted {result.label} "
             f"({result.score}) but curated {spec['emotion']}"
@@ -64,95 +93,107 @@ def test_seed_labels_agree_with_engine() -> None:
             assert abs(result.score) > 0.5
 
 
-def test_negation_flips_and_dampens() -> None:
-    assert classify_text("好").label == "positive"
-    plain = classify_text("好").score
-    negated = classify_text("不好")
+def test_seed_cards_cover_all_three_emotions_with_fixed_scores() -> None:
+    assert {spec["emotion"] for spec in SEED_CARDS} == {"positive", "neutral", "negative"}
+    assert SEED_EMOTION_SCORES == {"positive": 1.0, "neutral": 0.0, "negative": -1.0}
+    for spec in SEED_CARDS:
+        score = SEED_EMOTION_SCORES[spec["emotion"]]
+        if spec["emotion"] == "neutral":
+            assert abs(score) <= 0.5
+        else:
+            assert abs(score) > 0.5
+            assert (score > 0) == (spec["emotion"] == "positive")
+
+
+def test_negation_flips_and_dampens(rule: RuleBasedEmotionClassifier) -> None:
+    assert rule.classify("好").label == "positive"
+    plain = rule.classify("好").score
+    negated = rule.classify("不好")
     assert negated.label == "negative"
     assert negated.score < 0
     # Polarity flipped AND down-weighted compared with the bare word.
     assert abs(negated.score) < abs(plain)
     # Double negation cancels out (不 + 错 -> positive "不错" is a compound word).
-    assert classify_text("不错").label == "positive"
+    assert rule.classify("不错").label == "positive"
     # Negation inside "特别" must not act as a negator ("别").
-    assert classify_text("特别好").label == "positive"
-    assert classify_text("不太好").label == "negative"
-    assert classify_text("不方便").label == "negative"
-    assert classify_text("并不难用").label == "positive"
+    assert rule.classify("特别好").label == "positive"
+    assert rule.classify("不太好").label == "negative"
+    assert rule.classify("不方便").label == "negative"
+    assert rule.classify("并不难用").label == "positive"
 
 
-def test_neutral_compounds_are_masked() -> None:
+def test_neutral_compounds_are_masked(rule: RuleBasedEmotionClassifier) -> None:
     # "负责人" is a role, not a positive "负责" evaluation.
-    assert classify_text("请各部门负责人于下周一下午提交本季度总结") == EmotionResult(
+    assert rule.classify("请各部门负责人于下周一下午提交本季度总结") == EmotionResult(
         "neutral", 0.0
     )
-    assert classify_text("这份文件已经请负责人确认过了") == EmotionResult("neutral", 0.0)
+    assert rule.classify("这份文件已经请负责人确认过了") == EmotionResult("neutral", 0.0)
     # "说好的" must not count as "好"; the dropout in "缩水" decides.
-    assert classify_text("说好的福利又缩水了，大家怨声载道").label == "negative"
+    assert rule.classify("说好的福利又缩水了，大家怨声载道").label == "negative"
     # Other "好" compounds that carry no sentiment.
-    assert classify_text("会议室正好在五楼，电梯口右转").label == "neutral"
-    assert classify_text("好像下周三要开会，具体时间等通知").label == "neutral"
+    assert rule.classify("会议室正好在五楼，电梯口右转").label == "neutral"
+    assert rule.classify("好像下周三要开会，具体时间等通知").label == "neutral"
 
 
-def test_longest_match_and_negation_boundary() -> None:
+def test_longest_match_and_negation_boundary(rule: RuleBasedEmotionClassifier) -> None:
     # "热情" must win over the negative substring "热".
-    warm = classify_text("服务态度很热情")
+    warm = rule.classify("服务态度很热情")
     assert warm.label == "positive" and warm.score > 0
     # Negation consumed by "难" must not flip the following "解决" again.
-    assert classify_text("这个问题不难解决").label == "positive"
+    assert rule.classify("这个问题不难解决").label == "positive"
     # Explicit "不X" lexicon entries and contrast still work together.
-    assert classify_text("界面做得不错，但用起来实在太卡了").label == "negative"
+    assert rule.classify("界面做得不错，但用起来实在太卡了").label == "negative"
 
 
-def test_degree_adverbs_scale_score() -> None:
-    base = classify_text("满意").score
-    strong = classify_text("非常满意").score
-    mild = classify_text("有点满意").score
+def test_degree_adverbs_scale_score(rule: RuleBasedEmotionClassifier) -> None:
+    base = rule.classify("满意").score
+    strong = rule.classify("非常满意").score
+    mild = rule.classify("有点满意").score
     assert strong > base > mild > 0
-    slow = classify_text("慢").score
-    slower = classify_text("非常慢").score
+    slow = rule.classify("慢").score
+    slower = rule.classify("非常慢").score
     assert slower < slow < 0
     # Downtoner softens a negative word instead of amplifying it.
-    assert classify_text("有点慢").score > slow
+    assert rule.classify("有点慢").score > slow
 
 
-def test_contrast_clause_after_marker_dominates() -> None:
+def test_contrast_clause_after_marker_dominates(rule: RuleBasedEmotionClassifier) -> None:
     # Positive first clause, strongly negative second clause -> negative.
-    r1 = classify_text("食堂菜品很丰富，但味道实在太差了")
+    r1 = rule.classify("食堂菜品很丰富，但味道实在太差了")
     assert r1.label == "negative"
     # Negative first clause, positive second clause -> positive.
-    r2 = classify_text("虽然流程有点复杂，但是同事都很热心")
+    r2 = rule.classify("虽然流程有点复杂，但是同事都很热心")
     assert r2.label == "positive"
     # "不但" is not a contrast marker.
-    r3 = classify_text("不但环境很好，而且同事也很热心")
+    r3 = rule.classify("不但环境很好，而且同事也很热心")
     assert r3.label == "positive"
 
 
-def test_punctuation_tone_amplifies() -> None:
-    plain = classify_text("太好了").score
-    excited = classify_text("太好了！！！").score
+def test_punctuation_tone_amplifies(rule: RuleBasedEmotionClassifier) -> None:
+    plain = rule.classify("太好了").score
+    excited = rule.classify("太好了！！！").score
     assert excited > plain > 0
-    assert classify_text("不错～").score > classify_text("不错").score
+    assert rule.classify("不错～").score > rule.classify("不错").score
     # Pure symbols / emoji cannot decide sentiment -> neutral, score 0.
-    assert classify_text("？？？！！！") == EmotionResult("neutral", 0.0)
-    assert classify_text("😀👍❤️") == EmotionResult("neutral", 0.0)
-    assert classify_text("   ") == EmotionResult("neutral", 0.0)
+    assert rule.classify("？？？！！！") == EmotionResult("neutral", 0.0)
+    assert rule.classify("😀👍❤️") == EmotionResult("neutral", 0.0)
+    assert rule.classify("   ") == EmotionResult("neutral", 0.0)
 
 
-def test_threshold_is_configurable() -> None:
+def test_rule_threshold_is_configurable(rule: RuleBasedEmotionClassifier) -> None:
     strict = RuleBasedEmotionClassifier(threshold=10.0)
     assert strict.classify("非常好的体验").label == "neutral"
     lenient = RuleBasedEmotionClassifier(threshold=0.1)
     # "有点慢" score ~ -0.6 -> negative under 0.5; "排队" alone ~ -0.4 is neutral
     # by default but becomes negative with a 0.1 threshold.
-    mild = classify_text("排队", lenient)
-    assert mild.label == "negative"
-    assert classify_text("排队").label == "neutral"
+    assert lenient.classify("排队").label == "negative"
+    assert rule.classify("排队").label == "neutral"
 
 
 def test_protocol_and_pluggable_classifier() -> None:
     engine = get_classifier()
     assert isinstance(engine, EmotionClassifier)
+    assert isinstance(get_classifier("rule"), RuleBasedEmotionClassifier)
 
     class ConstantClassifier:
         def classify(self, text: str) -> EmotionResult:
@@ -163,12 +204,68 @@ def test_protocol_and_pluggable_classifier() -> None:
     assert classify_text("非常开心", ConstantClassifier()) == EmotionResult("negative", -9.0)
 
 
-def test_classification_latency_under_20ms() -> None:
-    clf = RuleBasedEmotionClassifier(threshold=0.5)
+def test_default_engine_is_the_linear_model() -> None:
+    engine = get_classifier()
+    assert isinstance(engine, LinearEmotionClassifier)
+    # Built once and cached; an unknown engine name fails loudly.
+    assert get_classifier() is engine
+    assert get_classifier("model") is engine
+    with pytest.raises(ValueError):
+        get_classifier("llm")
+
+
+def test_model_matches_sklearn_reference(model: LinearEmotionClassifier) -> None:
+    data = json.loads(PARITY_PATH.read_text(encoding="utf-8"))
+    assert len(data["cases"]) >= 10
+    for case in data["cases"]:
+        result = model.classify(case["text"])
+        assert result.label == case["label"], (case["text"], result)
+        probabilities = model.predict_proba(case["text"])
+        for label, expected in case["proba"].items():
+            assert probabilities[label] == pytest.approx(expected, abs=1e-3), (case["text"], label)
+        expected_score = case["proba"]["positive"] - case["proba"]["negative"]
+        assert result.score == pytest.approx(expected_score, abs=2e-3), case["text"]
+
+
+def test_model_handles_empty_and_symbol_only_input(model: LinearEmotionClassifier) -> None:
+    # Empty / whitespace content is neutral with a zero score.
+    assert model.classify("") == EmotionResult("neutral", 0.0)
+    assert model.classify("   ") == EmotionResult("neutral", 0.0)
+    # Pure punctuation / emoji never become positive or negative.
+    for text in ("？？？！！！", "😀👍❤️"):
+        result = model.classify(text)
+        assert result.label == "neutral", (text, result)
+        assert abs(result.score) <= 0.5
+
+
+def test_model_score_sign_follows_label_and_is_deterministic(model: LinearEmotionClassifier) -> None:
+    for item in _load_samples():
+        result = model.classify(item["text"])
+        if result.label == "positive":
+            assert result.score > 0, (item["text"], result)
+        elif result.label == "negative":
+            assert result.score < 0, (item["text"], result)
+        else:
+            assert abs(result.score) <= 0.5, (item["text"], result)
+        assert model.classify(item["text"]) == result
+
+
+def test_rule_classification_latency_under_20ms(rule: RuleBasedEmotionClassifier) -> None:
     text = "这次的新功能非常棒，但流程有点繁琐，希望继续优化细节！！" * 8
     runs = 100
     started = time.perf_counter()
     for _ in range(runs):
-        clf.classify(text)
+        rule.classify(text)
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    assert elapsed_ms / runs < 20.0
+
+
+def test_model_classification_latency_under_20ms(model: LinearEmotionClassifier) -> None:
+    # Worst case: a full 500-character card (~600 chars here).
+    text = "这次的新功能非常棒，但流程有点繁琐，希望继续优化细节！！" * 22
+    runs = 100
+    started = time.perf_counter()
+    for _ in range(runs):
+        model.classify(text)
     elapsed_ms = (time.perf_counter() - started) * 1000
     assert elapsed_ms / runs < 20.0

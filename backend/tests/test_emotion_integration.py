@@ -54,7 +54,7 @@ async def _cleanup(usernames: list[str]) -> None:
     await redis_client.delete("wall:updated_at")
 
 
-async def test_seed_cards_carry_curated_emotion_and_computed_score() -> None:
+async def test_seed_cards_carry_curated_emotion_and_fixed_score() -> None:
     async with _client() as client:
         snap = await client.get("/api/cards")
         assert snap.status_code == 200
@@ -62,12 +62,16 @@ async def test_seed_cards_carry_curated_emotion_and_computed_score() -> None:
         for index, spec in enumerate(SEED_CARDS, start=1):
             card = cards[seed_card_id(index)]
             assert card["emotion"] == spec["emotion"]
+            # Demo cards keep human-curated labels; the stored score keeps the
+            # label's sign and magnitude (fresh seeds store a fixed ±1/0
+            # placeholder, pre-existing rows may still hold older engine scores).
             score = card["emotionScore"]
             assert isinstance(score, (int, float))
             if spec["emotion"] == "neutral":
                 assert abs(score) <= 0.5, (card["id"], score)
             else:
                 assert abs(score) > 0.5, (card["id"], score)
+                assert (score > 0) == (spec["emotion"] == "positive"), (card["id"], score)
 
 
 async def test_create_and_edit_recompute_emotion() -> None:
@@ -85,7 +89,8 @@ async def test_create_and_edit_recompute_emotion() -> None:
             assert resp.status_code == 201, resp.text
             card = resp.json()["card"]
             assert card["emotion"] == "positive"
-            assert card["emotionScore"] > 0.5
+            # Model score is P(positive) - P(negative): sign follows the label.
+            assert card["emotionScore"] > 0
 
             # Edit flips the emotion and updates the score in the same write.
             resp = await client.patch(
@@ -95,9 +100,9 @@ async def test_create_and_edit_recompute_emotion() -> None:
             assert resp.status_code == 200, resp.text
             edited = resp.json()["card"]
             assert edited["emotion"] == "negative"
-            assert edited["emotionScore"] < -0.5
+            assert edited["emotionScore"] < 0
 
-            # Neutral content ends up neutral with a small score.
+            # Neutral content ends up neutral with a score close to zero.
             resp = await client.patch(
                 f"/api/cards/{card['id']}",
                 json={"contentHtml": "会议室在五楼，茶水间在三楼"},

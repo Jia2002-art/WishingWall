@@ -25,7 +25,8 @@
 | `MYSQL_ROOT_PASSWORD` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | 演示默认值 | **生产必须用 `.env` 覆盖** |
 | `API_WORKERS` | `1` | 每个 api 容器的 uvicorn 进程数。广播扇出是 CPU 密集型，可按容器 CPU 核数调到 2–4 |
 | `DB_POOL_SIZE` / `DB_MAX_OVERFLOW` | `10` / `20` | 每个 worker 独立连接池；**连接预算**：`api 实例数 × API_WORKERS × (DB_POOL_SIZE + DB_MAX_OVERFLOW) < MySQL max_connections(500)`。默认 1×1×30=30；2 实例 × 4 worker × 30=240 |
-| `EMOTION_THRESHOLD` | `0.5` | 情绪正/负判定阈值 |
+| `EMOTION_ENGINE` | `model` | 情绪引擎：`model` = 随包字符 n-gram 线性模型（默认）；`rule` = 词典规则回退（应急，重启容器生效，无需重建镜像） |
+| `EMOTION_THRESHOLD` | `0.5` | 仅规则回退引擎使用：情绪正/负判定阈值 |
 | `AVATAR_MAX_BYTES` | `2097152` | 用户上传头像的字节上限（默认 2MB）；超过返回 413 `FILE_TOO_LARGE`。Nginx `client_max_body_size` 为 `3m`，调大该值时需同步调大 Nginx 限制 |
 | `WS_OUTBOX_MAX` | `4096` | 单连接出站队列/快照前 buffer 的帧数上限；超过后以 `1013` 关闭慢消费者（客户端自动重连 + 快照恢复），防止极端过载时积压无界 |
 | `WS_MAX_SIZE` | `65536` | 入站 WS 单帧字节上限（uvicorn `--ws-max-size`），超限由协议层以 `1009` 关闭 |
@@ -44,6 +45,21 @@ docker compose down -v                             # 连同 MySQL/Redis 数据�
 ```
 
 修改了 `backend/` 或 `frontend/` 代码后必须重新构建对应镜像（`docker compose build api nginx` 或 `up -d --build`）。扩容后各容器自带 Redis 订阅与本地连接表；Nginx 通过 Docker DNS 在实例间分发新连接。
+
+### 1.4 情绪模型（重训 / 校验 / 回退）
+
+- 运行时默认使用随包线性模型 `backend/app/emotion/data/emotion_linear_v3.bin.gz`（233 KB：22,918 项字符 1–4-gram 词表 + idf + 3×22,918 权重；构建进 api 镜像，无额外 Python 依赖）。首次加载约 0.5 s/worker，短句约 0.04 ms、500 字卡片约 0.6 ms。
+- 评测口径：独立手写 `scripts/emotion/data/test_v4_360.json` **75.0%**（Macro-F1 0.748；标签为 LLM 撰写、待人工复核）；`fresh_holdout_180.json` 91.7%、`blind_300.json` 99.0% 为同分布回归参考。已知盲区：80 字以上长文本 / 多主题权衡、极短未登录词、否定+正面与转折难例。
+- 重训 / 导出（宿主机，需要 scikit-learn，仅训练时使用）：
+
+```bash
+python scripts/emotion/export_model.py            # 重训 + 写模型文件 + 与 sklearn 逐条比对
+python scripts/emotion/export_model.py --check    # 仅校验现有模型文件
+docker compose build api && docker compose up -d api   # 新模型随镜像生效
+```
+
+- 应急回退：`EMOTION_ENGINE=rule docker compose up -d api`（不重建镜像）切回 `RuleBasedEmotionClassifier` 词典规则；回退后 `emotionScore` 语义变为规则词典分（`EMOTION_THRESHOLD` 生效）。
+- 存量卡片：切换引擎不会回算历史卡片的 `emotion` / `emotionScore`（仅新建 / 编辑时按当前引擎计算）；演示种子卡片使用人工策展标签 + 固定占位分（±1 / 0），`sh scripts/reset_demo.sh` 后写入新值。
 
 ---
 
@@ -277,6 +293,30 @@ python scripts/bench_snapshot.py --cards 5000 --rounds 20 --json-out snapshot-re
 - 结论：满足 SPEC §5.5「5,000 张活跃卡片，快照加载 P95 < 1s」的目标（余量约 3 倍）。
 - 曾试验给 `cards(created_at, id)` 增加复合索引，P95 在噪声范围内无显著变化（5,000 行排序代价可忽略），因此**不引入该迁移**，保持 schema 与 `0001_initial` 一致。
 - 脚本复用现有 compose 栈与演示账号（第一个用户）；若该账号密码不是 `demo123456` 则自动跳过登录口径，只测游客。
+
+### 5.10 业务峰值短测：600 连接 / 10 写/秒（2026-12-17）
+
+> 目的：验证 SPEC §5.5 设计输入的业务峰值（600 人同时在线、约 7.5 写/秒，取 10 写/秒）下的延迟，区别于 §5.5 的 10× 余量饱和压测（1,000 连接 / 100 写/秒，扇出 10 万帧/秒）。
+
+**负载与参数**：`scripts/loadtest.py --connections 600 --writers 20 --observers 10 --sustained-rate 10 --sustained-seconds 60 --burst-rate 1 --burst-seconds 1 --shards 4`。600 连接 = 20 认证写者（各独立限流桶，0.5 写/秒）+ 10 观察者 + 570 游客；持续 10 写/秒 × 60s 共 600 次混合写（create 10% / update 20% / move 30% / like 40%）；burst 仅 1 写/秒 × 1s（近似无突发）；**压测端与 Docker 同机**（16 逻辑核、31.8 GiB RAM、Docker Desktop），4 个分片进程与服务端争抢 CPU。两轮之间用 `sh scripts/reset_demo.sh` 清数据；参考部署轮结束后已回退为默认 1 api × 1 worker。
+
+| 指标 | 1 api × 1 worker（当前默认） | 2 api × 4 worker（参考部署） | 目标 |
+|---|---|---|---|
+| 建连 | 600/600，0 错误，建连 4.4–5.8s/分片 | 600/600，0 错误，建连 1.4s/分片 | — |
+| 持续写入 | 600/600 成功，0 失败 | 600/600 成功，0 失败 | 错误率 < 0.1% ✅ |
+| ack 延迟 P50 / P95 / P99（ms） | 155.3 / 200.5 / 293.5 | **63.5 / 102.8 / 141.3** | P95 < 100ms：单实例 ❌；参考部署基本达标（102.8ms，含同机客户端调度噪声） |
+| e2e 广播延迟 P50 / P95 / P99（ms） | 85.2 / 153.2 / 191.4 | **57.4 / 94.9 / 121.6** | P95 < 500ms ✅ |
+| dispatch lag P95（ms） | 1.6 | 24.9 | —（参考部署轮客户端 4 分片争抢更明显） |
+| 扇出覆盖率 | 100%（344,280 / 344,280） | 99.88%（343,851 / 344,280，少 429 帧） | 不丢帧：单实例 ✅；参考部署轮缺失 0.12%，API 日志无 error/overflow，疑似尾帧未在 1.0s 静默窗口内计入 |
+| api CPU 均值 / 峰值 | 60.2% / 95.8%（单核接近打满） | 74.8% / 328.1%（api-1）；69.1% / 324.2%（api-2） | — |
+| nginx / mysql / redis CPU 均值 | 14.3% / 5.5% / 1.7% | 21.1% / 18.4% / 6.1% | — |
+| api RSS 均值 / 峰值（MiB） | 132.7 / 136.7 | 344.1 / 345.4；371.7 / 372.4 | — |
+
+**结论**：
+- 业务峰值下 **e2e 广播延迟 P95 为 95–153ms**，远低于 500ms 目标；写操作 0 失败、单实例轮扇出 100% 覆盖、内存平稳。
+- **服务端 ack P95**：默认单实例 200ms，未达 100ms 目标（单 worker 在峰值时单核接近 96%，事件循环排队）；参考部署 2×4 worker 降到 **102.8ms**（P50 63.5ms），基本贴近目标，其中还包含 dispatch lag P95 24.9ms 的测量噪声。
+- 对比 §5.5 饱和点（100 写/秒 × 1,000 连接 = 10 万帧/秒，实测 ack P95 14.7s），业务峰值（10 写/秒 × 600 连接 = 6,000 帧/秒）的负载只有其约 1/17；**秒级延迟仅出现在 10× 余量饱和压测点**，不是业务峰值表现。
+- 数据留存：`.workbuddy/tmp/loadtest-600x10-single.json`、`.workbuddy/tmp/loadtest-600x10-ref.json`（未入库）；压测产生的 `lt*` 账号/卡片已用 `reset_demo.sh` 清理（8 用户 / 10 卡 / 31 赞，旧会话清空需重新登录）。
 
 ---
 

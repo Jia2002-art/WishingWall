@@ -1,8 +1,9 @@
-"""Rule-based Chinese emotion classifier (SPEC §6.1).
+"""Rule-based Chinese emotion classifier (SPEC §6.1) — fallback engine.
 
-The classifier is deliberately small, deterministic and network-free so that a
-card's emotion is computed in well under 20 ms on the write path.  It follows
-five rules:
+The default engine is now the packaged linear model (``linear.py``); this
+lexicon engine stays available via ``EMOTION_ENGINE=rule`` as an emergency
+fallback and for its unit tests.  It is deterministic and network-free and
+follows five rules:
 
 1. weighted sentiment words from ``lexicon.py`` (longest match wins);
 2. negation window: an odd number of negations in the 3 characters before a
@@ -16,9 +17,8 @@ five rules:
 Polarity characters inside ``lexicon.NEUTRAL_COMPOUNDS`` ("负责人", "说好的")
 are masked before scoring so they never count as sentiment words.
 
-The public surface is the ``EmotionClassifier`` protocol plus ``classify_text``;
-replacing the rules with an ML model / LLM later only requires implementing the
-protocol, callers (``card_service``) stay untouched.
+This module owns the shared types (``EmotionResult``, ``EmotionLabel`` and the
+``EmotionClassifier`` protocol); ``app.emotion`` wires the pluggable engines.
 """
 from __future__ import annotations
 
@@ -26,8 +26,6 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Literal, Protocol, runtime_checkable
-
-from app.config import settings
 
 from . import lexicon
 
@@ -160,7 +158,13 @@ class RuleBasedEmotionClassifier:
     """Lexicon + negation / degree / tone / contrast rules (SPEC §6.1)."""
 
     def __init__(self, threshold: float | None = None) -> None:
-        self.threshold = settings.emotion_threshold if threshold is None else float(threshold)
+        if threshold is None:
+            # Imported lazily so the emotion package (and its model loader) can
+            # be imported by offline tooling without pydantic-settings.
+            from app.config import settings
+
+            threshold = settings.emotion_threshold
+        self.threshold = float(threshold)
 
     def classify(self, text: str) -> EmotionResult:
         # NFKC folds full-width punctuation and compatibility forms; whitespace
@@ -188,15 +192,3 @@ class RuleBasedEmotionClassifier:
         else:
             label = "neutral"
         return EmotionResult(label, score)
-
-
-default_classifier = RuleBasedEmotionClassifier()
-
-
-def get_classifier() -> EmotionClassifier:
-    return default_classifier
-
-
-def classify_text(text: str, classifier: EmotionClassifier | None = None) -> EmotionResult:
-    """Classify card plain text; pass a custom classifier to swap the backend."""
-    return (classifier or default_classifier).classify(text)

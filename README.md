@@ -114,16 +114,13 @@ sh scripts/verify.sh
 
 ## 拓展功能（M4）
 
-- **情绪规则引擎**（`backend/app/emotion/`）：服务端对卡片纯文本做三分类 `positive / neutral / negative`，输出 `{label, score}`：
-  - 词典（`lexicon.py`，独立文件可直接维护，词语权重可调；当前正面 149、负面 185）最长匹配优先；含「负责人 / 说好的 / 好像 / 好多 / 只好 / 正好 / 刚好 / 好不容易 等」11 个无情感复合词屏蔽表，避免字面命中「负责 / 好」；
-  - 否定词窗口（情感词前 3 字内的「不/没/没有/别/未…」奇数个 → 极性翻转并降权 0.7，偶数个抵消；「特别」中的「别」不会误判；窗口不跨越前一个已匹配情感词，避免「不难解决」双重计数）；
-  - 程度副词（「很/非常/太/特别…」加权；「有点/有些/稍微」降权；取紧邻情感词的那个）；
-  - 标点语气（感叹号 / 波浪号轻微放大得分的绝对值；不改变 0 分）；
-  - 「但/不过/却/然而…」转折分句：转折前分句权重 0.8，最后一个分句 1.2（后句主导）；「不但」不算转折；
-  - 汇总 `score` 与阈值比较（`> +阈值` 正面、`< -阈值` 负面，默认阈值 `0.5`，可用环境变量 `EMOTION_THRESHOLD` 覆盖）；无情感词、纯表情、纯符号均返回 `neutral`、`score = 0`。
-  - `EmotionClassifier` 为 `Protocol`，`card_service` 只调用 `classify_text(text)`，未来可替换为模型/LLM 而不改调用方；单条耗时远小于 20ms，无网络依赖。
-  - 创建 / 编辑卡片时实时计算并入库（`emotion` + `emotionScore`）；种子数据保留人工校对标签，启动时预计算分数，测试断言 10 条种子全部与规则一致。
-  - 样例集：`backend/tests/data/emotion_samples.json`（91 条，覆盖正/负/中、否定、但/不过转折、无情感复合词、网络用语、感叹/波浪号、纯表情、纯符号），当前准确率 100%，测试要求 ≥ 90% 并固化；词典在 2026-12-17 对照 HowNet 与大连理工情感词表（经 cnsenti 仓库）筛选补齐，并在 109 条职场反馈 dev 集上验证（66.1% → 99.1%，剩余 1 条为长距离否定规则限制）。
+- **情绪分类**（`backend/app/emotion/`）：服务端对卡片纯文本做三分类 `positive / neutral / negative`，输出 `{label, score}`：
+  - 默认引擎 `LinearEmotionClassifier`（`linear.py` + 随包权重 `data/emotion_linear_v3.bin.gz`，233 KB）：**字符 1–4-gram TF-IDF**（`min_df=2`、`sublinear_tf`、L2 归一化）+ **多项逻辑回归**，训练语料 5000 条职场反馈短句（`scripts/emotion/data/train_all_v3.json`，LLM 撰写、待人工复核）。运行时为纯 Python 标准库推理（不引入 numpy / scikit-learn），`score = P(positive) − P(negative) ∈ [−1, 1]`；短句约 0.04 ms/条、500 字卡片约 0.6 ms，空/纯空白 → `neutral, 0`。
+  - 评测：独立手写 360 条高难例测试集（`scripts/emotion/data/test_v4_360.json`）**75.0%**（Macro-F1 0.748；规则引擎 48.9%）；同分布 `blind_300` 99.0%、`fresh_holdout_180` 91.7%（曾用于指导补数据，仅作回归参考）。已知盲区：长文本/多主题（10 条种子长文案仅 4 条一致）、极短未登录词、否定+正面/转折难例。
+  - 重训/导出：`python scripts/emotion/export_model.py`（需要 scikit-learn，仅训练时使用）；脚本重训、写二进制，并逐条校验运行时推理与 sklearn 输出一致、断言独立测试集 75.0%。
+  - 回退引擎（`EMOTION_ENGINE=rule`）：`RuleBasedEmotionClassifier`（`classifier.py` + `lexicon.py`，正面 149 / 负面 185 词、否定窗口、程度副词、转折分句、语气放大，阈值 `EMOTION_THRESHOLD=0.5`）保留为应急方案；91 条样例集 100%。
+  - `EmotionClassifier` 为 `Protocol`，`card_service` 只调用 `classify_text(text)`；创建 / 编辑卡片时实时计算并入库（`emotion` + `emotionScore`）；种子卡片保留人工策展标签与固定占位分（±1 / 0），不随引擎变化。
+  - 回归夹具：`backend/tests/data/emotion_samples.json`（91 条，正/负/中、否定、转折、复合词、网络用语、表情、符号）规则与模型均 100%（短句同分布）；`emotion_model_parity.json`（18 条 sklearn 参考输出）验证运行时推理概率误差 < 1e-3。
 - **情绪着色**：卡片底色 `#E1FCE4`（正面）/ `#F2F3F7`（中性）/ `#FFE9EE`（负面），正文保持深色；编辑导致情绪翻转时底色随广播以 240ms 过渡切换；选中卡片右上角显示「正面 / 中性 / 负面」小标签（作者选中时「编辑」按钮左移避让）。
 - **情绪占比条**：顶部计数下方居中 440×24 全圆角胶囊堆叠条（`EmotionRatioBar.vue`），三段颜色 `#48D06A / #B7B9C1 / #FF5C7A`，宽度按占比、`宽度 ≥ 68px` 才显示段内白字「正面 46%」，否则仅保留颜色与 tooltip（含条数）；百分比用**最大余数法**取整、三段之和恒为 100（同余数按正面→中性→负面的固定顺序）；卡片为 0 时显示灰条 +「暂无反馈」；数据变化时宽度过渡动画。
 - **智能整理**：工具栏右侧黑色胶囊按钮「智能整理」（星形图标），激活后变蓝并显示「恢复布局」：
@@ -171,7 +168,7 @@ npm test           # Vitest（jsdom）63 passed：坐标换算、配色、净化
 npm run build      # vue-tsc 类型检查 + 生产构建
 ```
 
-当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **58 passed**；前端 `npm test` → **63 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
+当前测试基线（2026-12-17）：后端 `RUN_INTEGRATION=1 pytest -q` → **69 passed**；前端 `npm test` → **63 passed**，`npm run build` 通过。一键回归：`sh scripts/verify.sh`（栈需已启动、前端已安装依赖）。CI（`.github/workflows/ci.yml`）在 push/PR 时执行等价检查：后端在容器内跑 pytest（MySQL/Redis 由 compose 提供），前端跑 Vitest 与类型检查/构建。
 
 ## 目录结构
 
@@ -179,7 +176,7 @@ npm run build      # vue-tsc 类型检查 + 生产构建
 backend/            FastAPI 应用、Alembic 迁移、测试
 frontend/           Vue 3 + TypeScript + Vite
 deploy/             nginx 配置、api 容器入口脚本
-scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）
+scripts/            reset_demo.sh（重置演示数据）、backup.sh / restore.sh（备份恢复）、loadtest.py（压测）、bench_snapshot.py（快照基准）、verify.sh（一键回归）、emotion/（模型重训/导出脚本与训练、评测数据）
 docs/               SPEC.md（需求与验收）、PLAN.md（执行计划）、ARCHITECTURE.md（架构）、PROTOCOL.md（实时协议）、OPERATIONS.md（运维与容量）
-backend/app/emotion/    情绪词典（lexicon.py）与规则分类器（classifier.py，EmotionClassifier 协议）
+backend/app/emotion/    线性模型（linear.py + data/emotion_linear_v3.bin.gz，默认）、词典规则回退（classifier.py + lexicon.py）、EmotionClassifier 协议
 ```

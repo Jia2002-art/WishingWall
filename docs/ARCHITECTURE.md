@@ -49,7 +49,7 @@ WishingWall 是一面多人实时评论墙：浏览器在 1820×1010 的逻辑�
 ```
 backend/app/
   main.py                FastAPI 应用装配：中间件、路由（/api、/ws）、启动/关闭 hub
-  config.py              pydantic-settings 环境配置（DB/Redis/Cookie/限流/情绪阈值/WS）
+  config.py              pydantic-settings 环境配置（DB/Redis/Cookie/限流/情绪引擎与阈值/WS）
   db.py                  SQLAlchemy 2 async engine/session（aiomysql）
   redis_client.py        redis.asyncio 客户端
   errors.py              AppError + 统一错误响应 {code,message}
@@ -60,7 +60,8 @@ backend/app/
                          hub.py（本实例连接表、有序发送队列、Redis 订阅扇出、presence 对账）
                          ops.py（WS 写路径：会话复核/幂等/事务/广播/ack）
   services/              auth_service.py / avatar_service.py / card_service.py / card_rules.py / richtext.py / realtime.py
-  emotion/               lexicon.py（词典） / classifier.py（规则引擎 + Protocol 接口）
+  emotion/               linear.py（随包线性模型推理，纯标准库，默认）+ data/emotion_linear_v3.bin.gz /
+                         classifier.py（规则回退引擎 + Protocol / EmotionResult）/ lexicon.py（规则词典）
   models/                user.py / card.py / like.py
   seed.py                幂等种子（8 演示账号 + 10 卡片）；--reset 清数据、清理上传头像并轮换 epoch
   static/avatars/        种子头像（来自原型导出）
@@ -150,7 +151,8 @@ WS frame card.create/update/move/like(opId, payload)
 
 ### 4.5 情绪引擎与拓展视图
 
-- `emotion/classifier.py`：`RuleBasedEmotionClassifier` 实现 `EmotionClassifier` Protocol；词典独立在 `lexicon.py`（当前正面 149、负面 185，2026-12-17 对照 HowNet / 大连理工情感词表筛选补齐）。先屏蔽无情感复合词（`NEUTRAL_COMPOUNDS`：负责人 / 说好的 / 好像 / 好多 / 只好 / 正好 / 刚好 / 好不容易 等 11 项）→ 按转折词分句 → 最长匹配词典 → 否定窗口（前 3 字，奇数翻转并 ×0.7、偶数抵消；屏蔽「特别/不错/不但」等复合词；窗口不跨越前一个已匹配情感词，避免「不难解决」双重计数）→ 紧邻程度副词（「有点/稍微」降权）→ 感叹号/波浪号放大绝对值 → 转折分句权重（前 0.8/末 1.2，「不但」不切分）→ 阈值（默认 0.5，可 `EMOTION_THRESHOLD` 覆盖）；无情感词/纯表情/纯符号 → `neutral, 0`。创建/编辑时入库 `emotion` 与 `emotion_score`。
+- `emotion/linear.py`（默认引擎，2026-12-17 起）：`LinearEmotionClassifier` 读取随包 `data/emotion_linear_v3.bin.gz`（232.6 KiB：magic + JSON header + 22,918 项词表 + float32 idf + 3×22,918 coef），用纯标准库复刻 sklearn `TfidfVectorizer(analyzer="char", ngram_range=(1,4), min_df=2, sublinear_tf=True, norm="l2")` 的 transform（小写、`\s\s+` 空白压缩、n-gram 计数、`1+ln(tf)`×idf、L2）与 LogisticRegression 决策/softmax；`score = P(positive) − P(negative)`，空/纯空白 → `neutral, 0`。模型由 `scripts/emotion/export_model.py` 在 5000 条合成短句上重训导出，逐条校验运行时与 sklearn 输出一致（概率误差 < 1e-7）；容器实测加载 ~0.5 s/worker、短句 0.04 ms、500 字 ~0.6 ms。评测：独立手写 360 条 75.0%（Macro-F1 0.748，规则 48.9%）；同分布 blind_300 99.0% / holdout_180 91.7% 仅回归参考；长文本/多主题与极短未登录词为已知盲区（10 条人工策展种子长文案仅 4 条一致，故种子卡片不依赖引擎）。
+- `emotion/classifier.py`（回退引擎，`EMOTION_ENGINE=rule`）：`RuleBasedEmotionClassifier` 实现 `EmotionClassifier` Protocol；词典独立在 `lexicon.py`（当前正面 149、负面 185，2026-12-17 对照 HowNet / 大连理工情感词表筛选补齐）。先屏蔽无情感复合词（`NEUTRAL_COMPOUNDS`：负责人 / 说好的 / 好像 / 好多 / 只好 / 正好 / 刚好 / 好不容易 等 11 项）→ 按转折词分句 → 最长匹配词典 → 否定窗口（前 3 字，奇数翻转并 ×0.7、偶数抵消；屏蔽「特别/不错/不但」等复合词；窗口不跨越前一个已匹配情感词，避免「不难解决」双重计数）→ 紧邻程度副词（「有点/稍微」降权）→ 感叹号/波浪号放大绝对值 → 转折分句权重（前 0.8/末 1.2，「不但」不切分）→ 阈值（默认 0.5，可 `EMOTION_THRESHOLD` 覆盖）；无情感词/纯表情/纯符号 → `neutral, 0`。创建/编辑时入库 `emotion` 与 `emotion_score`；`app.emotion.__init__` 按 `settings.emotion_engine`（默认 `model`）缓存引擎单例并暴露 `get_classifier / classify_text`，`card_service` 调用方无感；种子卡片保留人工策展标签 + 固定占位分（±1 / 0）。
 - 卡片底色三色 token：正面 `#E1FCE4` / 中性 `#F2F3F7` / 负面 `#FFE9EE`，编辑翻转时 240ms 过渡。
 - 占比条：前端由当前卡片集合计算，`computeEmotionShares` 用最大余数法保证三段之和恒为 100；段宽 <68px 省略段内文字保留 tooltip；空数据灰条「暂无反馈」。
 - 智能整理：`organizeLayout` 纯函数把卡片按情绪排三列（列中心 578/910/1242、列宽 300、间距 32、列内按原始 y 升序、间距 24、旋转 0）；只是派生视图，不写库、不产生 WS 写帧；列超画布高度时滚轮平移并自动定位新增/编辑卡。
@@ -184,7 +186,7 @@ WS frame card.create/update/move/like(opId, payload)
 
 ## 7. 测试与可观测性
 
-- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 58 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压/Hub 用户缓存刷新）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、资料接口集成（昵称/头像生命周期、presence 刷新、类型与体积校验）、情绪引擎 91 条样例集、无情感复合词屏蔽、最长匹配与否定边界及种子一致性。
+- 后端测试（`backend/tests/`，容器内 `RUN_INTEGRATION=1 pytest`，当前 69 项）：富文本净化/几何规则、卡片接口与权限、WS 单元（退避/协议工具/紧凑编码/presence 合并/慢消费者背压/Hub 用户缓存刷新）、真实协议集成（双 Hub 模拟跨实例广播、幂等、越权、限流、presence、心跳、断线补快照）、资料接口集成（昵称/头像生命周期、presence 刷新、类型与体积校验）、情绪引擎（默认随包线性模型：91 条样例与训练内回归、18 条 sklearn 参考输出 parity、空/符号边界、score 符号与确定性、延迟 <20ms；`EMOTION_ENGINE=rule` 回退：词典样例 100%、无情感复合词屏蔽、最长匹配与否定边界、阈值、种子一致；种子固定占位分）。
 - 前端测试（Vitest + jsdom，当前 63 项）：坐标换算与钳制、净化、情绪占比/整理布局、实时退避与 seq 判定、主要组件交互与 props、toast 语义角色、卡片键盘操作与无障碍标签、资料弹窗与 store 资料同步。
 - 一键回归：`sh scripts/verify.sh`（容器内后端 pytest + 前端 Vitest + 类型检查/构建）；CI `.github/workflows/ci.yml` 在 push/PR 时执行等价检查；快照基准 `python scripts/bench_snapshot.py`（见 `OPERATIONS.md` §5.9）。
 - 浏览器走查：用本机 Chrome headless + CDP 驱动完整用户路径（临时脚本不入库），覆盖 AC-06~24 与真实双实例/断网场景。

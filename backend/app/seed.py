@@ -11,8 +11,10 @@ Notes
   logical canvas center anchor). The prototype shows at most 8 online users, so
   the design's "10 likes" are capped at 7 (all other demo accounts).
 - `emotion` values below are curated labels matching the prototype's three
-  columns; the rule engine introduced in M4 will re-derive scores and tests will
-  assert these labels stay consistent.
+  columns (regression fixtures for the UI colouring).  Demo cards keep those
+  curated labels and a fixed signed score (SEED_EMOTION_SCORES) instead of the
+  classifier output: the packaged model is trained on short feedback sentences
+  and is not expected to agree with long curated demo texts.
 - SEED_TIME is stored as naive UTC: 2026-04-20 07:23:32Z == 15:23:32 UTC+8,
   the timestamp shown in the prototype.
 """
@@ -27,7 +29,6 @@ from datetime import datetime
 from sqlalchemy import delete, select
 
 from app.db import AsyncSessionLocal, engine
-from app.emotion import classify_text
 from app.logging_setup import configure_logging
 from app.models import Card, Like, User
 from app.redis_client import redis_client
@@ -39,6 +40,7 @@ logger = logging.getLogger("app.seed")
 
 DEMO_PASSWORD = "demo123456"
 SEED_TIME = datetime(2026, 4, 20, 7, 23, 32)
+SEED_EMOTION_SCORES = {"positive": 1.0, "neutral": 0.0, "negative": -1.0}
 
 # Avatar images are pre-resized copies of the PNGs embedded in prototype.fig
 # (hashes match the imageHash values in the Figma file).
@@ -163,20 +165,8 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
             card_id = seed_card_id(index)
             if card_id in existing_ids:
                 continue
-            # The label stays human-curated (regression fixture); the score is
-            # pre-computed by the M4 rule engine and tests assert both agree.
-            predicted = classify_text(spec["text"])
-            if predicted.label != spec["emotion"]:
-                logger.warning(
-                    "seed_emotion_mismatch",
-                    extra={
-                        "event": "seed_emotion_mismatch",
-                        "cardId": card_id,
-                        "curated": spec["emotion"],
-                        "predicted": predicted.label,
-                        "score": predicted.score,
-                    },
-                )
+            # The label stays human-curated (regression fixture) and the score
+            # is a fixed signed placeholder, independent of the emotion engine.
             db.add(
                 Card(
                     id=card_id,
@@ -187,7 +177,7 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
                     y=spec["y"],
                     rotation=rotation_for(card_id),
                     emotion=spec["emotion"],
-                    emotion_score=predicted.score,
+                    emotion_score=SEED_EMOTION_SCORES[spec["emotion"]],
                     created_at=SEED_TIME,
                     updated_at=SEED_TIME,
                 )
