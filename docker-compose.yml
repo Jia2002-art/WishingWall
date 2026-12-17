@@ -68,6 +68,11 @@ services:
       EMOTION_THRESHOLD: ${EMOTION_THRESHOLD:-0.5}
       WS_OUTBOX_MAX: ${WS_OUTBOX_MAX:-4096}
       WS_MAX_SIZE: ${WS_MAX_SIZE:-65536}
+      AVATAR_MAX_BYTES: ${AVATAR_MAX_BYTES:-2097152}
+    volumes:
+      # Uploaded avatars are written by whichever replica handles the upload and
+      # served by every replica via /api/static/uploads/...
+      - avatar_uploads:/app/app/static/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -105,3 +110,4 @@ services:
 volumes:
   mysql_data:
   redis_data:
+  avatar_uploads:

@@ -15,6 +15,7 @@ from sqlalchemy import delete, select
 from app.db import AsyncSessionLocal, engine
 from app.models import Card, Like, User
 from app.redis_client import redis_client
+from app.services import avatar_service
 
 
 @pytest.fixture(autouse=True)
@@ -22,9 +23,14 @@ async def _test_isolation():
     yield
     try:
         async with AsyncSessionLocal() as db:
-            user_ids = list(
-                (await db.scalars(select(User.id).where(User.username.like("it%")))).all()
-            )
+            user_rows = (
+                await db.execute(
+                    select(User.id, User.avatar_type, User.avatar_value).where(
+                        User.username.like("it%")
+                    )
+                )
+            ).all()
+            user_ids = [row[0] for row in user_rows]
             if user_ids:
                 card_ids = list(
                     (await db.scalars(select(Card.id).where(Card.author_id.in_(user_ids)))).all()
@@ -37,6 +43,9 @@ async def _test_isolation():
                 await db.commit()
                 for uid in user_ids:
                     await redis_client.delete(f"rl:write:{uid}")
+                for _, avatar_type, avatar_value in user_rows:
+                    if avatar_type == "image":
+                        avatar_service.delete_uploaded_avatar(avatar_value)
             # Let meta.updatedAt fall back to the latest DB row again.
             await redis_client.delete("wall:updated_at")
     finally:

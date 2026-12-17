@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_optional_user
+from app.api.deps import get_optional_user, require_user
 from app.config import settings
 from app.db import get_db
 from app.errors import AppError
 from app.models import User
 from app.redis_client import redis_client
-from app.schemas.auth import LoginRequest, RegisterRequest
+from app.schemas.auth import LoginRequest, ProfileUpdateRequest, RegisterRequest
 from app.services import auth_service
 
 router = APIRouter()
@@ -77,4 +77,43 @@ async def logout(request: Request, response: Response) -> dict:
 async def me(user: User | None = Depends(get_optional_user)) -> dict:
     if user is None:
         raise AppError(401, "UNAUTHENTICATED", "请先登录")
+    return {"user": auth_service.serialize_user(user)}
+
+
+@router.patch("/auth/profile")
+async def update_profile(
+    payload: ProfileUpdateRequest,
+    user: User = Depends(require_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    previous = user.nickname
+    user = await auth_service.update_nickname(db, user, payload.nickname)
+    if user.nickname != previous:
+        await auth_service.broadcast_profile_update(user)
+    return {"user": auth_service.serialize_user(user)}
+
+
+@router.post("/auth/avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    user: User = Depends(require_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    # Read one byte past the cap so oversized uploads fail without buffering it all.
+    data = await file.read(settings.avatar_max_bytes + 1)
+    await file.close()
+    user = await auth_service.update_avatar(db, user, data)
+    await auth_service.broadcast_profile_update(user)
+    return {"user": auth_service.serialize_user(user)}
+
+
+@router.delete("/auth/avatar")
+async def remove_avatar(
+    user: User = Depends(require_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    had_image = user.avatar_type == "image"
+    user = await auth_service.reset_avatar(db, user)
+    if had_image:
+        await auth_service.broadcast_profile_update(user)
     return {"user": auth_service.serialize_user(user)}

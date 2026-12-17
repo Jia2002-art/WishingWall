@@ -32,6 +32,7 @@ from app.logging_setup import configure_logging
 from app.models import Card, Like, User
 from app.redis_client import redis_client
 from app.security import hash_password
+from app.services import avatar_service
 from app.services.card_rules import rotation_for
 
 logger = logging.getLogger("app.seed")
@@ -132,6 +133,8 @@ async def run_seed(reset: bool = False) -> dict[str, int]:
             async for key in redis_client.scan_iter("sess:*"):
                 await redis_client.delete(key)
             await redis_client.delete("wall:updated_at")
+            # Uploaded avatars belong to the wiped accounts; remove orphaned files.
+            avatar_service.clear_uploaded_avatars()
             # Rotate epoch + reset seq so connected clients detect the reset and resync.
             from app.services import realtime
 

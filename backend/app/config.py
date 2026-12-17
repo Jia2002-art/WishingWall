@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     login_rate_window: int = 60
 
     card_max_chars: int = 500
+    avatar_max_bytes: int = 2 * 1024 * 1024
     write_rate_limit: int = 30
     write_rate_window: int = 10
 

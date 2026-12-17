@@ -18,6 +18,7 @@ import uuid
 from app.config import settings
 from app.models import User
 from app.redis_client import redis_client
+from app.services import avatar_service
 
 logger = logging.getLogger("app.realtime")
 
@@ -120,9 +121,7 @@ def presence_key(conn_id: str) -> str:
 
 
 def presence_entry(user: User) -> dict:
-    avatar_url = (
-        f"/api/static/avatars/{user.avatar_value}.png" if user.avatar_type == "image" else None
-    )
+    avatar_url = avatar_service.avatar_url(user.avatar_type, user.avatar_value)
     return {
         "userId": user.id,
         "nickname": user.nickname,
@@ -150,6 +149,38 @@ async def remove_presence(conn_id: str) -> None:
 async def publish_presence_change() -> None:
     # Payload is only a wake-up ping; each instance recomputes from the presence keys.
     await redis_client.publish(PRESENCE_CHANNEL, str(int(time.time() * 1000)))
+
+
+async def refresh_user_presence(user: User) -> int:
+    """Rewrite nickname/avatar on this user's live presence keys.
+
+    Called after a profile or avatar update so online lists on every instance
+    show the new identity immediately instead of waiting for the next reconnect.
+    """
+    entry = presence_entry(user)
+    updated = 0
+    async for key in redis_client.scan_iter(match=f"{PRESENCE_KEY_PREFIX}*", count=200):
+        raw = await redis_client.get(key)
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+            if not isinstance(data, dict) or int(data.get("userId", -1)) != user.id:
+                continue
+        except (TypeError, ValueError):
+            continue
+        ttl = await redis_client.ttl(key)
+        data["nickname"] = entry["nickname"]
+        data["avatar"] = entry["avatar"]
+        await redis_client.set(
+            key,
+            json.dumps(data, ensure_ascii=False),
+            ex=ttl if ttl and ttl > 0 else settings.ws_presence_ttl,
+        )
+        updated += 1
+    if updated:
+        await publish_presence_change()
+    return updated
 
 
 async def compute_online() -> list[dict]:

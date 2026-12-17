@@ -193,6 +193,27 @@ class Hub:
         for conn in list(self.conns.values()):
             conn.deliver_raw(payload)
 
+    def apply_user_update(self, event: dict) -> None:
+        """Refresh cached handshake users so later WS writes carry the new profile."""
+        try:
+            user_id = int(event.get("userId"))
+        except (TypeError, ValueError):
+            return
+        nickname = event.get("nickname")
+        avatar = event.get("avatar")
+        if not isinstance(nickname, str) or not isinstance(avatar, dict):
+            return
+        avatar_type = avatar.get("type")
+        avatar_value = avatar.get("value")
+        for conn in list(self.conns.values()):
+            if conn.user is None or conn.user.id != user_id:
+                continue
+            conn.user.nickname = nickname
+            if isinstance(avatar_type, str):
+                conn.user.avatar_type = avatar_type
+            if isinstance(avatar_value, str):
+                conn.user.avatar_value = avatar_value
+
     # ---------------------------------------------------------------- presence
 
     async def broadcast_presence(self) -> None:
@@ -220,10 +241,12 @@ class Hub:
                             if not isinstance(data, str):
                                 data = data.decode("utf-8", "replace")
                             try:
-                                json.loads(data)
+                                event = json.loads(data)
                             except (TypeError, ValueError):
                                 logger.warning("ws_bad_event", extra={"event": "ws_bad_event"})
                                 continue
+                            if isinstance(event, dict) and event.get("type") == "user.updated":
+                                self.apply_user_update(event)
                             # Fan out the exact Redis payload; no per-connection re-encoding.
                             self.broadcast_raw(data)
                         elif channel == realtime.PRESENCE_CHANNEL:

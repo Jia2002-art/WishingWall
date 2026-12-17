@@ -133,3 +133,33 @@ async def test_buffer_overflow_before_snapshot_closes_connection(
     await asyncio.wait_for(writer, timeout=1.0)
     assert ws.closed == 1013
     assert ws.sent == []
+
+
+async def test_hub_refreshes_cached_user_on_profile_update() -> None:
+    from types import SimpleNamespace
+
+    hub = Hub()
+    user = SimpleNamespace(id=7, nickname="旧名", avatar_type="letter", avatar_value="1")
+    other = SimpleNamespace(id=8, nickname="别人", avatar_type="letter", avatar_value="2")
+    conn = Connection(FakeWebSocket(), "c1", user, "tok")
+    conn_other = Connection(FakeWebSocket(), "c2", other, "tok")
+    hub.register(conn)
+    hub.register(conn_other)
+
+    hub.apply_user_update(
+        {
+            "type": "user.updated",
+            "userId": 7,
+            "nickname": "新名",
+            "avatar": {"type": "image", "value": "abc.png", "url": "/api/static/uploads/avatars/abc.png"},
+        }
+    )
+
+    assert user.nickname == "新名"
+    assert user.avatar_type == "image"
+    assert user.avatar_value == "abc.png"
+    assert other.nickname == "别人"
+    # Malformed events are ignored safely.
+    hub.apply_user_update({"type": "user.updated", "userId": "x"})
+    hub.apply_user_update({"type": "user.updated", "userId": 7, "nickname": 1})
+    assert user.nickname == "新名"

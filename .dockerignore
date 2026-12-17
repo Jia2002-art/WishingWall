@@ -13,3 +13,4 @@ frontend/dist
 .pytest_cache
 .venv
 README.md
+backend/app/static/uploads/

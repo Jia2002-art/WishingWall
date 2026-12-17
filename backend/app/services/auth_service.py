@@ -1,3 +1,4 @@
+import logging
 import re
 
 from sqlalchemy import select
@@ -8,6 +9,9 @@ from app.config import settings
 from app.errors import AppError
 from app.models import User
 from app.redis_client import redis_client
+from app.services import avatar_service, realtime
+
+logger = logging.getLogger("app.auth")
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_\u4e00-\u9fff]{3,20}$")
 LETTER_AVATAR_COUNT = 6
@@ -113,9 +117,7 @@ async def clear_login_failures(ip: str, username: str) -> None:
 
 
 def serialize_user(user: User) -> dict:
-    avatar_url = (
-        f"/api/static/avatars/{user.avatar_value}.png" if user.avatar_type == "image" else None
-    )
+    avatar_url = avatar_service.avatar_url(user.avatar_type, user.avatar_value)
     return {
         "id": user.id,
         "username": user.username,
@@ -125,3 +127,57 @@ def serialize_user(user: User) -> dict:
         "avatarUrl": avatar_url,
         "isDemo": user.is_demo,
     }
+
+
+async def update_nickname(db: AsyncSession, user: User, nickname: str) -> User:
+    value = validate_nickname(nickname, user.nickname)
+    if value != user.nickname:
+        user.nickname = value
+        await db.commit()
+        await db.refresh(user)
+    return user
+
+
+async def update_avatar(db: AsyncSession, user: User, data: bytes) -> User:
+    filename = avatar_service.save_avatar_bytes(data)
+    old_type, old_value = user.avatar_type, user.avatar_value
+    user.avatar_type = "image"
+    user.avatar_value = filename
+    try:
+        await db.commit()
+        await db.refresh(user)
+    except Exception:
+        await db.rollback()
+        avatar_service.delete_uploaded_avatar(filename)
+        raise
+    if old_type == "image" and old_value != filename:
+        avatar_service.delete_uploaded_avatar(old_value)
+    return user
+
+
+async def reset_avatar(db: AsyncSession, user: User) -> User:
+    old_type, old_value = user.avatar_type, user.avatar_value
+    user.avatar_type = "letter"
+    user.avatar_value = str(user.id % LETTER_AVATAR_COUNT)
+    await db.commit()
+    await db.refresh(user)
+    if old_type == "image" and old_value != user.avatar_value:
+        avatar_service.delete_uploaded_avatar(old_value)
+    return user
+
+
+async def broadcast_profile_update(user: User) -> None:
+    """Tell every client about new nickname/avatar and refresh presence entries."""
+    avatar = realtime.presence_entry(user)["avatar"]
+    await realtime.emit_event(
+        "user.updated",
+        {"userId": user.id, "nickname": user.nickname, "avatar": avatar},
+        actor_id=user.id,
+    )
+    try:
+        await realtime.refresh_user_presence(user)
+    except Exception:
+        logger.exception(
+            "presence_refresh_failed",
+            extra={"event": "presence_refresh_failed", "userId": user.id},
+        )

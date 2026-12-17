@@ -26,3 +26,4 @@ Thumbs.db
 .workbuddy/
 *.fig
 *.pdf
+backend/app/static/uploads/
