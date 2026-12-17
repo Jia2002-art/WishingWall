@@ -76,7 +76,7 @@ def test_model_fits_curated_sample_set(model: LinearEmotionClassifier) -> None:
     accuracy = (len(samples) - len(misses)) / len(samples)
     # These short curated sentences were part of the model's training mix, so
     # the model must reproduce them (same-distribution regression check only —
-    # independent test_v4 accuracy is 75%, see scripts/emotion/export_model.py).
+    # independent test_v4 accuracy is 74.4%, see scripts/emotion/export_model.py).
     assert accuracy == 1.0, f"misses={misses}"
 
 
@@ -269,3 +269,44 @@ def test_model_classification_latency_under_20ms(model: LinearEmotionClassifier)
         model.classify(text)
     elapsed_ms = (time.perf_counter() - started) * 1000
     assert elapsed_ms / runs < 20.0
+
+
+def test_model_fixes_production_corner_cases(model: LinearEmotionClassifier) -> None:
+    """Regressions found in production screenshots on 2026-12-17 (v3 misses).
+
+    v3 leaned on a handful of topic/letter fragments ("！" as positive, "i" from
+    "nice", "字" from "签字") and mislabelled short OOV inputs.  v4 added 822
+    targeted sentences plus a low-coverage fallback; all four must now be right.
+    """
+    expected = {
+        "公司不当人啊！": "negative",  # v3: positive (！+ 公司 outvoted 不/人)
+        "公司做个人吧": "negative",  # v3: neutral (positive 公司 cancelled negative 人/个)
+        "hi": "neutral",  # v3: positive (single hit "i" from "nice")
+        "字" * 800: "neutral",  # v3: negative (single hit "字" from "签字")
+    }
+    for text, label in expected.items():
+        result = model.classify(text)
+        assert result.label == label, (text[:20], result)
+
+
+def test_model_handles_everyday_short_praise_and_complaints(model: LinearEmotionClassifier) -> None:
+    """Normal short praise must not be dragged negative by sarcastic-training bias."""
+    for text in ("太棒了", "真棒", "好棒", "真厉害", "nice", "给力", "靠谱", "谢谢"):
+        assert model.classify(text).label == "positive", (text, model.classify(text))
+    for text in ("垃圾", "太差了", "离谱", "服了", "无语"):
+        assert model.classify(text).label == "negative", (text, model.classify(text))
+    for text in ("测试", "ok", "hello", "666"):
+        assert model.classify(text).label == "neutral", (text, model.classify(text))
+
+
+def test_low_coverage_input_falls_back_to_rule_engine(
+    model: LinearEmotionClassifier, rule: RuleBasedEmotionClassifier
+) -> None:
+    """<3 distinct vocabulary hits => raw fragments are noise, defer to lexicon."""
+    from app.emotion.linear import MIN_INFORMATIVE_FEATURES
+
+    oov = "字" * 800
+    assert len(model._hit_counts(oov.lower())) < MIN_INFORMATIVE_FEATURES
+    assert model.classify(oov) == rule.classify(oov)
+    # predict_proba still exposes the raw model distribution (not the fallback).
+    assert set(model.predict_proba(oov)) == {"positive", "neutral", "negative"}

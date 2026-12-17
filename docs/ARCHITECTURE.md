@@ -60,7 +60,7 @@ backend/app/
                          hub.py（本实例连接表、有序发送队列、Redis 订阅扇出、presence 对账）
                          ops.py（WS 写路径：会话复核/幂等/事务/广播/ack）
   services/              auth_service.py / avatar_service.py / card_service.py / card_rules.py / richtext.py / realtime.py
-  emotion/               linear.py（随包线性模型推理，纯标准库，默认）+ data/emotion_linear_v3.bin.gz /
+  emotion/               linear.py（随包线性模型推理，纯标准库，默认）+ data/emotion_linear_v4.bin.gz /
                          classifier.py（规则回退引擎 + Protocol / EmotionResult）/ lexicon.py（规则词典）
   models/                user.py / card.py / like.py
   seed.py                幂等种子（8 演示账号 + 10 卡片）；--reset 清数据、清理上传头像并轮换 epoch
@@ -151,7 +151,7 @@ WS frame card.create/update/move/like(opId, payload)
 
 ### 4.5 情绪引擎与拓展视图
 
-- `emotion/linear.py`（默认引擎，2026-12-17 起）：`LinearEmotionClassifier` 读取随包 `data/emotion_linear_v3.bin.gz`（232.6 KiB：magic + JSON header + 22,918 项词表 + float32 idf + 3×22,918 coef），用纯标准库复刻 sklearn `TfidfVectorizer(analyzer="char", ngram_range=(1,4), min_df=2, sublinear_tf=True, norm="l2")` 的 transform（小写、`\s\s+` 空白压缩、n-gram 计数、`1+ln(tf)`×idf、L2）与 LogisticRegression 决策/softmax；`score = P(positive) − P(negative)`，空/纯空白 → `neutral, 0`。模型由 `scripts/emotion/export_model.py` 在 5000 条合成短句上重训导出，逐条校验运行时与 sklearn 输出一致（概率误差 < 1e-7）；容器实测加载 ~0.5 s/worker、短句 0.04 ms、500 字 ~0.6 ms。评测：独立手写 360 条 75.0%（Macro-F1 0.748，规则 48.9%）；同分布 blind_300 99.0% / holdout_180 91.7% 仅回归参考；长文本/多主题与极短未登录词为已知盲区（10 条人工策展种子长文案仅 4 条一致，故种子卡片不依赖引擎）。
+- `emotion/linear.py`（默认引擎，2026-12-17 起）：`LinearEmotionClassifier` 读取随包 `data/emotion_linear_v4.bin.gz`（255 KiB：magic + JSON header + 词表 + float32 idf + 3×词表 coef），用纯标准库复刻 sklearn `TfidfVectorizer(analyzer="char", ngram_range=(1,4), min_df=2, sublinear_tf=True, norm="l2")` 的 transform（小写、`\s\s+` 空白压缩、n-gram 计数、`1+ln(tf)`×idf、L2）与 LogisticRegression（C=20）决策/softmax；`score = P(positive) − P(negative)`，空/纯空白 → `neutral, 0`。命中词表片段 < 3 个时 `classify` 回退词典规则（低覆盖兜底，`predict_proba` 仍返回原始分布）。模型由 `scripts/emotion/export_model.py` 在 5000 条合成短句 + 822 条定向补充上重训导出，逐条校验运行时与 sklearn 输出一致（概率误差 < 1e-7）；容器实测加载 ~0.5 s/worker、短句 0.04 ms、500 字 ~0.6 ms。评测：独立手写 360 条 74.4%（v3 为 75.0%，为修复线上短输入误判下降 0.6pp，规则 48.9%）；同分布 blind_300 99.0% / holdout_180 92.8% 仅回归参考；长文本/多主题为已知盲区（10 条人工策展种子长文案仅 4 条一致，故种子卡片不依赖引擎）。线上截图错例（「公司不当人」/「做个人吧」→ 负面、`hi`/重复字串 → 中性）已修复。
 - `emotion/classifier.py`（回退引擎，`EMOTION_ENGINE=rule`）：`RuleBasedEmotionClassifier` 实现 `EmotionClassifier` Protocol；词典独立在 `lexicon.py`（当前正面 149、负面 185，2026-12-17 对照 HowNet / 大连理工情感词表筛选补齐）。先屏蔽无情感复合词（`NEUTRAL_COMPOUNDS`：负责人 / 说好的 / 好像 / 好多 / 只好 / 正好 / 刚好 / 好不容易 等 11 项）→ 按转折词分句 → 最长匹配词典 → 否定窗口（前 3 字，奇数翻转并 ×0.7、偶数抵消；屏蔽「特别/不错/不但」等复合词；窗口不跨越前一个已匹配情感词，避免「不难解决」双重计数）→ 紧邻程度副词（「有点/稍微」降权）→ 感叹号/波浪号放大绝对值 → 转折分句权重（前 0.8/末 1.2，「不但」不切分）→ 阈值（默认 0.5，可 `EMOTION_THRESHOLD` 覆盖）；无情感词/纯表情/纯符号 → `neutral, 0`。创建/编辑时入库 `emotion` 与 `emotion_score`；`app.emotion.__init__` 按 `settings.emotion_engine`（默认 `model`）缓存引擎单例并暴露 `get_classifier / classify_text`，`card_service` 调用方无感；种子卡片保留人工策展标签 + 固定占位分（±1 / 0）。
 - 卡片底色三色 token：正面 `#E1FCE4` / 中性 `#F2F3F7` / 负面 `#FFE9EE`，编辑翻转时 240ms 过渡。
 - 占比条：前端由当前卡片集合计算，`computeEmotionShares` 用最大余数法保证三段之和恒为 100；段宽 <68px 省略段内文字保留 tooltip；空数据灰条「暂无反馈」。

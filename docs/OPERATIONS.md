@@ -50,8 +50,8 @@ docker compose down -v                             # 连同 MySQL/Redis 数据�
 
 ### 1.4 情绪模型（重训 / 校验 / 回退）
 
-- 运行时默认使用随包线性模型 `backend/app/emotion/data/emotion_linear_v3.bin.gz`（233 KB：22,918 项字符 1–4-gram 词表 + idf + 3×22,918 权重；构建进 api 镜像，无额外 Python 依赖）。首次加载约 0.5 s/worker，短句约 0.04 ms、500 字卡片约 0.6 ms。
-- 评测口径：独立手写 `scripts/emotion/data/test_v4_360.json` **75.0%**（Macro-F1 0.748；标签为 LLM 撰写、待人工复核）；`fresh_holdout_180.json` 91.7%、`blind_300.json` 99.0% 为同分布回归参考。已知盲区：80 字以上长文本 / 多主题权衡、极短未登录词、否定+正面与转折难例。
+- 运行时默认使用随包线性模型 `backend/app/emotion/data/emotion_linear_v4.bin.gz`（255 KB：字符 1–4-gram 词表 + idf + 3×词表权重；构建进 api 镜像，无额外 Python 依赖）。首次加载约 0.5 s/worker，短句约 0.04 ms、500 字卡片约 0.6 ms。命中词表片段 < 3 个的低覆盖输入回退词典规则。
+- 评测口径：独立手写 `scripts/emotion/data/test_v4_360.json` **74.4%**（v3 为 75.0%，为修复线上短输入误判下降 0.6pp；标签为 LLM 撰写、待人工复核）；`fresh_holdout_180.json` 92.8%、`blind_300.json` 99.0% 为同分布回归参考。已知盲区：80 字以上长文本 / 多主题权衡、否定+正面与转折难例。线上短输入错例（「公司不当人」「hi」、重复字串、正常短评）已修复。
 - 重训 / 导出（宿主机，需要 scikit-learn，仅训练时使用）：
 
 ```bash

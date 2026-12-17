@@ -1,167 +1,225 @@
 {
- "model": "emotion_linear_v3",
- "note": "reference outputs of the scikit-learn pipeline (float32 export; tolerance 1e-3)",
+ "model": "emotion_linear_v4",
+ "note": "reference outputs of the scikit-learn pipeline (float32 export; tolerance 1e-3); all cases hit >= 3 distinct in-vocabulary fragments",
  "cases": [
   {
    "text": "新报销系统太方便了，几分钟就搞定",
+   "hits": 49,
    "label": "positive",
    "proba": {
-    "negative": 0.058157,
-    "neutral": 0.006002,
-    "positive": 0.935841
+    "negative": 0.018102,
+    "neutral": 0.002147,
+    "positive": 0.979751
    }
   },
   {
    "text": "流程太繁琐了，体验非常糟糕",
+   "hits": 35,
    "label": "negative",
    "proba": {
-    "negative": 0.902825,
-    "neutral": 0.004787,
-    "positive": 0.092388
+    "negative": 0.96307,
+    "neutral": 0.000976,
+    "positive": 0.035954
    }
   },
   {
    "text": "会议室在五楼",
+   "hits": 15,
    "label": "neutral",
    "proba": {
-    "negative": 0.035221,
-    "neutral": 0.951792,
-    "positive": 0.012987
+    "negative": 0.015316,
+    "neutral": 0.980056,
+    "positive": 0.004629
    }
   },
   {
    "text": "会议室在五楼，茶水间在三楼",
+   "hits": 32,
    "label": "neutral",
    "proba": {
-    "negative": 0.025288,
-    "neutral": 0.960683,
-    "positive": 0.014029
+    "negative": 0.010371,
+    "neutral": 0.984151,
+    "positive": 0.005477
    }
   },
   {
    "text": "这个新系统不难用",
+   "hits": 21,
    "label": "negative",
    "proba": {
-    "negative": 0.813694,
-    "neutral": 0.016237,
-    "positive": 0.170069
+    "negative": 0.916483,
+    "neutral": 0.006303,
+    "positive": 0.077214
    }
   },
   {
    "text": "说是优化了流程，可我没觉得省了什么步骤",
+   "hits": 33,
    "label": "negative",
    "proba": {
-    "negative": 0.890271,
-    "neutral": 0.006192,
-    "positive": 0.103537
+    "negative": 0.874016,
+    "neutral": 0.001997,
+    "positive": 0.123987
    }
   },
   {
    "text": "行政这次没让人等太久，报修第二天就上门了",
+   "hits": 40,
    "label": "negative",
    "proba": {
-    "negative": 0.947249,
-    "neutral": 0.027542,
-    "positive": 0.025209
+    "negative": 0.702725,
+    "neutral": 0.053373,
+    "positive": 0.243901
    }
   },
   {
    "text": "太棒了！！！",
+   "hits": 10,
    "label": "positive",
    "proba": {
-    "negative": 0.256585,
-    "neutral": 0.125832,
-    "positive": 0.617583
+    "negative": 0.035198,
+    "neutral": 0.07098,
+    "positive": 0.893822
    }
   },
   {
    "text": "？？？！！！",
+   "hits": 6,
    "label": "neutral",
    "proba": {
-    "negative": 0.034669,
-    "neutral": 0.748346,
-    "positive": 0.216986
+    "negative": 0.007442,
+    "neutral": 0.97825,
+    "positive": 0.014308
    }
   },
   {
    "text": "😀👍❤️",
+   "hits": 4,
    "label": "neutral",
    "proba": {
-    "negative": 0.067603,
-    "neutral": 0.777023,
-    "positive": 0.155375
+    "negative": 0.038823,
+    "neutral": 0.871902,
+    "positive": 0.089275
    }
   },
   {
    "text": "楼下的停车位比上个月好找一些",
+   "hits": 24,
    "label": "neutral",
    "proba": {
-    "negative": 0.089668,
-    "neutral": 0.853926,
-    "positive": 0.056406
+    "negative": 0.047101,
+    "neutral": 0.89984,
+    "positive": 0.053059
    }
   },
   {
    "text": "培训资料整理得挺齐全",
+   "hits": 20,
    "label": "negative",
    "proba": {
-    "negative": 0.377288,
-    "neutral": 0.311795,
-    "positive": 0.310917
+    "negative": 0.447991,
+    "neutral": 0.229907,
+    "positive": 0.322102
    }
   },
   {
    "text": "本周六上午八点到十二点，办公楼停电检修",
+   "hits": 57,
    "label": "neutral",
    "proba": {
-    "negative": 0.002219,
-    "neutral": 0.995887,
-    "positive": 0.001894
+    "negative": 0.000989,
+    "neutral": 0.998193,
+    "positive": 0.000818
    }
   },
   {
    "text": "感谢领导安排的加班餐，冷掉的汉堡格外香",
-   "label": "negative",
+   "hits": 31,
+   "label": "positive",
    "proba": {
-    "negative": 0.476964,
-    "neutral": 0.082668,
-    "positive": 0.440367
+    "negative": 0.405107,
+    "neutral": 0.073238,
+    "positive": 0.521655
    }
   },
   {
    "text": "这次团建一点实际内容都没有",
+   "hits": 45,
    "label": "negative",
    "proba": {
-    "negative": 0.980658,
-    "neutral": 0.005628,
-    "positive": 0.013714
+    "negative": 0.991622,
+    "neutral": 0.002729,
+    "positive": 0.005649
    }
   },
   {
    "text": "谢谢行政同事 辛苦啦",
+   "hits": 16,
    "label": "positive",
    "proba": {
-    "negative": 0.053824,
-    "neutral": 0.320777,
-    "positive": 0.625399
+    "negative": 0.024592,
+    "neutral": 0.165968,
+    "positive": 0.809441
    }
   },
   {
    "text": "OK  这个 APP 真好用",
-   "label": "negative",
+   "hits": 15,
+   "label": "positive",
    "proba": {
-    "negative": 0.699257,
-    "neutral": 0.052674,
-    "positive": 0.248069
+    "negative": 0.190784,
+    "neutral": 0.21204,
+    "positive": 0.597176
    }
   },
   {
    "text": "AB  BA",
+   "hits": 5,
+   "label": "neutral",
+   "proba": {
+    "negative": 0.017683,
+    "neutral": 0.968388,
+    "positive": 0.013928
+   }
+  },
+  {
+   "text": "公司不当人啊！",
+   "hits": 19,
    "label": "negative",
    "proba": {
-    "negative": 0.451743,
-    "neutral": 0.368014,
-    "positive": 0.180244
+    "negative": 0.967544,
+    "neutral": 0.012816,
+    "positive": 0.019641
+   }
+  },
+  {
+   "text": "公司做个人吧",
+   "hits": 18,
+   "label": "negative",
+   "proba": {
+    "negative": 0.978985,
+    "neutral": 0.012894,
+    "positive": 0.008121
+   }
+  },
+  {
+   "text": "这版界面没有之前那么乱，信息一眼就能看到",
+   "hits": 38,
+   "label": "positive",
+   "proba": {
+    "negative": 0.106561,
+    "neutral": 0.012495,
+    "positive": 0.880944
+   }
+  },
+  {
+   "text": "新车棚带遮阳棚，夏天停车不挨晒了",
+   "hits": 11,
+   "label": "positive",
+   "proba": {
+    "negative": 0.116011,
+    "neutral": 0.058727,
+    "positive": 0.825262
    }
   }
  ]

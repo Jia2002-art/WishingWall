@@ -1,0 +1,4114 @@
+{
+ "samples": [
+  {
+   "text": "太棒了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太棒了！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真棒！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好棒啊",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太赞了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "超级赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "给力",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太给力了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很给力",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "靠谱",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很靠谱",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太靠谱了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "厉害",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真厉害",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太厉害了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好厉害",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "优秀",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太优秀了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "牛",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太牛了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真牛",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "牛逼",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "拿捏了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "绝了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太绝了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "爱了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "爱了爱了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "yyds",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "666",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "赞爆了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好评",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "五星好评",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "满分",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "完美",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太完美了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常完美",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "惊艳",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太惊艳了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太舒服了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "开心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很开心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天很开心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "满意",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常满意",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很满意",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "喜欢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很喜欢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "特别喜欢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "谢谢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太谢谢了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "感谢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常感谢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "辛苦了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "辛苦了！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "不错",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很不错",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "挺不错",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太好了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "完美无缺",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "无可挑剔",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "超出预期",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "惊喜",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太惊喜了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "nice",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "very nice",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "good",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "good job",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "great",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "awesome",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "perfect",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "well done",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "thanks",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "thank you",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "thx",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "cool",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "点赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "必须点赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "手动点赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很实用",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很贴心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太贴心了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "暖心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "人性化",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "体验很好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "用起来很顺",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很流畅",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很稳定",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "颜值很高",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "干净整洁",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "味道很好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "服务周到",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "态度很好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "响应很快",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "效率真高",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "省钱又省力",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很方便",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太方便了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好方便",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真省心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "省心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太省心了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真香",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太香了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好使",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真好用",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太好用了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常流畅",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很顺畅",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "超棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真不错",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好极了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "一级棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太满意了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好贴心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真贴心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "支持",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "推荐",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "强烈推荐",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "棒极了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太美了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真好看",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很省事",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真方便",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "超级好用",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "体验很棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "非常棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "特别棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "干得漂亮",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "赞一个",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好样",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "漂亮",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "给力！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太赞了！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "满意！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "完美！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "厉害！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真厉害！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好用！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "方便！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "优秀！",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真棒！好棒",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好喜欢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好优秀",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真优秀",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太感谢了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太暖了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很暖心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "超级贴心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "很人性化",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "体验感很好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "操作简单",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的报销入口很好用，拍张发票照片就能提交",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次团建安排得挺好，大家玩得都很开心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公室的空调修好了，现在温度刚刚好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂新来的厨师手艺不错，红烧肉很入味",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车最近都很准时，司机师傅也很热情",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "IT小哥来得很快，十分钟就把电脑修好了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "行政这次办事效率真高，上午申请下午就办好了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "弹性打卡之后早上不用挤地铁了，幸福感提升不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个线上审批流程设计得很合理，几步就完成了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司的体检项目今年加了好几项，挺贴心的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新装修的休息区很舒服，午休终于有地方躺了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "内网新上的文档库很好用，找资料方便多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "节日的礼盒选得很有心意，家里人都喜欢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训讲师讲得很清楚，听完收获挺大",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "考勤系统升级之后界面清爽多了，一看就懂",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机换新了，打印速度快还不会卡纸",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "停车位重新规划后好停多了，不用每天抢",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "茶水间的咖啡机换了新的，咖啡味道很香",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团队氛围很好，同事之间沟通很顺畅",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次调休安排得很人性化，可以连着休几天",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "系统响应快了不少，提交表单基本不用等",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "前台小姐姐态度特别好，有问题都会帮忙处理",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司的健身房器材挺全的，下班还能练一会儿",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报销到账速度比之前快多了，一周内就到账",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新工牌做得很精致，刷门禁也灵敏多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室设备升级后投屏很顺畅，开会省心不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次优化真的解决痛点，大家都很满意",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个功能太实用了，必须点个赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "流程简化之后少填了好多表，省事多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "宿舍条件改善不少，热水和网络都稳定了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "感谢后勤团队的付出，今天的大扫除安排得很周到",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个月食堂换着花样做菜，吃着很有新鲜感",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工位调整后靠窗了，光线好心情也好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "防暑降温的物资发得很及时，考虑得很周到",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "系统维护公告提前发了，时间安排得很合理",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "入职指南写得简单明了，新人照着做很快就能上手",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "提的意见这次真有人跟进，第二天就把事情处理好了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "感谢公司采纳了我们的建议，感觉被重视了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "午休时间调整得很合理，下午精神好多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次季度奖发得很准时，大家都很开心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区绿化做得很漂亮，看着就舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "楼下新开的面馆味道不错，中午去吃了一碗",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这周的下午茶是水果捞，挺好吃的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天食堂的酸菜鱼做得特别入味",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新换的办公椅坐着很舒服，腰不酸了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次的线上培训视频可以回放，方便没赶上的人",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "文档模板整理得很清晰，照着填就行",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新来的实习生很勤快，帮了大家不少忙",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "前台放了个共享雨伞架，下雨天很实用",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司这次组织的运动会挺有意思，大家都玩开了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "审批进度终于能实时看到了，心里有底",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机加了扫码打印，不用再跑来跑去",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "部门聚餐选的地方不错，菜好吃还不贵",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "部门的周会缩短到二十分钟，效率高多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司给配的新显示器清晰多了，看着眼睛舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次技术分享干货很多，记了不少笔记",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新工位离窗边近，下午晒晒太阳挺惬意",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "线上请假流程简化了，点两下就能提交",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "洗手间重新装修了，干净明亮了不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "门禁支持手机扫码了，再也不用担心忘带工牌",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这季度的生日会蛋糕很好吃，布置得也用心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车换了大巴，座位宽敞坐着舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报修的响应速度比上个月快了不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的知识库搜索很准，一搜就能找到文档",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团建去了郊外采摘，轻松又好玩",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "同事帮忙改了一份方案，特别热心",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "领导下周要休假还提前把工作安排好了，挺负责的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "茶水间新加了几种茶包，选择多了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室的椅子全换成新的了，坐着不硌人",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次系统升级没出什么岔子，挺稳的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "考勤漏打卡的补签流程快多了，不用找三个人签字",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "财务那边报销审批很及时，点赞",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "文件夹共享后找材料方便了不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司发了新的工装，料子挺舒服的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这周食堂的例汤天天不重样，喝着暖和",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下班班车加开了一趟，不用挤了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新手机端页面清爽多了，查工资条很快",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "改版后的登录页没有以前那么难懂了，试两次就会",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次升级没怎么卡，打开速度比之前快",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的请假流程不复杂，在手机上点几下就好",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂换了供应商之后菜量没缩水，价格也没涨",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次的团建虽然简单，但大家玩得挺轻松",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "修空调的师傅来得很及时，没让人等太久",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "搬工位没耽误多少时间，半天就收拾好了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新打印机用起来并不费劲，卡纸也少了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "考勤补签没那么麻烦，线上提交就行",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次培训没白来，下午就试着用上了新工具",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新报销规则不算苛刻，按提示填就能过",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班餐改成了热饭，送到手里还是温的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室的投屏没以前那么难连了，插上线就能用",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "宿舍的热水器修好之后水温挺稳定的",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "换了新的门禁之后不用天天找保安开门了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车路线调整后没有绕远，到公司还早了几分钟",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这一轮升级整体挺平淡，用起来跟以前差不多",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的工位隔板不挡光，坐着挺舒服",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训时间改到下午之后，大家不用早起，听得也认真",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的停车系统没想象中麻烦，扫码就能进",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次调整也没影响大家多少，很快就适应了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新上的搜索功能不输老系统，找东西挺准",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "比起之前，这次的流程没有多出多少步骤",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "虽然换了新系统，但上手并不难，两天就熟了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "试用下来并不觉得麻烦，很多步骤自动带出来了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这版界面没有之前那么乱，信息一眼就能看到",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本来担心审批会卡，结果当天就通过了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "没等多久就叫到号了，办事效率比从前高",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次改版没有让人失望，几个痛点都改到了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "比起老版本，新的界面并不难习惯",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "换新供应商后味道没让人失望，价格还更实惠",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "停车棚顶装了防晒网，夏天车里不那么晒了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下雨天也有连廊可以走，不用一路小跑",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "投影仪换了新的，开会不会再中途黑屏了",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯加了一部，早上等梯时间短了不少",
+   "label": "positive",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不当人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不当人啊",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不当人！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不当人啊！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不做人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司不做人！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这公司不当人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司真不当人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司真不做人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司做个人吧",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司做个人吧！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司能不能做个人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "求公司做个人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司把员工当牛马",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "把员工当牛马",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "当我们是牛马",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "牛马打工人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打工人太难了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "我服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "服了服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真服了！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "无语",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "无语了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真无语",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "大无语事件",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "无语了！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "离谱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太离谱了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太离谱了！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "就离谱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真离谱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "离大谱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "恶心",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太恶心了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "想吐",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "吐了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "气死",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "气死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "气死我了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "气人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真气人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "血压高了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "崩溃",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "崩溃了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "心态崩了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "人麻了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "累死",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "累死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "累麻了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "心累",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "心累！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "emo了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "要命",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "受不了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真受不了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "忍不了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "烦死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "烦人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "讨厌",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "失望",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太失望了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "绝望",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "后悔",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "后悔死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "坑",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太坑了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真坑",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "坑爹",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "坑人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "垃圾",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太垃圾了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "垃圾公司",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "垃圾系统",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "垃圾系统！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "差评",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "必须差评",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太差了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太差了！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "差劲",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "真差劲",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "烂",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太烂了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "烂透了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "破系统",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "破公司",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "拉胯",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太拉胯了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "翻车",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "翻车了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "灾难",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "简直是灾难",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "糟糕",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太糟糕了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "糟透了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "糟心",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "闹心",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "头大",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "头痛",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "裂开",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "蚌埠住了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哭了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "笑不出来",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白干",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白干了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白费",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白费劲",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "浪费时间",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "浪费精力",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太亏了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "不值",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "不值当",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "被坑了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "被骗了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "摆烂",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "想摆烂",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "想跑路",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "提桶跑路",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "劝退",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "已劝退",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "大冤种",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "纯纯大冤种",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "割韭菜",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "被割韭菜",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "画饼",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "只会画饼",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "天天画饼",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "画大饼",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "老板画饼",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "职场pua",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "被pua了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "压榨",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "压榨员工",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白嫖",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "白嫖加班",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "无偿加班",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "强制加班",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "天天加班",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班到死",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班到吐",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "996",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "007",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "大小周",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "单休",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "没有双休",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "没加班费",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班费都没有",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "扣绩效",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "乱扣绩效",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "绩效被扣",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "降薪",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "被降薪",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "裁员",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "暴力裁员",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "不给赔偿",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "背锅",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "让我背锅",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "甩锅",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "到处甩锅",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "踢皮球",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "互相踢皮球",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "推诿",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打官腔",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "已读不回",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "没人回",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "反馈没人理",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "建议石沉大海",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "投诉无门",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "内卷",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "卷死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "太卷了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "形式主义",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "全是形式主义",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "流程太绕",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "流程又长又臭",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "敲章敲到吐",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "审批太慢",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "审批卡住",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "系统又崩了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "又崩了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "卡死了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "闪退",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "登录不上",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打不开",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "网太慢",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "网络卡死",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂难吃",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "又贵又难吃",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "饭太难吃",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车又晚点",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车迟到",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "空调坏了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "空调不制冷",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "厕所太臭",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "厕所没纸",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "椅子太硬",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机又卡纸",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯太慢",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "停车位太少",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "装修味太大",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "宿舍太差",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "体检太敷衍",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团建太无聊",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训没用",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "讲了一堆废话",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "领导偏心",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "主管偏心",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "同事甩活",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "沟通太费劲",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班加到怀疑人生",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司把该给的加班费都吞了，真不当人！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "说好的调休呢，结果周末还得来，公司做个人吧",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司又画大饼了，说年底涨薪到现在没动静",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "天天让加班还不给加班费，真当员工是牛马",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司天天pua，干得再好也被挑刺",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个月绩效莫名其妙被扣了，去找HR也没人管",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报销流程改了三次，越改越麻烦，真的服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "系统又崩了，工单提交不了，气死了！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂菜价涨了分量还少了，真的离谱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室的空调坏了一周都没人修",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "说好的班车永远不准点，每天早上都要迟到！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "审批卡了三天还在原地，这流程是给人走的吗",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团建非要占周末，还得自费，真是够了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机又卡纸了，修了跟没修一样",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯等了十分钟还没来，爬楼梯爬到腿软",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "刚提的建议又被一句'再看看'打发了，无语",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新系统一上线就闪退，根本没法用！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "绩效标准说变就变，连个通知都没有，太坑了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "天天开会说些没用的，正事一件没干，浪费时间",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "外包的食堂越做越难吃，还涨价，真的受不了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "提报销跑了三趟，每趟都说少材料，真折腾人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "领导只会甩锅，出了事就说是下面执行的问题",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这破系统又登录不上去了，耽误半天活！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "调薪名单又没我，干得最多拿得最少，心累",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训讲了两个小时都是废话，还不如让我干活",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "卫生间又脏又臭，保洁是不是根本没来",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工位旁边装修电钻响了一天，脑袋都要炸了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司说灵活办公，结果天天查考勤，做个人吧！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "加班到十一点，第二天还要正常打卡，真要命",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "产假回来岗位都被调了，这操作太恶心了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂排队排了二十分钟，最后菜还卖完了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年年说优化流程，结果表越填越多，离谱！",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个bug修了一个月还没好，每次都让重启，服了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团建搞什么军训式拓展，周末两天比上班还累",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工资条里多扣了一百多，问财务说下个月再说",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新来的流程审批人要三级，急事根本等不起",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "刚说完降本增效，转头裁了一批老员工",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "空调温度开得跟冰窖一样，感冒了好几个人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打卡机今天又坏了，排长队按指纹，真耽误事",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "每次反馈都石沉大海，这意见箱就是个摆设",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "茶水间的水龙头漏了半个月，没人管",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "认认真真干了半年，评优给了天天摸鱼的人",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次系统更新完，反应比原来还慢半拍",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新流程走下来也没省几步，该填的表一张没少",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "休息区看着挺漂亮，其实座位没几个",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的考勤机识别不太灵，手指要按好几次",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂新菜式听上去不错，吃起来就那么回事",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "搬完工位也还是老样子，隔音一点没好",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新来的讲师很客气，讲的内容不太用得上",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "优化完流程之后，审批并没有快多少",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团建去了挺远的地方，路上来回就要半天",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训资料印了一大本，真正用得上的没几页",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次的补贴政策说得挺好，算下来没多几个钱",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯修好之后还是经常要等很久",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工装换新款也没好到哪去，布料还是偏硬",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的停车规则听着合理，实际车位更难找了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "自助餐换菜单之后品种反而少了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这次体检项目多了几项，排队时间也长了一倍",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "系统加了新功能，结果老功能找不到了",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新的会议室装修不错，就是隔音实在一般",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "说是给减负，结果表格越填越多",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车晚点十分钟是常事，准点倒成了惊喜",
+   "label": "negative",
+   "src": "extra_v4"
+  },
+  {
+   "text": "hi",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "Hi",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "hi there",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "hello",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "Hello",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "hello everyone",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "hey",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "ok",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "OK",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "okay",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "嗯",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "嗯嗯",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哦",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哦哦",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "收到",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好的",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "行",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "可以",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "在吗",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "有人吗",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打卡",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "签到",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "路过",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "冒泡",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "沙发",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "第一",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "留名",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "测试",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "test",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "111",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "1111",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "123",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "abc",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哈哈哈",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哈哈哈哈",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "2333",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "。。。",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "！！！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "？？？",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "在",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "来",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "来了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "试试",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "看看",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "随便",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "一般",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "还行",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "还好",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "mark",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "收藏",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "蹲",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "顶",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "wow",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "早上好",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "晚上好",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天见",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "回头再说",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "知道了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明白",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "了解",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "看看再说",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "哦好的",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "了解了解",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明白了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "行吧",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "可以可以",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "拜拜",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "再见",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "晚安",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "早",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "午安",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "嗯呢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "收到收到",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "1",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "2",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "0",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "A",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "B",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "aaa",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "xxx",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "asdf",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "暂无",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "待定",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "稍等",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "马上",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "已阅",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "已读",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "好的呢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "？",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "。。。？",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "1+1",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "测试一下",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "试试看",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "看看效果",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天上午九点在三楼开会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "周五下午两点停电检修！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各部门负责人下午三点参会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本季度报表请于月底前提交！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "周六上午八点班车照常发车！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂今日午餐供应到十二点半！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周三体检，地点在二楼医务室！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请大家及时更新个人联系方式！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新员工入职培训定在下周一！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报销系统将在今晚八点维护！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室预约改到企业微信了！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工牌补办请到行政前台！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "车位登记截止到本周五！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年度总结模板已发到群文件！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周五下午举行消防演练！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各项目组按时提交周报！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯年度维保安排在下周二！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区打印机已更换新墨盒！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下月团建地点投票已开启！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工资条本月起改为线上查看！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "文件需要本人签字后交到行政部",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "合同签字流程已经更新",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报销单签字后扫描上传就行",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "这个字好像打错了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "表格里的数字需要再核对一遍",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请把名字签在最后一页",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "材料签字完放前台就行",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周六上午八点到十二点，办公楼停电检修",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新员工报到请带身份证和毕业证",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机在茶水间旁边，密码贴在墙上",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车七点四十从南门出发",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年假申请需要提前三天在系统提交",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工位调整名单下周公布",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂午餐时间十一点半到一点",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周一上午十点拍证件照！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周六下午两点开部门例会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "走廊尽头多了一台饮水机！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天上午有快递，请及时领取！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各组长周五前确认排班表！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "消防通道请勿堆放杂物！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本月生日会定在周五下午！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周三上午十点技术分享！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯维修期间请走东侧楼梯！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周起午餐补贴标准调整为二十元！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请大家按新的模板填写报销单！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年度体检报告已发到邮箱！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周五下午三点召开全员会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请把工牌挂在胸前！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周二上午九点停水两小时，请提前接水！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周一上午九点全员例会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周四下午三点消防培训！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天下班前请提交考勤确认！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "三楼会议室下午两点有客户来访！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周六上午九点安排加班班车！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂下周起试行自助取餐，先刷卡再打菜！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本月工资条已发送到企业邮箱！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各位同事周五前完成安全知识答题！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周二上午十点进行网络升级！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区饮水机已更换滤芯！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周五下午两点开展部门述职！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各项目负责人今天下班前反馈进度！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "二楼会议室投影已更换新的！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本月起停车证改为电子版！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周三中午食堂供应饺子！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周一上午十点拍部门合照！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周六上午班车提前十分钟发车！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各位在周五前确认年假余额！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周一起前台办公时间调整为八点半！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天下午三点停水半小时，请提前准备！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各位同事尽快完善个人信息！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周二的分享会改到四楼报告厅！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本月优秀员工名单已公示在公告栏！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各小组今天下班前提交周报！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电梯维护定在今晚八点！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周四上午有消防安全检查！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "周五食堂不供应晚餐！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周三上午十点开预算沟通会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各部门在明天中午前反馈座位需求！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周一早高峰班车增开一趟！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "四楼茶水间的微波炉已换新！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各位及时领取本月福利！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周五下午安排系统演练，时间三点！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下周二下午两点开产品评审会！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请把会议纪要抄送给项目组成员！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公楼周六上午停电两小时！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下次全员会定在月底最后一个周五！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周五下午茶时间改到三点半！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下月排班表已发到各组群里！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请新同事在周五前完成入职登记！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天下午四点发放办公用品！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "本周六食堂照常供应午餐！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请各团队下周三前确认团建名单！",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "报销单需要部门负责人和财务两边签字后才能提交",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请假申请在系统里提交后会自动流转到直属上级",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室预约最长可以选择两个小时，超时需重新申请",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "班车每周一三五从东门出发，二四从南门出发",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训教室在办公楼四层，进门左手边第二间",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "每月的最后一个周五下午是固定的部门分享时间",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公用品每周二统一发放，其余时间到前台领取",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新入职员工的账号会在报到当天开通",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "工牌丢失需要在前台登记，补办周期为三个工作日",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "员工手册的最新版本放在内网首页的公告栏里",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年假按入职年限计算，具体天数见人事制度",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "体检安排在每年的九月份，地点是市第二医院",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "停车证需要提交行驶证复印件办理",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "午餐补贴按月计入工资卡，不再发放餐券",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议纪要一般由会议召集人整理并发送给参会人员",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "打印机使用前需要先在系统里上传文档再扫码取件",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "空调由物业统一控制，办公区温度设定在二十六度",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "饮水机的水桶每周一和周四更换",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "楼梯间有休息区，午休时间开放到下午一点",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "访客进入办公区需要在门卫处登记姓名和来访事由",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "快递统一放在一楼快递柜，包裹到件会发短信",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区网络分为办公网和访客网，访客网不接内网",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "季度考核表由直属上级和部门负责人共同填写",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "团队经费的报销需要附上参与人员名单",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "电子发票和纸质发票都可以用于报销",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "每周五下午下班前需要关闭个人电脑和显示器",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "茶水间的茶包和咖啡按需自取，用完请把包装扔进垃圾桶",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室使用完毕后需要把椅子归位并擦干净白板",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司班车不接受临时改线，请按登记站点乘车",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "个人办公用品可以在行政系统里下单，第二天送到工位",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "入职材料包括身份证复印件、学历证明和体检报告",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "培训签到采用扫码方式，迟到超过十分钟不计学时",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "项目汇报的模板已经更新，历史文档保留在归档文件夹里",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "每月十号前发放上月工资，遇节假日顺延",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区的访客通道在正门右侧，需要佩戴临时访客牌",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "设备报修可以打电话也可以在小程序上提交",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "年会节目报名截止到本月二十号，形式不限",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "停车位实行先到先得，不设固定车位",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区钥匙由行政统一保管，借用需要登记",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "内部推荐流程是先在招聘系统提交简历，再通知人事跟进",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "每周一早上九点前需要更新本周工作计划",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "食堂套餐分为两荤一素和两荤两素，价格分别是十五和十八",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "宿舍入住需要在后勤处登记，退宿时归还钥匙",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "外网账号的权限申请需要部门负责人邮件确认",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "会议室白板笔用完请放到笔筒里，方便下一位同事",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "公司内部系统在工作日晚上十点到十一点进行例行备份",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "各部门的预算调整申请截止到每月二十五号",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "新员工培训分为线上课程和线下实操两部分",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公区禁止吸烟，吸烟区在楼顶露台",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "办公椅维修可以联系后勤处，通常在两个工作日内处理",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "原定上午的会挪到下午两点开，地方不变",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天食堂供应红烧肉和炒青菜，队伍排得不算长",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻烦帮忙把会议室的门关一下，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问有谁看到我的充电器了吗，落在三楼了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "能不能帮忙把这个表格转发给财务，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请哪位方便的时候帮我看一下打印机是不是缺纸了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻烦有空的同事帮忙领一下快递，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问谁有本月的班车时刻表，发我一份",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "帮忙带一下楼下的外卖，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问明天几点开例会，我这边日历没收到",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻烦把白板上的字擦掉，谢了",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "有同事知道会议室密码是多少吗",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "能帮我看看明天上午会议室空不空吗",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请帮忙在群里问一下财务，这个单据要怎么补",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "劳驾帮我按一下电梯，马上到",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问前台有没有剪刀可以借一下",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻烦各位把桌上的资料收一下，保洁要进来打扫",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "谁能帮忙把投影仪的线换一下，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问这个报销单要交给哪位老师",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "麻烦帮忙留意一下有没有我的快递，谢谢",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "有谁捡到一串钥匙吗，在二楼走廊丢的",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "请问食堂今天几点开餐",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天有雨，大家出门记得带伞",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "周末降温，注意添衣保暖",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天下午有大风，出门注意安全",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "天冷了，喝点热水暖暖手",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今晚外面路滑，下班早点回家",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "早起记得吃早饭",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "周五有冷空气，记得带外套",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "最近流感高发，注意身体",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "雨天路滑，大家上下班路上慢点",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天是节假日，班车停运一天",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "今天立冬，食堂准备了饺子",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "明天周末，祝大家休息好",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下午可能有雷阵雨，记得收衣服",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "下面播报一条失物招领：前台捡到一张门禁卡",
+   "label": "neutral",
+   "src": "extra_v4"
+  },
+  {
+   "text": "欢迎新同事加入行政部，请大家多多关照",
+   "label": "neutral",
+   "src": "extra_v4"
+  }
+ ]
+}

@@ -1,15 +1,17 @@
 """Char n-gram TF-IDF + multinomial logistic-regression emotion classifier.
 
-The packaged model is a frozen copy of the pilot "v3" model trained on 5000
-LLM-authored workplace-feedback sentences::
+The packaged model is a frozen copy of the "v4" model trained on 5000
+LLM-authored workplace-feedback sentences plus 822 supplemental sentences
+(normal praise, online slang complaints, neutral short/English/placeholder
+inputs, notices and process descriptions)::
 
     TfidfVectorizer(analyzer="char", ngram_range=(1, 4), min_df=2,
                     sublinear_tf=True, norm="l2")
-    + LogisticRegression(C=10, max_iter=3000)
+    + LogisticRegression(C=20, max_iter=3000)
 
 Inference is a stdlib-only reimplementation of scikit-learn's transform +
 decision function (no numpy / scikit-learn in the runtime image).  The exported
-artifact (``data/emotion_linear_v3.bin.gz``) layout::
+artifact (``data/emotion_linear_v4.bin.gz``) layout::
 
     b"WWEMO1\\n"
     + one JSON header line (labels, vocab_size, ngram_range, lowercase,
@@ -28,6 +30,13 @@ Keeping preprocessing in sync with scikit-learn matters:
 
 ``EmotionResult.score`` is ``P(positive) - P(negative)`` in [-1, 1]: the sign
 follows the predicted label and a neutral prediction stays close to 0.
+
+Low-coverage guard (added 2026-12-17 after production misses on inputs like
+"hi", "字"*800 and "公司做个人吧"): when fewer than 3 *distinct* vocabulary
+fragments are hit, the sentence is essentially out-of-vocabulary and the
+remaining fragments are topic/letter noise.  ``classify`` then falls back to
+the lexicon rule engine (score clipped to [-1, 1]) instead of trusting the
+linear model; ``predict_proba`` still exposes the raw model distribution.
 """
 from __future__ import annotations
 
@@ -40,13 +49,17 @@ import sys
 from array import array
 from pathlib import Path
 
-from .classifier import EmotionLabel, EmotionResult
+from .classifier import EmotionLabel, EmotionResult, RuleBasedEmotionClassifier
 
 _MAGIC = b"WWEMO1\n"
 # Same expression as sklearn's CountVectorizer._white_spaces for analyzer="char".
 _WHITESPACE_RUN = re.compile(r"\s\s+")
 
-DEFAULT_MODEL_PATH = Path(__file__).with_name("data") / "emotion_linear_v3.bin.gz"
+DEFAULT_MODEL_PATH = Path(__file__).with_name("data") / "emotion_linear_v4.bin.gz"
+
+# Below this many distinct in-vocabulary fragments the linear model has too
+# little signal to be trusted; ``classify`` delegates to the lexicon rules.
+MIN_INFORMATIVE_FEATURES = 3
 
 
 def _read_floats(raw: bytes, offset: int, count: int) -> array:
@@ -109,14 +122,9 @@ class LinearEmotionClassifier:
         self._min_n, self._max_n = (int(value) for value in header["ngram_range"])
         self._pos_index = labels.index("positive")
         self._neg_index = labels.index("negative")
+        self._fallback: RuleBasedEmotionClassifier | None = None
 
-    def _probabilities(self, text: str) -> tuple[float, ...]:
-        text = text or ""
-        if not text.strip():
-            # Empty content carries no signal: neutral with full confidence.
-            return tuple(1.0 if label == "neutral" else 0.0 for label in self.labels)
-
-        doc = _WHITESPACE_RUN.sub(" ", text.lower())
+    def _hit_counts(self, doc: str) -> dict[int, int]:
         counts: dict[int, int] = {}
         vocab_get = self._vocab.get
         length = len(doc)
@@ -125,7 +133,9 @@ class LinearEmotionClassifier:
                 index = vocab_get(doc[start : start + size])
                 if index is not None:
                     counts[index] = counts.get(index, 0) + 1
+        return counts
 
+    def _probabilities_from_counts(self, doc: str, counts: dict[int, int]) -> tuple[float, ...]:
         entries: list[tuple[int, float]] = []
         norm_sq = 0.0
         idf = self._idf
@@ -147,12 +157,39 @@ class LinearEmotionClassifier:
         total = sum(exps)
         return tuple(value / total for value in exps)
 
+    def _probabilities(self, text: str) -> tuple[float, ...]:
+        text = text or ""
+        if not text.strip():
+            # Empty content carries no signal: neutral with full confidence.
+            return tuple(1.0 if label == "neutral" else 0.0 for label in self.labels)
+        doc = _WHITESPACE_RUN.sub(" ", text.lower())
+        return self._probabilities_from_counts(doc, self._hit_counts(doc))
+
+    def _rule_fallback(self) -> RuleBasedEmotionClassifier:
+        if self._fallback is None:
+            self._fallback = RuleBasedEmotionClassifier()
+        return self._fallback
+
     def predict_proba(self, text: str) -> dict[str, float]:
-        """Class probabilities keyed by label (diagnostics and parity tests)."""
+        """Raw model probabilities keyed by label (diagnostics and parity tests).
+
+        Does not apply the low-coverage rule fallback used by ``classify``.
+        """
         return dict(zip(self.labels, self._probabilities(text)))
 
     def classify(self, text: str) -> EmotionResult:
-        probabilities = self._probabilities(text)
+        text = text or ""
+        if not text.strip():
+            return EmotionResult("neutral", 0.0)
+        doc = _WHITESPACE_RUN.sub(" ", text.lower())
+        counts = self._hit_counts(doc)
+        if len(counts) < MIN_INFORMATIVE_FEATURES:
+            # Out-of-vocabulary input: the remaining hits are letter/topic noise
+            # (e.g. "i" from "nice").  Let the deterministic lexicon decide.
+            ruled = self._rule_fallback().classify(text)
+            score = max(-1.0, min(1.0, ruled.score))
+            return EmotionResult(ruled.label, score + 0.0)
+        probabilities = self._probabilities_from_counts(doc, counts)
         best = max(range(len(probabilities)), key=probabilities.__getitem__)
         score = round(probabilities[self._pos_index] - probabilities[self._neg_index], 4)
         return EmotionResult(self.labels[best], score + 0.0)

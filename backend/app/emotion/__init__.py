@@ -2,7 +2,7 @@
 
 Default engine: the packaged char n-gram linear model
 (``LinearEmotionClassifier``, stdlib-only inference from
-``data/emotion_linear_v3.bin.gz``).  The lexicon rule engine is kept behind
+``data/emotion_linear_v4.bin.gz``).  The lexicon rule engine is kept behind
 ``EMOTION_ENGINE=rule`` as an emergency fallback.
 
 Usage from business code::
